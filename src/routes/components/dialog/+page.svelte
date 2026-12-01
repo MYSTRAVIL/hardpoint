@@ -238,6 +238,36 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="size">
+		<h2 id="size" class="hp-section-title">Width and height</h2>
+		<p class="lede">
+			From 600px the dialog is 560px wide and as tall as its content, up to the window’s height less 32px
+			above and below. For a dialog that needs more room, such as settings with a category list beside the
+			page, give the Dialog a class and set <code>--dialog-width</code> and <code>--dialog-height</code> in
+			the app’s stylesheet:
+			<code>.wide-dialog &#123; --dialog-width: 720px; --dialog-height: min(80dvh, 560px); &#125;</code>. In a
+			narrower window the dialog still leaves the gutter at each side, and it never grows past the window’s
+			height. A set height keeps the dialog still while its content changes. Below 600px the sheet and the
+			full-screen form ignore both.
+		</p>
+		<div class="row">
+			<Dialog title="Version history" description="budget-2027.xlsx, newest first." class="wide-dialog">
+				{#snippet trigger({ props })}
+					<Button {...props}>Wider version history</Button>
+				{/snippet}
+				<ol class="versions">
+					{#each versions as [version, date, person, change] (version)}
+						<li>
+							<span class="hp-mono version">{version}</span>
+							<span class="change">{change}</span>
+							<span class="hp-caption meta"><span class="hp-mono">{date}</span> · {person}</span>
+						</li>
+					{/each}
+				</ol>
+			</Dialog>
+		</div>
+	</section>
+
 	<section aria-labelledby="code">
 		<h2 id="code" class="hp-section-title">Opened from code</h2>
 		<p class="lede">
@@ -446,5 +476,12 @@
 	.layer dd {
 		margin: var(--space-1) 0 0;
 		color: var(--muted);
+	}
+
+	/* The wider dialog renders at the end of the page, outside this
+	   component's markup, so its class is global. */
+	:global(.wide-dialog) {
+		--dialog-width: 720px;
+		--dialog-height: min(80dvh, 560px);
 	}
 </style>

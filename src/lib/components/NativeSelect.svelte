@@ -45,7 +45,7 @@
 		/** The chosen item's value. Bindable. */
 		value?: V;
 		/** The choices. Without it, pass `<option>` elements as children. */
-		items?: NativeSelectItem<V>[];
+		items?: readonly NativeSelectItem<V>[];
 		/** Guidance under the well in `--muted`, linked by `aria-describedby`. */
 		hint?: string;
 		/**

@@ -24,6 +24,7 @@ export {
 } from './components/Table.svelte';
 export { default as AppShell, type AppShellCompactNav, type AppShellDestination, type AppShellProps, type AppShellWideNav } from './components/AppShell.svelte';
 export { default as ListDetail, type ListDetailBreakpoint, type ListDetailProps, type ListDetailSnippetProps } from './components/ListDetail.svelte';
+export { default as SettingsLayout, type SettingsLayoutItem, type SettingsLayoutProps, type SettingsLayoutTitleElement } from './components/SettingsLayout.svelte';
 export { default as Dialog, type DialogActionsSnippetProps, type DialogProps, type DialogTriggerSnippetProps } from './components/Dialog.svelte';
 export { default as Tag, type TagElement, type TagProps } from './components/Tag.svelte';
 export { default as Chip, type ChipCategory, type ChipProps } from './components/Chip.svelte';
@@ -67,6 +68,7 @@ export { default as TooltipGroup, type TooltipGroupProps } from './components/To
 export { default as Disclosure, type DisclosureProps, type DisclosureTitleElement } from './components/Disclosure.svelte';
 export { default as Toaster, type ToasterProps } from './components/Toaster.svelte';
 export { toast, type ToastAction, type ToastHandle, type ToastOptions } from './components/toast.svelte.js';
+export { formatDateTime, isDateTimePreference, dateTimePreferences, type DateTimePreference, type DateTimeShape, type DateTimeFormatOptions } from './datetime.js';
 export { default as Section, type SectionProps, type SectionTitleElement } from './components/Section.svelte';
 export { default as Status, type StatusProps, type StatusTone } from './components/Status.svelte';
 export { default as BarChart, type BarChartColor, type BarChartItem, type BarChartProps, type BarChartSeries, type BarChartTone } from './components/BarChart.svelte';

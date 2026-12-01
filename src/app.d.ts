@@ -11,6 +11,8 @@ declare global {
 		interface PageState {
 			/** The document open in the list-detail demos; its history entry closes it on Back. */
 			listDetail?: string;
+			/** The category open in the settings-layout demo while it is narrow; its history entry closes it on Back. */
+			settingsLayout?: string;
 		}
 		// interface Platform {}
 	}

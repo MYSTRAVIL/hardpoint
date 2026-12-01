@@ -89,3 +89,23 @@ own-row {
 .wide-frame {
 	max-width: 48rem;
 }
+
+/* SettingsLayout picks its form by its own width: one frame below 600px, one above it. The wide frame
+   is wider than the phone, so it scrolls sideways inside a box; an overflowing page would make the
+   phone zoom out and widen every full-screen dialog. */
+.settings-narrow {
+	width: 360px;
+	max-width: 100%;
+}
+.settings-scroll {
+	overflow-x: auto;
+}
+.settings-wide {
+	width: 720px;
+}
+
+/* The class form of the Dialog's size properties. */
+.wide-dialog {
+	--dialog-width: 880px;
+	--dialog-height: min(85dvh, 720px);
+}

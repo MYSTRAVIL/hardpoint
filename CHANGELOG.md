@@ -2,6 +2,20 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.7.0 (2026-11-30)
+
+Batch 1 of omp-remote's 2026-11-30 todo sweep: a date and time formatter with a format setting, settings in categories, and MediaFrame without its marks. Nothing is renamed or removed, and no prop changes; an app adopts the new parts when it wants them. MediaFrame looks different in every app.
+
+- **Added**:
+  - `SettingsLayout`: settings in categories, one page per category, for a settings page or a settings Dialog. Props: `items` (`{ value, label, group? }[]`, generic; leave out categories the app does not show), `value` (bindable; `''` opens none), `label` (required, the category list's name), `page` (required snippet, gets the item; only the shown page is mounted), `titleAs` (`h2` default, `h3` inside a Dialog), `backLabel` (`Back`), `stacked` (bindable, read-only) and `ref`. From 600 px of its own width the list is a pinned column beside the open page (the first category when `value` is `''`); narrower, the list opens one page at a time under a pinned back control. Focus follows each switch; a `value` the app sets never moves focus, so a Dialog's `initialFocus` can reach a field in the page it opens at. It touches no history and no keys. Types `SettingsLayoutItem`, `SettingsLayoutProps`, `SettingsLayoutTitleElement`; properties `--settings-layout-list-width` (192px) and `--settings-layout-top` (0px). Docs page `/components/settings-layout`.
+  - `Dialog`: `--dialog-width` and `--dialog-height` set the centred form's width and height from an app's class (defaults 560px and the content's height, as before). The sheet and full-screen forms ignore them.
+  - `formatDateTime(value, { preference, shape, now, locale })` writes an absolute date and time by an app's setting. `preference` is `system` (the default: `Intl.DateTimeFormat` with the browser's language, as before), `day-first` (`27 Nov, 14:05`), `numeric` (`27.11. 14:05`) or `iso` (`2026-11-27 14:05`). `shape` is `time`, `datetime` (the default), `date` or `full`. The short shapes show the year only outside `now`'s year, `full` always shows it, and `iso` shows it wherever it shows a date. `now` is injectable for tests. Output is in the device's time zone; `day-first` month names are English.
+  - `dateTimePreferences`, the four preferences with a label each (`{ value, label }`, the `items` shape of NativeSelect and RadioGroup), `isDateTimePreference()` for a stored setting, and the types `DateTimePreference`, `DateTimeShape` and `DateTimeFormatOptions`. Docs page `/components/date-time`.
+- **Changed**:
+  - `NativeSelect` and `RadioGroup` accept a readonly array as `items`.
+  - `npm run check` ends with `npm run test`, Node's test runner over `tests/` (repo only, not in the package).
+  - `MediaFrame` draws only its 1 px hairline. The five `+` registration marks at the corners and the top centre are gone, in every app, with no option to keep them. Content no longer needs to stay clear of the corners.
+
 ## 0.6.2 (2026-11-18)
 
 Fixes and small parts from topic-map's migration. Nothing is renamed or removed. Two changes touch accessibility trees: a `wide` Table's scroll container is a `group` (was a `region`), and a Section with `role="none"` is no longer a landmark.

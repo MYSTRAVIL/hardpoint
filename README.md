@@ -10,9 +10,10 @@ The package imports nothing from SvelteKit, so plain Svelte apps can use it. The
 
 - Actions and forms: `Button`, `TextField` (text, number, date and time types), `TextArea`, `NativeSelect`, `Select`, `Combobox`, `MultiSelect`, `ChipField`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider`.
 - Overlays: `Dialog` (centred, bottom sheet or full screen), `Popover`, `Menu` with `MenuItem` (an action or a link), `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuGroup` and `MenuSeparator`, `Tooltip` with `TooltipGroup`, `Toaster` with `toast()`, and `ImageViewer` (one image full screen, with pinch zoom).
-- Navigation and layout: `AppShell` (header, bottom bar or drawer, rail or sidebar), `ListDetail` (a list beside the open item, one pane at a time on narrow screens), `Section`, `Tabs`, `TabNav` (route tabs), `Steps`, `Pagination`.
+- Navigation and layout: `AppShell` (header, bottom bar or drawer, rail or sidebar), `ListDetail` (a list beside the open item, one pane at a time on narrow screens), `SettingsLayout` (settings in categories, one page per category, with a way back to the list on narrow screens), `Section`, `Tabs`, `TabNav` (route tabs), `Steps`, `Pagination`.
 - Data and display: `Table` (sortable columns, wide scrolling grids, expandable rows), `KeyValueList`, `Stat`, `Tag`, `Chip`, `Status`, `Timeline`, `BarChart`, `Sparkline`, `MediaFrame` with `MediaImage`, `Disclosure`, and `.hp-prose` in `base.css` for rendered markdown. Five category colours (`--category-1` to `--category-5`) mark data categories in charts and legends.
 - Feedback: `Progress`, `Meter`, `Notice`, `Spinner`, `Skeleton`, `LoadRegion`, `EmptyState`, `ErrorState`.
+- Formatting: `formatDateTime()` writes dates and times by an app's format setting (the browser's language, day first, numeric or ISO), with `dateTimePreferences` to build that setting from.
 
 The source is on GitHub at [MYSTRAVIL/hardpoint](https://github.com/MYSTRAVIL/hardpoint), with a showcase app that has a docs page for each component, the foundations, the motion tokens and a specimen app.
 
@@ -50,7 +51,8 @@ The design docs are in the source repository's `docs/` folder: `BRIEF.md` is the
 ```sh
 npm install
 npm run dev      # showcase app in src/routes
-npm run check    # svelte-check; no SvelteKit imports, static style attributes or colour literals in src/lib
+npm run check    # svelte-check; no SvelteKit imports, static style attributes or colour literals in src/lib; then npm run test
+npm run test     # unit tests in tests/ on Node's test runner
 npm run build    # showcase build, then svelte-package and publint into dist/
 npm run audit    # targets, overflow, 16px inputs, contrast on every route and open overlay at four viewports, dark and light
 npm run shot -- /foundations shots/f.png --serve                       # screenshot with console-error check

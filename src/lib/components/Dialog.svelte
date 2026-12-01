@@ -16,7 +16,9 @@
 	 * Attributes and handlers not listed here go to the dialog element (Bits
 	 * UI `Dialog.Content`), among them `onOpenAutoFocus`, `onCloseAutoFocus`,
 	 * `onEscapeKeydown` and `onInteractOutside`. An app's `onOpenAutoFocus`
-	 * runs before `initialFocus` is applied.
+	 * runs before `initialFocus` is applied. From 600px the dialog is 560px
+	 * wide and as tall as its content; a class on the Dialog that sets
+	 * `--dialog-width` and `--dialog-height` changes both.
 	 */
 	export type DialogProps = Omit<
 		BitsDialog.ContentProps,
@@ -253,12 +255,16 @@
 		pointer-events: auto;
 	}
 
-	/* A square black panel with a 3:1 boundary, centred in the safe area. */
+	/* A square black panel with a 3:1 boundary, centred in the safe area.
+	   An app sets --dialog-width and --dialog-height with a class on the
+	   Dialog; the defaults are the fallbacks here, never declared on this
+	   rule, so the app's rule wins at any specificity. max-height still
+	   keeps a taller dialog inside the window. */
 	.hp-dialog[data-form='centred'] {
 		inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
 			env(safe-area-inset-left);
-		width: min(560px, 100% - 2 * var(--gutter));
-		height: fit-content;
+		width: min(var(--dialog-width, 560px), 100% - 2 * var(--gutter));
+		height: var(--dialog-height, fit-content);
 		max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2 * var(--space-8));
 		margin: auto;
 		border: 1px solid var(--border-control);

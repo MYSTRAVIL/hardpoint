@@ -2627,6 +2627,79 @@ const drivers = {
 		});
 	},
 
+	async settings(c) {
+		const { page } = c;
+		const narrow = page.locator('.settings-narrow');
+		const wide = page.locator('.settings-wide');
+		const focused = (loc) => loc.evaluate((n) => n === document.activeElement);
+		const active = () => page.evaluate(() => document.activeElement?.outerHTML.slice(0, 100));
+		const stacked = (scope) => scope.locator('.hp-settings-layout').evaluate((n) => n.hasAttribute('data-stacked'));
+		await c.step('narrow: the list alone, every row ends in a ▸, no row is current', async () => {
+			if (!(await stacked(narrow))) throw new Error('the 360px layout is not stacked');
+			const rows = narrow.getByRole('navigation', { name: 'Narrow settings' }).getByRole('button');
+			const marks = await rows.evaluateAll((els) => els.map((e) => getComputedStyle(e, '::after').content));
+			c.info('narrow rows, ::after content: ' + JSON.stringify(marks));
+			if (marks.length !== 4 || marks.some((m) => m === 'none')) throw new Error('rows or marks: ' + JSON.stringify(marks));
+			if (await narrow.locator('[aria-current]').count()) throw new Error('a row is current while stacked');
+			if (await narrow.locator('section').count()) throw new Error('a page shows while no category is open');
+		});
+		await c.step('narrow: a row opens its page with focus on its heading; Back returns to the list with focus on that row', async () => {
+			await c.press(narrow.getByRole('button', { name: 'Devices' }));
+			const heading = narrow.getByRole('heading', { name: 'Devices' });
+			await heading.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(200);
+			if (await narrow.getByRole('navigation').count()) throw new Error('the list still shows beside the page');
+			if (!(await narrow.getByRole('region', { name: 'Devices' }).count())) throw new Error('the page is not a region named by its heading');
+			if (!(await focused(heading))) throw new Error('focus after opening: ' + (await active()));
+			await c.press(narrow.getByRole('button', { name: 'Back' }));
+			const row = narrow.getByRole('button', { name: 'Devices' });
+			await row.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(200);
+			if (await narrow.locator('section').count()) throw new Error('the page stayed mounted');
+			if (!(await focused(row))) throw new Error('focus after Back: ' + (await active()));
+		});
+		await c.step('wide: the list beside the first page, its row current; a row keeps focus and swaps the page', async () => {
+			if (await stacked(wide)) throw new Error('the 720px layout is stacked');
+			await wide.getByRole('heading', { name: 'Account' }).waitFor({ state: 'visible', timeout: 3000 });
+			const current = await wide.locator('[aria-current="page"]').allInnerTexts();
+			if (current.length !== 1 || !/account/i.test(current[0])) throw new Error('current rows: ' + JSON.stringify(current));
+			const groups = await wide.locator('.hp-settings-layout-group-heading').allInnerTexts();
+			c.info('wide group headings: ' + groups.join(' | '));
+			if (groups.length !== 2) throw new Error('group headings: ' + JSON.stringify(groups));
+			if (await wide.getByRole('button', { name: 'Back' }).count()) throw new Error('a back control while side by side');
+			const row = wide.getByRole('button', { name: 'Messages' });
+			await c.press(row);
+			await wide.getByRole('heading', { name: 'Messages' }).waitFor({ state: 'visible', timeout: 3000 });
+			await wait(200);
+			if (!(await focused(row))) throw new Error('focus after choosing a row: ' + (await active()));
+			if ((await row.getAttribute('aria-current')) !== 'page') throw new Error('the chosen row is not current');
+			if (await wide.getByRole('heading', { name: 'Account' }).count()) throw new Error('the old page stayed');
+			const look = await row.evaluate((n) => [getComputedStyle(n).boxShadow, getComputedStyle(n, '::after').content]);
+			if (!/3px 0px 0px 0px inset/.test(look[0]) || look[1] !== 'none') throw new Error('current row look: ' + JSON.stringify(look));
+		});
+		await c.step('a dialog opened at a category shows its page with focus in the field; its class widens it from 600px', async () => {
+			await c.press(page.getByRole('button', { name: 'Pair a device' }));
+			const dialog = page.getByRole('dialog', { name: 'Settings' });
+			await dialog.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(500);
+			const box = await dialog.boundingBox();
+			const inside = await stacked(dialog);
+			c.info(`settings dialog: ${Math.round(box.width)}x${Math.round(box.height)}, ${await dialog.getAttribute('data-form')}, stacked ${inside}`);
+			if (!(await focused(dialog.getByLabel('Pairing code')))) throw new Error('focus after opening at Devices: ' + (await active()));
+			if (!(await dialog.getByRole('heading', { name: 'Devices' }).isVisible())) throw new Error('the Devices page does not show');
+			if (c.touch) {
+				if (!inside || !(await dialog.getByRole('button', { name: 'Back' }).isVisible())) throw new Error('phone: not one page with Back');
+			} else {
+				if (box.width < 600) throw new Error('--dialog-width did not apply: ' + box.width);
+				if (inside) throw new Error('the wide dialog layout is stacked');
+				const row = dialog.getByRole('navigation', { name: 'Dialog settings' }).getByRole('button', { name: 'Devices' });
+				if ((await row.getAttribute('aria-current')) !== 'page') throw new Error('the Devices row is not current');
+			}
+			await page.keyboard.press('Escape');
+			await dialog.waitFor({ state: 'hidden', timeout: 3000 });
+		});
+	},
+
 	async grouped(c) {
 		const { page } = c;
 		await c.step('grouped Select (list or sheet)', async () => {
@@ -2969,6 +3042,50 @@ const drivers = {
 				await wait(500);
 			});
 		}
+	},
+	async datetime(c) {
+		const { page } = c;
+		const text = (name) => page.locator(`[data-case="${name}"]`).textContent();
+		await c.step('fixed preferences print exact strings from the packed package', async () => {
+			const expected = {
+				'iso-datetime': '2026-11-27 14:05',
+				'iso-date-past': '2025-11-27',
+				'iso-time': '14:05',
+				'day-first-date': '27 Nov',
+				'day-first-date-past': '27 Nov 2025',
+				'day-first-datetime': '27 Nov, 14:05',
+				'day-first-full': '27 Nov 2026, 14:05',
+				'numeric-date': '27.11.',
+				'numeric-datetime-past': '27.11.2025 14:05',
+				'numeric-full': '27.11.2026 14:05',
+				stored: 'system',
+				invalid: 'Invalid time value'
+			};
+			for (const [name, value] of Object.entries(expected)) {
+				const got = await text(name);
+				if (got !== value) throw new Error(`${name}: expected ${JSON.stringify(value)}, got ${JSON.stringify(got)}`);
+			}
+		});
+		await c.step('system follows the locale it is given', async () => {
+			const norm = (s) => s.replace(/[\u202f\u00a0]/g, ' ');
+			const got = norm(await text('system-en-gb'));
+			if (got !== '27 Nov, 14:05') throw new Error('en-GB datetime: ' + JSON.stringify(got));
+			const past = norm(await text('system-en-gb-past'));
+			if (past !== '27 Nov 2025') throw new Error('en-GB date in another year: ' + JSON.stringify(past));
+		});
+		await c.step('dateTimePreferences feeds NativeSelect and RadioGroup', async () => {
+			const options = await page.locator('select option').allTextContents();
+			if (options.join('|') !== 'System|24-hour, day first|24-hour, numeric|ISO') throw new Error('options: ' + options.join('|'));
+			const radios = await page.getByRole('radio').count();
+			if (radios !== 4) throw new Error('radios: ' + radios);
+			if ((await text('chosen')) !== '27.11. 14:05') throw new Error('chosen: ' + (await text('chosen')));
+			await page.getByRole('combobox', { name: 'Date and time', exact: true }).selectOption('iso');
+			await wait(200);
+			if ((await text('chosen')) !== '2026-11-27 14:05') throw new Error('after select: ' + (await text('chosen')));
+			await c.press(page.getByRole('radio', { name: '24-hour, day first' }));
+			await wait(200);
+			if ((await text('chosen')) !== '27 Nov, 14:05') throw new Error('after radio: ' + (await text('chosen')));
+		});
 	}
 };
 

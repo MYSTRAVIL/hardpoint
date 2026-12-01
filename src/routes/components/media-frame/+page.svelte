@@ -137,10 +137,9 @@
 	{/snippet}
 
 	<p class="intro">
-		A 1px hairline frame for an image, a chart or a diagram, with five small <code>+</code> registration
-		marks at its corners and top centre. <code>MediaFrame</code> follows the brief’s visual rule 8:
-		images and diagrams sit in a hairline frame, and text blocks never get one. The marks paint over the
-		content. <code>MediaImage</code> fills a frame with a photo that may still be loading.
+		A 1px hairline frame for an image, a chart or a diagram. <code>MediaFrame</code> follows the brief’s
+		visual rule 8: images and diagrams sit in a hairline frame, and text blocks never get one.
+		<code>MediaImage</code> fills a frame with a photo that may still be loading.
 	</p>
 
 	<section aria-labelledby="usage">
@@ -163,10 +162,6 @@
 				<code>position: absolute; inset: 0</code>. Content with its own height, such as an
 				<code>&lt;svg&gt;</code> with a fixed <code>viewBox</code>, stays in the flow and sets the
 				frame’s height. For a photo, use <code>MediaImage</code> below.
-			</li>
-			<li>
-				<strong>Marks.</strong> The five marks sit 12px in from the inner corners and at the top centre,
-				and paint over the content. Keep labels and data about 32px clear of the edges.
 			</li>
 			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-media-frame</code>.</li>
 		</ul>

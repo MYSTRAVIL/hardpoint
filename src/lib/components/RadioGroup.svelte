@@ -38,7 +38,7 @@
 	export type RadioGroupProps = Omit<BitsRadioGroup.RootProps, 'child' | 'children' | 'ref' | 'orientation'> &
 		RadioGroupName & {
 			/** The choices, stacked in order. */
-			items: RadioGroupItem[];
+			items: readonly RadioGroupItem[];
 			/** The chosen item's `value`. Bindable; `''` means none is chosen, and the app may set `''` to clear it. */
 			value?: string;
 			/** A line in `--muted` under the name, read out as the group's description. */
