@@ -3,7 +3,13 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	export type LoadRegionProps = Omit<HTMLAttributes<HTMLDivElement>, 'children' | 'placeholder'> & {
-		/** True while the content loads: the region shows `placeholder` and is `aria-busy`. */
+		/**
+		 * True while the content loads: the region shows `placeholder` and is
+		 * `aria-busy`. Skeletons that became visible stay at least
+		 * `--skeleton-hold` (400ms) after it turns false, and the content
+		 * mounts only then, so focus a control in the content from the
+		 * content's own mount (an attachment), not right after setting this.
+		 */
 		loading: boolean;
 		/**
 		 * The text of the status line, such as `Loading tasks`, then `5 tasks`.
@@ -40,23 +46,28 @@
 		...rest
 	}: LoadRegionProps = $props();
 
-	// ---- Reveal (BRIEF, motion rule 2) -------------------------------------
+	// ---- Hold and reveal (BRIEF, motion rule 2) ----------------------------
 
-	// When a load ends after its skeletons became visible and --dur-reveal is
-	// more than 0ms, the content crossfades in over the skeletons for
-	// --dur-reveal on --settle. The placeholder stays mounted under the
-	// content, unchanged. The content lies on top on an opaque backdrop (the
-	// colour behind the region) and fades in from 0, so every pixel moves in
-	// a straight line from the placeholder's to the content's: a bar turns
-	// into its text, and a part drawn the same in both layers (a tag, a
-	// label, a table's band) does not change at all. Then the placeholder
-	// goes. At 0ms, for a load that ends within --skeleton-delay, on the
-	// first render and for any change that is not a load ending, the content
-	// replaces the placeholder in one frame. Opacity only: the skeletons
-	// mirror the layout, so nothing moves. Quiet motion, so it runs in both
-	// tiers; it is only a fade, so reduced motion keeps it.
+	// Skeletons that became visible stay at least --skeleton-hold (400ms)
+	// before the content replaces them, so a load that ends just after
+	// --skeleton-delay never flashes them: the region holds the placeholder,
+	// still busy, until the hold has passed. A new load during the hold keeps
+	// the skeletons on screen as they are.
+	//
+	// Then, when --dur-reveal is more than 0ms, the content crossfades in
+	// over the skeletons for --dur-reveal on --settle. The placeholder stays
+	// mounted under the content, unchanged. The content lies on top on an
+	// opaque backdrop (the colour behind the region) and fades in from 0, so
+	// every pixel moves in a straight line from the placeholder's to the
+	// content's: a bar turns into its text, and a part drawn the same in both
+	// layers (a tag, a label, a table's band) does not change at all. Then
+	// the placeholder goes. At 0ms, for a load that ends within
+	// --skeleton-delay, on the first render and for any change that is not a
+	// load ending, the content replaces the placeholder in one frame. Opacity
+	// only: the skeletons mirror the layout, so nothing moves. Quiet motion,
+	// so it runs in both tiers; it is only a fade, so reduced motion keeps it.
 
-	type Phase = 'loading' | 'reveal' | 'content';
+	type Phase = 'loading' | 'hold' | 'reveal' | 'content';
 	let phase = $state<Phase>(untrack(() => (loading ? 'loading' : 'content')));
 	// Counts loads. A new load remounts the placeholder, so its skeletons
 	// wait out --skeleton-delay again, also when it cuts a reveal short.
@@ -68,6 +79,32 @@
 	let delay: number | null = null;
 	/** The running reveal's timing, read from the region when the load ended. */
 	let timing: KeyframeAnimationOptions = {};
+	/** The running hold's timer. */
+	let holding: ReturnType<typeof setTimeout> | undefined;
+
+	function stopHold() {
+		if (holding === undefined) return;
+		clearTimeout(holding);
+		holding = undefined;
+	}
+
+	/** Swaps the placeholder for the content: a crossfade, or a cut at 0ms. */
+	function reveal(node: HTMLElement) {
+		holding = undefined;
+		began = null;
+		// Read now, so a token retuned during the load applies.
+		const ms = duration(node, '--dur-reveal');
+		if (ms <= 0) {
+			phase = 'content';
+			return;
+		}
+		const settle = getComputedStyle(node).getPropertyValue('--settle').trim();
+		timing = {
+			duration: ms,
+			easing: CSS.supports('transition-timing-function', settle) ? settle : 'ease-out'
+		};
+		phase = 'reveal';
+	}
 
 	// Before the DOM update, so a reveal keeps the placeholder mounted (its
 	// skeletons stay visible) while the content mounts on top. Only `loading`
@@ -77,7 +114,12 @@
 		untrack(() => {
 			const node = ref;
 			if (busy) {
-				if (phase !== 'loading') {
+				if (phase === 'hold') {
+					// The skeletons are on screen: keep them, and keep the load's
+					// start, so the hold still counts from when they showed.
+					stopHold();
+					phase = 'loading';
+				} else if (phase !== 'loading') {
 					began = performance.now();
 					delay = node ? duration(node, '--skeleton-delay') : null;
 					load += 1;
@@ -87,22 +129,25 @@
 			}
 			if (phase !== 'loading') return;
 			const elapsed = began === null ? -1 : performance.now() - began;
-			began = null;
-			// Read now, so a token retuned during the load applies.
-			const ms = node ? duration(node, '--dur-reveal') : 0;
 			const wait = delay ?? (node ? duration(node, '--skeleton-delay') : 0);
-			if (!node || ms <= 0 || elapsed < wait) {
+			if (!node || elapsed < wait) {
+				began = null;
 				phase = 'content';
 				return;
 			}
-			const settle = getComputedStyle(node).getPropertyValue('--settle').trim();
-			timing = {
-				duration: ms,
-				easing: CSS.supports('transition-timing-function', settle) ? settle : 'ease-out'
-			};
-			phase = 'reveal';
+			// The skeletons showed `elapsed - wait` ago.
+			const left = duration(node, '--skeleton-hold') - (elapsed - wait);
+			if (left > 0) {
+				phase = 'hold';
+				holding = setTimeout(() => reveal(node), left);
+				return;
+			}
+			reveal(node);
 		});
 	});
+
+	// A hold never outlives the region.
+	$effect(() => stopHold);
 
 	/** The solid colour behind `node`: the first background colour up the tree that is not transparent. */
 	function backdrop(node: Element): string {
@@ -143,9 +188,11 @@
 	content loads, then the content. It owns the loading pattern of the
 	states docs: a visually hidden `role="status"` line before the region
 	that stays mounted, `aria-busy` on the region while `loading`, and the
-	`placeholder` in an `aria-hidden`, `inert` wrapper. When a load that
-	showed skeletons ends and `--dur-reveal` is more than 0ms, the content
-	crossfades in over the skeletons; see the script. Both layers are
+	`placeholder` in an `aria-hidden`, `inert` wrapper. Skeletons that showed
+	stay at least `--skeleton-hold` (400ms): until then the region keeps the
+	placeholder and stays `aria-busy`, and the content is not mounted. When a
+	load that showed skeletons ends and `--dur-reveal` is more than 0ms, the
+	content crossfades in over the skeletons; see the script. Both layers are
 	`display: contents` at rest, so they add no box. During a reveal the
 	region is `position: relative`, the placeholder lies under the content
 	(`position: absolute; inset: 0`) and the content is a block on the
@@ -154,7 +201,7 @@
 	when the content replaces the focused control, the page moves focus to
 	`ref` or to the control needed next. Extra attributes and `class` go to
 	the region, `div.hp-load-region` (`tabindex="-1"`), which carries
-	`data-revealing` during a reveal.
+	`data-holding` during a hold and `data-revealing` during a reveal.
 -->
 <p class="hp-visually-hidden" role="status">{status}</p>
 <div
@@ -162,7 +209,8 @@
 	bind:this={ref}
 	class={['hp-load-region', className]}
 	tabindex="-1"
-	aria-busy={loading}
+	aria-busy={loading || phase === 'hold'}
+	data-holding={phase === 'hold' ? '' : undefined}
 	data-revealing={phase === 'reveal' ? '' : undefined}
 >
 	{#key load}
@@ -172,7 +220,7 @@
 			</div>
 		{/if}
 	{/key}
-	{#if !loading}
+	{#if !loading && phase !== 'hold'}
 		<div class="hp-load-region-content">
 			{@render children()}
 		</div>

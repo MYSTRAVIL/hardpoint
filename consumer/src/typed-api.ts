@@ -87,3 +87,29 @@ import type { NativeSelect } from '@mystravil/hardpoint';
 export const nativeSelectHidden: ComponentProps<typeof NativeSelect> = { label: 'Sort', labelHidden: true, labelBeside: 'medium', items: [{ value: 'a', label: 'A' }] };
 // @ts-expect-error labelHidden is a boolean
 export const nativeSelectHiddenWrong: ComponentProps<typeof NativeSelect> = { label: 'Sort', labelHidden: 'yes' };
+
+// Loadable<T> narrows on `state`: only `ready` has a value, only `error` a message.
+import type { Loadable, MenuProps, MenuTriggerSnippetProps, Delayed, DelayedOptions } from '@mystravil/hardpoint';
+export const lastValue = (l: Loadable<number>): number | undefined => (l.state === 'ready' ? l.value : undefined);
+export const loadables: Loadable<number>[] = [{ state: 'pending' }, { state: 'ready', value: 1 }, { state: 'ready', value: 1, stale: true }, { state: 'error', error: 'Offline' }];
+// @ts-expect-error a pending Loadable has no value
+export const pendingWithValue: Loadable<number> = { state: 'pending', value: 1 };
+// @ts-expect-error an error says what failed
+export const errorWithoutText: Loadable<number> = { state: 'error' };
+export const delayedOptions: DelayedOptions[] = [{}, { delay: 0 }, { delay: () => 300, hold: 400 }, { schedule: (run, ms) => { const id = setTimeout(run, ms); return () => clearTimeout(id); }, now: () => 0 }];
+// @ts-expect-error a schedule returns its cancel function
+export const scheduleWithoutCancel: DelayedOptions = { schedule: (run: () => void, ms: number) => setTimeout(run, ms) };
+export const readDelayed = (d: Delayed): boolean => d.current;
+
+// A pending Stat still takes exactly one of value and children.
+export const statPending: StatProps[] = [{ label: 'A', value: 0, pending: true, pendingText: 'Loading' }, { label: 'A', children: valueMarkup, pending: true }];
+
+// A Menu has exactly one of a trigger and an anchor; the anchor may be null until bound.
+declare const menuItems: Snippet;
+declare const menuTrigger: Snippet<[MenuTriggerSnippetProps]>;
+export const anchoredMenu: MenuProps = { label: 'Send options', anchor: null, children: menuItems };
+export const triggeredMenu: MenuProps = { label: 'View', trigger: menuTrigger, children: menuItems };
+// @ts-expect-error a menu needs a trigger or an anchor
+export const menuWithoutOpener: MenuProps = { label: 'View', children: menuItems };
+// @ts-expect-error a menu has a trigger or an anchor, not both
+export const menuWithBoth: MenuProps = { label: 'View', trigger: menuTrigger, anchor: null, children: menuItems };

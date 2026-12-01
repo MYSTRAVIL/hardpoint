@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import EmptyState from '#lib/components/EmptyState.svelte';
@@ -10,6 +11,7 @@
 	import Table, { type Column, type TableMark, type TableStack } from '#lib/components/Table.svelte';
 	import Tabs from '#lib/components/Tabs.svelte';
 	import Tag from '#lib/components/Tag.svelte';
+	import { delayed } from '#lib';
 
 	type Status = 'Active' | 'Planned' | 'Blocked' | 'Done';
 	type Task = { id: string; title: string; assignee: string; due: string; status: Status };
@@ -137,6 +139,71 @@
 	];
 	const recordFiles = ['outline.pdf', 'changes.md', 'cover.png', 'dates.xlsx'];
 
+	// ---- Pending or empty: delayed() ------------------------------------------
+
+	// A source flag you flip for a chosen time, and the indicator `delayed()`
+	// derives from it. The readout shows when the indicator came on after the
+	// source did, and how long it stayed.
+	let source = $state(false);
+	const indicator = delayed(() => source);
+	let waited = $state<number | null>(null);
+	let shownAfter = $state<number | null>(null);
+	let shownFor = $state<number | null>(null);
+	let sourceOnAt = 0;
+	let shownAt = 0;
+	let waitTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function wait(ms: number) {
+		clearTimeout(waitTimer);
+		if (!source) {
+			sourceOnAt = performance.now();
+			shownAfter = null;
+			shownFor = null;
+		}
+		waited = ms;
+		source = true;
+		waitTimer = setTimeout(() => (source = false), ms);
+	}
+	$effect(() => () => clearTimeout(waitTimer));
+
+	$effect(() => {
+		const on = indicator.current;
+		untrack(() => {
+			const now = performance.now();
+			if (on) {
+				shownAt = now;
+				shownAfter = Math.round(now - sourceOnAt);
+			} else if (shownAt) {
+				shownFor = Math.round(now - shownAt);
+				shownAt = 0;
+			}
+		});
+	});
+
+	const readout = $derived(
+		waited === null
+			? 'Press a button to start a wait.'
+			: shownAfter === null
+				? source
+					? `Waiting: the source has been on for less than 300ms.`
+					: `A ${waited}ms wait ended before 300ms. The indicator never showed.`
+				: shownFor === null
+					? `The indicator showed ${shownAfter}ms after the source turned on, and holds for at least 400ms.`
+					: `A ${waited}ms wait. The indicator showed ${shownAfter}ms after the source turned on, and stayed ${shownFor}ms.`
+	);
+
+	const loadableSample = `type Loadable<T> =
+  | { state: 'pending' }
+  | { state: 'ready'; value: T; stale?: boolean }
+  | { state: 'error'; error: string };
+
+let tasks = $state<Loadable<Task[]>>({ state: 'pending' });
+
+async function refetch() {
+  tasks = reloading(tasks); // ready stays on screen as stale
+  tasks = await fetchTasks(); // the source confirms
+}`;
+
 	const noop = () => {};
 </script>
 
@@ -172,7 +239,9 @@
 			<li>
 				<strong>Blocks only while waiting.</strong> A <code>Skeleton</code> shows nothing for 300ms
 				(<code>--skeleton-delay</code>), so content that arrives quickly never flashes blocks; its box
-				keeps its size meanwhile. Skeletons that mount together appear together. Set
+				keeps its size meanwhile. Blocks that showed stay at least 400ms (<code>--skeleton-hold</code>):
+				a <code>LoadRegion</code> holds its placeholder that long, still busy, before the content
+				replaces it. Skeletons that mount together appear together. Set
 				<code>--skeleton-delay: 0ms</code> on a region that has already waited. Blocks never shimmer.
 			</li>
 			<li>
@@ -232,8 +301,8 @@
 	<section aria-labelledby="try">
 		<h2 id="try" class="hp-section-title">Try it</h2>
 		<p class="lede">
-			Reload the table. A load that ends within 300ms never shows blocks; a slower one shows them until the
-			rows arrive. The rows replace the blocks as <code>--dur-reveal</code> sets.
+			Reload the table. A load that ends within 300ms never shows blocks; a slower one shows them until
+			the rows arrive, and for at least 400ms. The rows replace the blocks as <code>--dur-reveal</code> sets.
 		</p>
 		<div class="demo-actions">
 			<Button onclick={() => load(150, 'loaded')}>Load in 150ms</Button>
@@ -268,6 +337,76 @@
 				{/snippet}
 			</Table>
 		</LoadRegion>
+	</section>
+
+	<section aria-labelledby="pending">
+		<h2 id="pending" class="hp-section-title">Pending or empty</h2>
+		<p class="lede">
+			An empty state says something is confirmed: there is nothing. While the data is still on its way,
+			nothing is confirmed, so the view must not say “No tasks” and then replace it with the tasks. The
+			rule: a view shows an empty or “none” state only for data its source has confirmed. Until then it
+			keeps the last known value (stale is fine) or shows nothing, and it shows a skeleton or a pending
+			text only once the wait passes <code>--skeleton-delay</code> (300ms). A pending indicator that
+			showed stays at least <code>--skeleton-hold</code> (400ms).
+		</p>
+		<ul class="notes">
+			<li>
+				<strong>Say what is known.</strong> <code>Loadable&lt;T&gt;</code> is the state of data as its
+				source knows it: <code>pending</code>, <code>ready</code> with a <code>value</code> that may be
+				empty, or <code>error</code> with a message. Only <code>ready</code> may show an empty state.
+				<code>reloading(current)</code> returns the state to set when the source fetches again: a
+				<code>ready</code> value stays on screen, marked <code>stale</code>, and anything else becomes
+				<code>pending</code>. A reload never throws away what the view already shows.
+			</li>
+			<li>
+				<strong>One timing for every indicator.</strong> <code>delayed(source, options)</code> turns a
+				flag into one that is safe to show. Its <code>current</code> becomes true once the source has been
+				true for <code>delay</code> (default <code>skeletonDelayMs</code>, 300), stays true for at least
+				<code>hold</code> after that (default <code>skeletonHoldMs</code>, 400), and falls once the source
+				is false and the hold has passed. The source turning true again during the hold keeps it on. Call
+				it while a component initialises. Both numbers follow the tokens: a component passes functions
+				that read <code>--skeleton-delay</code> and <code>--skeleton-hold</code> from its own element, so
+				an app’s override applies. <code>skeletonDelayMs</code> and <code>skeletonHoldMs</code> are the
+				defaults to use outside a component. In a test, pass <code>schedule</code>
+				(<code>(run, ms) =&gt; cancel</code>, default <code>setTimeout</code>) and <code>now</code>
+				(default <code>performance.now()</code>) with a clock the test steps, so it never waits on real
+				time.
+			</li>
+			<li>
+				<strong>The hold.</strong> <code>--skeleton-hold</code> (400ms) is the least time a skeleton or
+				pending text that showed stays on screen, so a load that ended just after the blocks appeared
+				does not flash them. <code>LoadRegion</code> keeps its placeholder that long, still
+				<code>aria-busy</code> and with <code>data-holding</code>, and then fades to the content as
+				before. A load that ends within the delay shows no blocks and no hold.
+			</li>
+			<li>
+				<strong>Which prop says it.</strong> <code>Table</code>, <code>Select</code>,
+				<code>Combobox</code>, <code>MultiSelect</code>, <code>NativeSelect</code> and
+				<code>Stat</code> take <code>pending</code>: the data they show is not known yet, so they show
+				neither their empty state nor a placeholder nor a value. <code>LoadRegion</code> takes
+				<code>loading</code>: the region holds a placeholder you draw. Each applies the delay and the
+				hold itself.
+			</li>
+		</ul>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+		<pre tabindex="0"><code>{loadableSample}</code></pre>
+		<h3 class="hp-label sub">delayed()</h3>
+		<p class="lede">
+			The indicator follows the source flag. A 200ms wait never turns it on. After a 350ms wait it comes
+			on at 300ms and stays 400ms, so it outlasts the wait.
+		</p>
+		<div class="demo-actions">
+			<Button onclick={() => wait(200)}>Source on for 200ms</Button>
+			<Button onclick={() => wait(350)}>Source on for 350ms</Button>
+			<Button onclick={() => wait(1200)}>Source on for 1.2s</Button>
+		</div>
+		<div class="delayed-demo" data-source={source ? '' : undefined} data-indicator={indicator.current ? '' : undefined}>
+			<p class="hp-dense">Source: <strong>{source ? 'on' : 'off'}</strong></p>
+			<div class="indicator">
+				{#if indicator.current}<Tag>Checking</Tag>{/if}
+			</div>
+			<p class="hp-dense readout">{readout}</p>
+		</div>
 	</section>
 
 	<section aria-labelledby="loading">
@@ -493,6 +632,29 @@
 		flex-wrap: wrap;
 		gap: var(--space-2);
 		margin-bottom: var(--space-6);
+	}
+
+	.sub {
+		margin: var(--space-8) 0 var(--space-4);
+		color: var(--muted);
+	}
+	pre {
+		margin: var(--space-5) 0 0;
+		overflow-x: auto;
+	}
+
+	/* The indicator's box keeps its height whether it shows or not. */
+	.delayed-demo {
+		display: grid;
+		gap: var(--space-3);
+		justify-items: start;
+	}
+	.indicator {
+		min-height: var(--space-6);
+	}
+	.readout {
+		max-width: var(--measure);
+		color: var(--muted);
 	}
 
 	/* Two columns of wells; labels beside them from 900px, as on the list

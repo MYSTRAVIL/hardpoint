@@ -2,6 +2,7 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Combobox, { type ComboboxItem } from '#lib/components/Combobox.svelte';
+	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
 
 	const projects: ComboboxItem[] = [
 		{ value: 'accessibility-review', label: 'Accessibility review' },
@@ -135,6 +136,25 @@
 	let folder = $state('drafts');
 	let owner = $state('');
 
+	// Pending: Load again drops the options for the chosen time, as a slow
+	// server would. The values stay.
+	const loadTimes: NativeSelectItem<number>[] = [
+		{ value: 150, label: '150ms' },
+		{ value: 350, label: '350ms' },
+		{ value: 1200, label: '1.2s' }
+	];
+	let loadMs = $state(1200);
+	let loading = $state(false);
+	let loadTimer: ReturnType<typeof setTimeout> | undefined;
+	function loadAgain() {
+		clearTimeout(loadTimer);
+		loading = true;
+		loadTimer = setTimeout(() => (loading = false), loadMs);
+	}
+	$effect(() => () => clearTimeout(loadTimer));
+	let loadedProject = $state('design-system');
+	let loadedFolder = $state('drafts');
+
 	let submitted = $state('');
 	function submit(e: SubmitEvent & { currentTarget: HTMLFormElement }) {
 		e.preventDefault();
@@ -213,6 +233,16 @@
 				the field while the list is open closes it. A key that opens the list selects the field’s text, so
 				typing replaces it, except a shortcut with <kbd>Ctrl</kbd> or <kbd>⌘</kbd>: <kbd>Ctrl</kbd>
 				<kbd>C</kbd> copies what is selected. On phones the sheet’s search input takes the keys.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen label, are not
+				known yet, such as options that arrive from a server. The field then shows neither the placeholder nor a
+				label, because either could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it
+				shows <code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
+				(<code>--skeleton-hold</code>), so it never flashes. The text input is read-only, and nothing opens the
+				list. The field keeps focus and its place in the tab order, with <code>aria-busy</code> and
+				<code>aria-disabled</code>. When the wait ends, the label shows at once. The value stays and still submits
+				with a form.
 			</li>
 			<li>
 				A combobox that was never opened mounts only its field, so a view can hold many. The list mounts on
@@ -371,6 +401,50 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="pending">
+		<h2 id="pending" class="hp-section-title">Pending</h2>
+		<p class="lede">
+			Choose a load time and press Load again: the fields lose their options for that long, as with a slow
+			server, and come back with the same values. A load shorter than 300ms shows nothing.
+		</p>
+		<div class="load">
+			<div class="load-time">
+				<NativeSelect label="Load time" items={loadTimes} bind:value={loadMs} />
+			</div>
+			<Button onclick={loadAgain}>Load again</Button>
+		</div>
+		<div class="grid">
+			<div class="cell">
+				<Combobox
+					label="Project"
+					items={loading ? [] : projects}
+					pending={loading}
+					hint="New tasks go to this project."
+					bind:value={loadedProject}
+				/>
+				<p class="hp-caption readout">value: <code>{loadedProject}</code></p>
+			</div>
+			<div class="cell">
+				<Combobox
+					label="Owner"
+					items={loading ? [] : people}
+					pending={loading}
+					placeholder="Search people"
+					error="Choose an owner before you publish."
+				/>
+			</div>
+			<div class="cell">
+				<Combobox
+					label="Folder"
+					items={loading ? [] : folders}
+					pending={loading}
+					labelBeside
+					bind:value={loadedFolder}
+				/>
+			</div>
+		</div>
+	</section>
+
 	<section aria-labelledby="form">
 		<h2 id="form" class="hp-section-title">In a form</h2>
 		<p class="lede">Each field’s <code>name</code> submits its value through a hidden input.</p>
@@ -392,6 +466,7 @@
 			rows={[
 				{ prop: 'emptyText', value: 'No matches', shows: 'In the list, when no option matches the typed text.' },
 				{ prop: 'searchPlaceholder', value: 'Search', shows: 'The placeholder of the search field in the sheet, below 600px.' },
+				{ prop: 'pendingText', value: 'Loading', shows: 'In the field while the options load, from 300ms on.' },
 				{ prop: 'closeLabel', value: 'Close', shows: 'The accessible name of the sheet’s close button, below 600px.' }
 			]}
 		/>
@@ -465,5 +540,18 @@
 	.actions {
 		display: flex;
 		gap: var(--space-2);
+	}
+
+	/* The pending demo's controls: a load time and the button that replays
+	   the wait, bottoms aligned. */
+	.load {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: var(--space-3);
+		margin-bottom: var(--space-6);
+	}
+	.load-time {
+		width: 10rem;
 	}
 </style>

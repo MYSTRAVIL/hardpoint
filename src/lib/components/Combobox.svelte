@@ -72,6 +72,20 @@
 		 * language.
 		 */
 		searchPlaceholder?: string;
+		/**
+		 * True while the options, and so the chosen label, are not known yet,
+		 * such as options that arrive from a server. The field shows neither
+		 * the placeholder nor a label: it stays blank, then shows `pendingText`
+		 * in `--muted` once the wait passes `--skeleton-delay` (300ms), and that
+		 * text stays at least `--skeleton-hold` (400ms). The field keeps focus
+		 * and its place in the tab order, with `aria-disabled` and `aria-busy`;
+		 * the text input is read-only, and no press, tap or key opens the list.
+		 * An open list closes. The root carries `data-pending`. When it ends,
+		 * the chosen label or the placeholder shows at once.
+		 */
+		pending?: boolean;
+		/** The field's text while pending, in `--muted`, from `--skeleton-delay` on. Default `Loading`. */
+		pendingText?: string;
 		/** The field control's id; the label points at it. */
 		id?: string;
 		/** The field control: the text input from 600px, the button below. */
@@ -85,7 +99,9 @@
 	import { Combobox as BitsCombobox } from 'bits-ui';
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { pop } from '../motion/index.js';
+	import { delayed } from '../delayed.svelte.js';
+	import { duration, pop } from '../motion/index.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import { fadeIn } from './internal/fade-in.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
 	import { groupOptions } from './internal/groups.js';
@@ -108,6 +124,8 @@
 		emptyText = 'No matches',
 		closeLabel = 'Close',
 		searchPlaceholder = 'Search',
+		pending = false,
+		pendingText = 'Loading',
 		id = `${uid}-field`,
 		ref = $bindable(null),
 		item: itemContent,
@@ -116,6 +134,8 @@
 		oninput: oninputProp,
 		'aria-describedby': describedBy,
 		'aria-invalid': ariaInvalid,
+		'aria-disabled': ariaDisabled,
+		'aria-busy': ariaBusy,
 		...rest
 	}: ComboboxProps = $props();
 
@@ -150,6 +170,27 @@
 		});
 	});
 
+	// ---- Pending (BRIEF, pending rule) -------------------------------------
+
+	// While the options are not known the field is blank, then shows
+	// pendingText from --skeleton-delay on; text that showed stays at least
+	// --skeleton-hold. The field stays pending until both `pending` is false
+	// and the hold is over, so `waiting`, not `pending`, drives the field,
+	// the ARIA and every guard below. A wait shorter than the delay shows
+	// nothing.
+	const pendingShown = delayed(() => pending, {
+		delay: () => (root ? duration(root, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (root ? duration(root, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || pendingShown.current);
+	const shownPendingText = $derived(pendingShown.current ? pendingText : '');
+
+	// No list exists while pending: one that is open closes, and an app's
+	// `open` is refused. Bits UI's own opens are refused in the bind below.
+	$effect.pre(() => {
+		if (waiting && open) open = false;
+	});
+
 	// Compact (< 600px) opens a bottom sheet with the search input inside;
 	// medium and up type in the field and list under it (BRIEF, Apps and
 	// phones: Overlays and Choices).
@@ -161,8 +202,11 @@
 
 	// The input's text. It shows the chosen label while the list is closed;
 	// typing overrides it, and closing puts the label back, so the value
-	// only ever comes from the list.
-	let text = $derived(chosenLabel);
+	// only ever comes from the list. While pending it is blank. Bits UI gets
+	// `text` itself, never an expression around it: a derived expression
+	// that comes back to the value Bits UI last read would not reach Bits UI,
+	// which keeps the typed text after Escape.
+	let text = $derived(waiting ? '' : chosenLabel);
 	// What the list is filtered by: only what was typed since it opened, so
 	// it opens with every option even when the field shows a label.
 	let query = $state('');
@@ -198,14 +242,15 @@
 	// Bits UI's portal and content mount on the first open, so a closed
 	// combobox costs only its field. The first key typed in the field opens
 	// it and lands in the field as before; the list mounts, then filters.
-	const layers = mountOnFirstOpen(() => open);
+	const layers = mountOnFirstOpen(() => open && !waiting);
 
 	// Every open and close passes here once, whoever caused it: Bits UI
 	// (typing, Escape, an outside press, a choice, Tab), the field, the
-	// sheet's close button and swipe, or the app through `bind:open`.
+	// sheet's close button and swipe, or the app through `bind:open`. An
+	// open refused while pending changes nothing.
 	let settled = false;
 	function openChanged(next: boolean) {
-		if (next === settled) return;
+		if (next === settled || (next && waiting)) return;
 		settled = next;
 		query = '';
 		if (next) {
@@ -253,7 +298,7 @@
 	// places the caret. A label's click (detail 0) only focuses.
 	function onFieldClick(e: MouseEvent & { currentTarget: EventTarget & HTMLInputElement }) {
 		onclickProp?.(e);
-		if (disabled || e.detail === 0) return;
+		if (disabled || waiting || e.detail === 0) return;
 		const input = e.currentTarget;
 		if (!open) {
 			setOpen(true);
@@ -265,17 +310,26 @@
 
 	function onTriggerClick(e: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
 		onclickProp?.(e);
-		if (!disabled) setOpen(true);
+		if (!disabled && !waiting) setOpen(true);
 	}
 
-	// As on Select's trigger: the arrow keys open the sheet too.
+	// As on Select's trigger: the arrow keys open the sheet too. While
+	// pending they open nothing and still keep the page from scrolling.
 	function onTriggerKeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLButtonElement }) {
 		rest.onkeydown?.(e);
 		if (disabled || e.defaultPrevented) return;
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
-			setOpen(true);
+			if (!waiting) setOpen(true);
 		}
+	}
+
+	// While pending the input is read-only, where Space would scroll the
+	// page instead of typing; it does nothing. Preventing it also keeps the
+	// key from Bits UI, which would try to open the list.
+	function onFieldKeydown(e: KeyboardEvent & { currentTarget: EventTarget & HTMLInputElement }) {
+		rest.onkeydown?.(e);
+		if (waiting && e.key === ' ') e.preventDefault();
 	}
 
 	function close() {
@@ -334,7 +388,8 @@
 	class={['hp-combobox', className]}
 	data-state={open ? 'open' : 'closed'}
 	data-disabled={disabled || undefined}
-	data-placeholder={chosen ? undefined : ''}
+	data-placeholder={chosen || waiting ? undefined : ''}
+	data-pending={waiting ? '' : undefined}
 	data-invalid={error ? '' : undefined}
 	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={(e) => {
@@ -352,7 +407,7 @@
 	<BitsCombobox.Root
 		type="single"
 		bind:value
-		bind:open={() => layers.open, (next) => (open = next)}
+		bind:open={() => layers.open, (next) => (open = next && !waiting)}
 		{items}
 		{disabled}
 		{name}
@@ -365,14 +420,18 @@
 				{...rest}
 				bind:ref
 				{id}
-				{placeholder}
+				placeholder={waiting ? shownPendingText : placeholder}
+				readonly={waiting}
 				autocomplete="off"
 				spellcheck={false}
 				aria-describedby={describedByIds}
 				aria-invalid={invalid}
+				aria-disabled={waiting ? 'true' : ariaDisabled}
+				aria-busy={waiting ? 'true' : ariaBusy}
 				oninput={onInput}
 				aria-controls={layers.open ? listId : undefined}
 				onclick={onFieldClick}
+				onkeydown={onFieldKeydown}
 			>
 				{#snippet child({ props })}
 					<span class="hp-combobox-field hp-well-chevron">
@@ -438,12 +497,14 @@
 					aria-labelledby={labelId}
 					aria-describedby={describedByIds}
 					aria-invalid={invalid}
-					data-placeholder={chosen ? undefined : ''}
+					aria-disabled={waiting ? 'true' : ariaDisabled}
+					aria-busy={waiting ? 'true' : ariaBusy}
+					data-placeholder={chosen || waiting ? undefined : ''}
 					{disabled}
 					onclick={onTriggerClick}
 					onkeydown={onTriggerKeydown}
 				>
-					<span class="hp-combobox-value">{chosen?.label ?? placeholder}</span>
+					<span class="hp-combobox-value">{waiting ? shownPendingText : (chosen?.label ?? placeholder)}</span>
 				</button>
 			</span>
 
@@ -656,6 +717,16 @@
 		white-space: nowrap;
 	}
 
+	/* Pending: the field carries aria-disabled, so base.css gives it the
+	   muted ink of a disabled well. It is a field waiting for its options,
+	   not one turned off, so it keeps the enabled boundary, and a fine
+	   pointer shows progress. An error's red edge (next rule) still shows;
+	   a disabled field keeps the disabled look. */
+	.hp-combobox[data-pending] .hp-well {
+		border-color: var(--border-control);
+		cursor: progress;
+	}
+
 	/* Invalid: the boundary turns --danger, never alone: the icon and the
 	   message say what is wrong (as TextField). It fades to --danger over
 	   --dur-message with the message and goes back at once when the error
@@ -669,6 +740,10 @@
 	}
 	.hp-combobox[data-invalid] .hp-well:disabled {
 		border-color: var(--border);
+	}
+	.hp-combobox[data-pending][data-disabled] .hp-well {
+		border-color: var(--border);
+		cursor: not-allowed;
 	}
 
 	/* ---- Hint and error, as TextField's -------------------------------- */

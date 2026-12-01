@@ -63,13 +63,31 @@
 			 */
 			tone?: StatTone;
 			variant?: StatVariant;
+			/**
+			 * True while the value is not known yet. The value's place shows a
+			 * `text` Skeleton in the value's type instead of the value (a value
+			 * that is not known is never shown, and nothing says "none"); a
+			 * `delta` line shows a shorter one. Nothing shows before
+			 * `--skeleton-delay` (300ms), and a skeleton that showed stays
+			 * `--skeleton-hold` (400ms). `unit` stays. The root carries
+			 * `data-pending` and `aria-busy`. The first real value, which
+			 * replaces the pending state, appears without a tick. Give a
+			 * placeholder `value` (such as `0`) while it is pending; it is
+			 * never shown.
+			 */
+			pending?: boolean;
+			/** The visually hidden text a screen reader hears while pending. Default `Loading`. */
+			pendingText?: string;
 		};
 </script>
 
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Tween } from 'svelte/motion';
+	import { delayed } from '../delayed.svelte.js';
 	import { curve, duration, useMotion } from '../motion/index.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
+	import Skeleton from './Skeleton.svelte';
 
 	let {
 		label,
@@ -81,6 +99,9 @@
 		deltaNote,
 		tone,
 		variant = 'standard',
+		pending = false,
+		pendingText = 'Loading',
+		'aria-busy': ariaBusy,
 		class: className,
 		...rest
 	}: StatProps = $props();
@@ -104,6 +125,20 @@
 
 	const motion = useMotion();
 	let valueEl: HTMLElement | undefined;
+
+	// ---- Pending (BRIEF, pending rule) -------------------------------------
+
+	// The skeleton stays mounted while pending and for the hold after it
+	// showed. Its own timer keeps it invisible until --skeleton-delay; `held`
+	// keeps it --skeleton-hold after that. A pending period that ends within
+	// the delay never shows it.
+	const held = delayed(() => pending, {
+		delay: () => (valueEl ? duration(valueEl, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (valueEl ? duration(valueEl, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || held.current);
+	// Whether the last change of `value` or `pending` found the stat pending.
+	let wasWaiting = untrack(() => pending);
 	// Starts on the first value, so nothing moves on the first render.
 	const tween = new Tween(untrack(() => (typeof value === 'number' ? value : 0)));
 	let last = untrack(() => value);
@@ -126,7 +161,7 @@
 
 	const text = $derived(typeof value === 'number' ? atRest(value) : value);
 	const ticking = $derived(
-		typeof value === 'number' && !Number.isNaN(value) && tween.current !== value
+		!waiting && typeof value === 'number' && !Number.isNaN(value) && tween.current !== value
 	);
 	const step = $derived(ticking ? atStep(tween.current, places) : '');
 
@@ -136,14 +171,19 @@
 	// from the step on screen.
 	$effect.pre(() => {
 		const to = value;
+		const nowPending = pending;
 		untrack(() => {
 			const was = last;
 			last = to;
+			// The first real value, during or at the end of a pending state,
+			// is set at once: nothing the user saw was a value to tick from.
+			const settled = nowPending || wasWaiting || held.current;
+			wasWaiting = nowPending;
 			if (typeof to !== 'number' || to === was) return;
 			const resting = tween.current === tween.target;
 			const shown = resting ? tween.current : Number(tween.current.toFixed(places)) || 0;
 			const ms =
-				valueEl && typeof was === 'number' && !motion.reduced && !valueEl.closest(LIVE)
+				valueEl && typeof was === 'number' && !settled && !motion.reduced && !valueEl.closest(LIVE)
 					? duration(valueEl, '--dur-tick')
 					: 0;
 			if (!valueEl || ms <= 0 || !Number.isFinite(shown) || !Number.isFinite(to)) {
@@ -167,7 +207,11 @@
 	value stays in the accessible text; the moving steps are aria-hidden. The
 	root carries `data-ticking` during a tick. Extra attributes and `class` go
 	to the <dl>. With `children` instead of `value`, the snippet fills the value's
-	<dd>, takes its type role and never ticks.
+	<dd>, takes its type role and never ticks. While `pending`, a text Skeleton
+	takes the value's place (and a shorter one the delta's), a visually hidden
+	`pendingText` sits in the value's <dd>, and the root carries `data-pending`
+	and `aria-busy`. A value that changes while pending or held, or in the
+	update that ends the pending state, is set without a tick.
 -->
 <dl
 	{...rest}
@@ -175,13 +219,16 @@
 	data-variant={variant}
 	data-tone={tone}
 	data-ticking={ticking ? '' : undefined}
+	data-pending={waiting ? '' : undefined}
+	aria-busy={waiting ? 'true' : ariaBusy}
 >
 	<dt class="hp-stat-label hp-label">{label}</dt>
 	<dd
 		bind:this={valueEl}
 		class={['hp-stat-value', variant === 'display' ? 'hp-display' : 'hp-page-title hp-num']}
 	>
-		{#if value === undefined}{@render children?.()}{:else}<span class="hp-stat-figure"
+		{#if waiting}<Skeleton width="4ch" /><span class="hp-visually-hidden">{pendingText}</span
+			>{:else if value === undefined}{@render children?.()}{:else}<span class="hp-stat-figure"
 				><span class="hp-stat-final">{text}</span>{#if ticking}<span
 						class="hp-stat-from"
 						aria-hidden="true">{from}</span
@@ -190,7 +237,7 @@
 	</dd>
 	{#if change !== undefined && change !== ''}
 		<dd class="hp-stat-delta">
-			<span class="hp-stat-change">{change}</span>{#if deltaNote}{' '}{deltaNote}{/if}
+			{#if waiting}<Skeleton width="10ch" />{:else}<span class="hp-stat-change">{change}</span>{#if deltaNote}{' '}{deltaNote}{/if}{/if}
 		</dd>
 	{/if}
 </dl>

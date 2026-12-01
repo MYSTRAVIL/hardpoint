@@ -571,7 +571,9 @@
 		<p class="lede">
 			When data takes more than 300ms, skeleton blocks that mirror the content fill its place, and the
 			content replaces them when it arrives. The blocks show only after 300ms
-			(<code>--skeleton-delay</code>). The content then crossfades in over <code>--dur-reveal</code>: each bar
+			(<code>--skeleton-delay</code>), and blocks that showed stay at least 400ms
+			(<code>--skeleton-hold</code>), so a load that ends just after they appeared does not flash them.
+			The content then crossfades in over <code>--dur-reveal</code>: each bar
 			turns into its text, and the tag and the labels, which the blocks already show, stay as they are.
 			Content that arrives sooner never shows blocks, so it appears at once. Retune
 			<code>--dur-reveal</code> above; 0ms makes it a cut.

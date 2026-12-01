@@ -56,6 +56,20 @@
 		labelBeside?: SelectLabelBeside;
 		/** The compact sheet's close button name. */
 		closeLabel?: string;
+		/**
+		 * True while the options, and so the chosen label, are not known yet,
+		 * such as options that arrive from a server. The well shows neither the
+		 * placeholder nor a label: it stays blank, then shows `pendingText` in
+		 * `--muted` once the wait passes `--skeleton-delay` (300ms), and that
+		 * text stays at least `--skeleton-hold` (400ms). The trigger keeps focus
+		 * and its place in the tab order, with `aria-disabled` and `aria-busy`,
+		 * but no press, tap or key opens the list or changes the value, and an
+		 * open list closes. The root carries `data-pending`. When it ends, the
+		 * chosen label or the placeholder shows at once.
+		 */
+		pending?: boolean;
+		/** The well's text while pending, in `--muted`, from `--skeleton-delay` on. Default `Loading`. */
+		pendingText?: string;
 		/** The trigger button. */
 		ref?: HTMLElement | null;
 		/** Renders an option's content in place of its label and description. */
@@ -66,7 +80,9 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { pop } from '../motion/index.js';
+	import { delayed } from '../delayed.svelte.js';
+	import { duration, pop } from '../motion/index.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import { fadeIn } from './internal/fade-in.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
 	import { groupOptions } from './internal/groups.js';
@@ -85,6 +101,8 @@
 		disabled = false,
 		name,
 		labelBeside = false,
+		pending = false,
+		pendingText = 'Loading',
 		closeLabel = 'Close',
 		id = `${uid}-trigger`,
 		ref = $bindable(null),
@@ -92,6 +110,8 @@
 		class: className,
 		'aria-describedby': describedBy,
 		'aria-invalid': ariaInvalid,
+		'aria-disabled': ariaDisabled,
+		'aria-busy': ariaBusy,
 		...rest
 	}: SelectProps = $props();
 
@@ -122,14 +142,40 @@
 		});
 	});
 
+	// ---- Pending (BRIEF, pending rule) -------------------------------------
+
+	// While the options are not known the well is blank, then shows
+	// pendingText from --skeleton-delay on; text that showed stays at least
+	// --skeleton-hold. The field stays pending until both `pending` is false
+	// and the hold is over, so `waiting`, not `pending`, drives the well,
+	// the ARIA and every guard below. A wait shorter than the delay shows
+	// nothing.
+	const pendingShown = delayed(() => pending, {
+		delay: () => (root ? duration(root, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (root ? duration(root, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || pendingShown.current);
+
+	// No list exists while pending: one that is open closes, and an app's
+	// `open` is refused. Bits UI's own opens are refused in the bind below.
+	$effect.pre(() => {
+		if (waiting && open) open = false;
+	});
+
 	// Compact (< 600px) opens a bottom sheet; medium and up a list under the
 	// trigger (BRIEF, Apps and phones: Overlays and Choices).
 	const wide = new MediaQuery('min-width: 600px', true);
 
 	const chosen = $derived(items.find((i) => i.value === value));
+	// The well's text. While pending neither the placeholder nor a label: a
+	// label from options about to change would be a wrong state.
+	const shownText = $derived(
+		waiting ? (pendingShown.current ? pendingText : '') : (chosen?.label ?? placeholder)
+	);
 
 	// The list's order: options without a group, then each group. Bits UI
 	// gets it too, so typeahead on the closed trigger follows the list.
+	// While pending Bits UI gets none, so typeahead chooses nothing.
 	const grouped = $derived(groupOptions(items));
 
 	// The highlight moved by keys gets the focus contour; a pointer's gets the
@@ -141,7 +187,7 @@
 	// Bits UI's portal and content mount on the first open, so a closed
 	// select costs only its trigger. Typeahead on the closed trigger reads
 	// Bits UI's `items`, not the options, so it works before that.
-	const layers = mountOnFirstOpen(() => open);
+	const layers = mountOnFirstOpen(() => open && !waiting);
 
 	function close() {
 		open = false;
@@ -193,7 +239,8 @@
 	data-state={open ? 'open' : 'closed'}
 	data-disabled={disabled || undefined}
 	data-invalid={error ? '' : undefined}
-	data-placeholder={chosen ? undefined : ''}
+	data-placeholder={chosen || waiting ? undefined : ''}
+	data-pending={waiting ? '' : undefined}
 	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={() => (keyboard = true)}
 	onpointerdowncapture={() => (keyboard = false)}
@@ -203,8 +250,8 @@
 	<BitsSelect.Root
 		type="single"
 		bind:value
-		bind:open={() => layers.open, (next) => (open = next)}
-		items={grouped.ordered}
+		bind:open={() => layers.open, (next) => (open = next && !waiting)}
+		items={waiting ? [] : grouped.ordered}
 		{disabled}
 		{name}
 	>
@@ -214,12 +261,14 @@
 			aria-labelledby={labelId}
 			aria-describedby={describedByIds}
 			aria-invalid={error ? true : ariaInvalid}
+			aria-disabled={waiting ? 'true' : ariaDisabled}
+			aria-busy={waiting ? 'true' : ariaBusy}
 			{...rest}
 		>
 			{#snippet child({ props })}
 				<span class="hp-select-field hp-well-chevron">
-					<button {...props} class="hp-select-trigger hp-well" data-placeholder={chosen ? undefined : ''}>
-						<span class="hp-select-value">{chosen?.label ?? placeholder}</span>
+					<button {...props} class="hp-select-trigger hp-well" data-placeholder={chosen || waiting ? undefined : ''}>
+						<span class="hp-select-value">{shownText}</span>
 					</button>
 				</span>
 			{/snippet}
@@ -441,6 +490,16 @@
 		}
 	}
 
+	/* Pending: the trigger carries aria-disabled, so base.css gives it the
+	   muted ink of a disabled well. It is a field waiting for its options,
+	   not one turned off, so it keeps the enabled boundary, and a fine
+	   pointer shows progress. An error's red edge (next rule) still shows;
+	   a disabled field keeps the disabled look. */
+	[data-pending] .hp-select-trigger {
+		border-color: var(--border-control);
+		cursor: progress;
+	}
+
 	/* Invalid: the trigger's boundary turns --danger (5.9:1 on black), never
 	   alone: the icon and the message say what is wrong. Keyed on the root's
 	   data-invalid, set by `error`, so an aria-invalid the app passes
@@ -456,6 +515,10 @@
 	}
 	[data-invalid][data-disabled] .hp-select-trigger {
 		border-color: var(--border);
+	}
+	[data-pending][data-disabled] .hp-select-trigger {
+		border-color: var(--border);
+		cursor: not-allowed;
 	}
 
 	.hint {

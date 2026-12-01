@@ -1,5 +1,7 @@
 <script lang="ts">
+	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
+	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import Stat from '#lib/components/Stat.svelte';
 	import Status from '#lib/components/Status.svelte';
 
@@ -36,6 +38,45 @@
 		tasksChange = next - tasks;
 		tasks = next;
 	}
+
+	// ---- Pending -------------------------------------------------------------
+
+	// The demo starts settled: a page that stays busy fails the audit. The
+	// control replays a pending period of the chosen length; its figures
+	// change when the period ends, so the first real value lands at once.
+	const loadTimes = [
+		{ value: '150', label: '150ms' },
+		{ value: '350', label: '350ms' },
+		{ value: '1200', label: '1.2s' }
+	];
+	let loadTime = $state('350');
+	let pending = $state(false);
+	let members = $state(9);
+	let membersChange = $state(2);
+	let files = $state(312);
+	let filesChange = $state(27);
+	let loadTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function loadAgain() {
+		clearTimeout(loadTimer);
+		pending = true;
+		loadTimer = setTimeout(() => {
+			const nextMembers = pick(1, 40, members);
+			const nextFiles = pick(100, 900, files);
+			membersChange = nextMembers - members;
+			filesChange = nextFiles - files;
+			members = nextMembers;
+			files = nextFiles;
+			pending = false;
+		}, Number(loadTime));
+	}
+	// A change outside a pending period ticks as it does everywhere else.
+	function changeFiles() {
+		const next = pick(100, 900, files);
+		filesChange = next - files;
+		files = next;
+	}
+	$effect(() => () => clearTimeout(loadTimer));
 </script>
 
 <svelte:head>
@@ -91,6 +132,12 @@
 			<li>
 				<strong>Size.</strong> <code>standard</code> (default) is the page-title size, 24px and 20px on
 				phones. <code>display</code> clamps from 32px on phones to 56px from 1200px; use it once per view.
+			</li>
+			<li>
+				<strong>Pending.</strong> <code>pending</code> is true while the value is not known yet. A
+				<code>text</code> skeleton in the value’s type takes the value’s place, and a shorter one takes
+				the delta’s, so nothing moves when they arrive. The value is never shown while it is pending,
+				and nothing says “none” or <code>0</code>. See <a href="#pending">Pending</a>.
 			</li>
 			<li>Extra attributes and <code>class</code> go to the <code>&lt;dl&gt;</code>.</li>
 		</ul>
@@ -178,6 +225,50 @@
 		</Stat>
 	</section>
 
+	<section aria-labelledby="pending">
+		<h2 id="pending" class="hp-section-title">Pending</h2>
+		<p class="lede">
+			While <code>pending</code> is true the value is a skeleton bar and the delta a shorter one; the
+			unit stays. Nothing shows for 300ms (<code>--skeleton-delay</code>), so a wait that ends sooner
+			shows no bar at all, and a bar that showed stays 400ms (<code>--skeleton-hold</code>). The real
+			value then lands at once, without a tick, and later changes tick as before. The root carries
+			<code>data-pending</code> and <code>aria-busy="true"</code>, and a visually hidden
+			<code>pendingText</code> in the value’s place tells a screen reader. Give the stat a figure to
+			hold meanwhile, such as the last one: it is not shown.
+		</p>
+		<div class="stats">
+			<Stat
+				label="Files"
+				value={files}
+				format={groupThousands}
+				delta={signed(filesChange)}
+				deltaNote="this month"
+				{pending}
+			/>
+			<Stat label="Members" value={members} unit="people" delta={membersChange} deltaNote="this month" {pending} />
+			<Stat label="Sync allowed" {pending}>
+				<Status tone="ok">Yes</Status>
+			</Stat>
+			<Stat label="Median review time" value="3.5" unit="hours" {pending} pendingText="Loading review time" />
+		</div>
+		<div class="load-actions">
+			<NativeSelect label="Load time" items={loadTimes} bind:value={loadTime} />
+			<Button onclick={loadAgain}>Load again</Button>
+			<Button onclick={changeFiles}>Change files</Button>
+		</div>
+		<ul class="notes after-row">
+			<li>
+				<strong>Ticks.</strong> The first value after a pending state, whether it arrives during the
+				wait, during the hold or in the update that ends it, is set at once. After that a number ticks
+				when it changes.
+			</li>
+			<li>
+				<strong>Markup values.</strong> With <code>children</code> the skeleton takes the snippet’s
+				place while pending, so the snippet shows only once the wait is over.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="tick">
 		<h2 id="tick" class="hp-section-title">Tick on change</h2>
 		<p class="lede">
@@ -237,6 +328,19 @@
 			<Stat label="Bytes uploaded" value="1,204,587,331,904" />
 			<Stat label="Bytes uploaded" value="1.2" unit="TB" />
 		</div>
+	</section>
+
+	<section aria-labelledby="labels">
+		<h2 id="labels" class="hp-section-title">Labels</h2>
+		<LabelsTable
+			rows={[
+				{
+					prop: 'pendingText',
+					value: 'Loading',
+					shows: 'A visually hidden text in the value’s place while pending, for screen readers.'
+				}
+			]}
+		/>
 	</section>
 </main>
 
@@ -300,5 +404,18 @@
 		align-content: space-between;
 		gap: var(--space-4);
 		min-width: 0;
+	}
+
+	/* The load time and the button that replays the pending period, under the
+	   row: the well keeps a readable width, the button its own. */
+	.load-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: var(--space-3);
+		margin-top: var(--space-6);
+	}
+	.load-actions :global(.hp-field) {
+		min-width: 160px;
 	}
 </style>

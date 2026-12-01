@@ -38,6 +38,12 @@
 	/** The image a resolve draws, and its step in ms, read when it arrived. */
 	let arrived: HTMLImageElement | undefined;
 	let step = 0;
+	/** When the block became visible: its mount plus --skeleton-delay, as the block reads it. */
+	let blockSince = 0;
+
+	function blockMounted(node: HTMLElement) {
+		blockSince = performance.now() + duration(node, '--skeleton-delay');
+	}
 
 	// Before the DOM update, so the image of a new src starts hidden. A block
 	// already on screen stays: the wait goes on with the new src.
@@ -73,6 +79,18 @@
 					phase = 'shown';
 					return;
 				}
+				// A block that showed stays at least --skeleton-hold.
+				const left = duration(node, '--skeleton-hold') - (performance.now() - blockSince);
+				if (left > 0) {
+					const hold = setTimeout(() => reveal(node), left);
+					cancel = () => clearTimeout(hold);
+					return;
+				}
+				reveal(node);
+			};
+
+			const reveal = (node: HTMLElement) => {
+				if (!alive || phase !== 'waiting') return;
 				// Read now, so a token retuned during the load applies.
 				if (motion.expressive && img.naturalWidth > 0) {
 					step = duration(node, '--resolve-step');
@@ -161,8 +179,9 @@
 	and this has none, so the frame shrinks to its two border lines.
 
 	While there is no `src` or the image has not loaded, a block Skeleton
-	fills the frame; it appears after `--skeleton-delay`, as everywhere else.
-	An image already complete when it mounts (cached, or loaded before
+	fills the frame; it appears after `--skeleton-delay`, as everywhere else,
+	and once it showed it stays at least `--skeleton-hold`. An image already
+	complete when it mounts (cached, or loaded before
 	hydration), or one that arrives before the block showed, appears at
 	once. Otherwise it reveals once `img.decode()` is done, so its first
 	frame is never blank: in the expressive tier (`useMotion().expressive`)
@@ -191,7 +210,7 @@
 -->
 <div class="hp-media-image" data-state={phase} bind:this={root}>
 	{#if phase === 'waiting' || phase === 'fade' || phase === 'resolve'}
-		<Skeleton variant="block" height="100%" />
+		<Skeleton variant="block" height="100%" {@attach blockMounted} />
 	{/if}
 	{#if src}
 		{#key src}

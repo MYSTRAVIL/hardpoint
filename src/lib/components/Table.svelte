@@ -78,13 +78,16 @@
 </script>
 
 <script lang="ts" generics="Row">
-	import { onMount, untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import type { HTMLAttributes } from 'svelte/elements';
-	import { Motion, useMotion } from '../motion/index.js';
+	import { delayed } from '../delayed.svelte.js';
+	import { Motion, duration, useMotion } from '../motion/index.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import Button from './Button.svelte';
 	import NativeSelect, { type NativeSelectItem } from './NativeSelect.svelte';
 	import Popover from './Popover.svelte';
+	import Skeleton from './Skeleton.svelte';
 	import { fadeIn } from './internal/fade-in.js';
 
 	type Key = keyof Row & string;
@@ -107,6 +110,8 @@
 		wide = false,
 		detail,
 		expanded = $bindable([]),
+		pending = false,
+		pendingRows = 5,
 		sortLabel = 'Sort',
 		unsortedLabel = 'Unsorted',
 		ascendingLabel = 'ascending',
@@ -117,6 +122,7 @@
 		cell,
 		empty,
 		footer,
+		'aria-busy': ariaBusy,
 		class: className,
 		...rest
 	}: Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
@@ -166,6 +172,21 @@
 		detail?: Snippet<[{ row: Row }]>;
 		/** The keys of the rows whose detail shows. Bindable. */
 		expanded?: Row[Key][];
+		/**
+		 * The rows are not known yet. While true the table shows neither
+		 * `rows` nor `empty`, whatever `rows` holds: `pendingRows` skeleton
+		 * rows take their place under the header band, which stays as it is.
+		 * Nothing shows for `--skeleton-delay` (300ms), so a wait that ends
+		 * sooner shows the rows, or `empty`, at once. Skeleton rows that
+		 * showed stay at least `--skeleton-hold` (400ms), and the rows that
+		 * replace them fade in over `--dur-reveal`. The skeleton rows carry no
+		 * marks, selection, expand buttons or row links, and `total` waits for
+		 * the rows; the `footer` snippet stays. The root is `aria-busy`
+		 * and carries `data-pending` while they are mounted.
+		 */
+		pending?: boolean;
+		/** How many skeleton rows stand for the rows while `pending`. Defaults to 5. */
+		pendingRows?: number;
 		/** The caps label of the sort select on compact widths. */
 		sortLabel?: string;
 		/** The sort select's choice while no sortable column orders the rows. */
@@ -313,28 +334,109 @@
 		return () => observer.disconnect();
 	});
 
+	// ---- Pending: skeleton rows until the rows are known ----------------------
+
+	// While `pending` the table shows skeleton rows and never `rows` or `empty`
+	// (BRIEF, pending rule). They stay mounted while `pending` and for the hold
+	// after they showed: Skeleton's own timer keeps them invisible, box kept,
+	// until --skeleton-delay, and `held` keeps them --skeleton-hold after that.
+	// A wait that ends within the delay shows the rows, or `empty`, at once.
+	// Both times are read from the table, so an app's override applies.
+	let root: HTMLDivElement;
+	const held = delayed(() => pending, {
+		delay: () => (root ? duration(root, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (root ? duration(root, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || held.current);
+	const skeletonRows = $derived(Math.max(0, Math.floor(pendingRows)));
+
+	// The widths of the skeleton bars repeat on every render and differ from row
+	// to row and from column to column, so the bars read as values and not as one
+	// block. Text starts at the column's edge: a share of the column, at most the
+	// length such values usually run. A figure (a numeric or end-aligned column)
+	// is a short bar that ends on the column's edge, where its digits end. A wide
+	// table sizes its columns by their content, so its text bars have a length
+	// only, a little under the cap, and the columns take it.
+	const textBars = [[72, 24], [56, 18], [64, 21], [48, 15], [76, 26], [60, 19], [52, 16]] as const;
+	const figureBars = ['4ch', '3ch', '5ch', '3ch', '4ch'];
+	function barWidth(column: Column<Row>, r: number, c: number): string {
+		const n = r + 2 * c;
+		if (column.numeric || column.align === 'end') return figureBars[n % figureBars.length];
+		const [share, length] = textBars[n % textBars.length];
+		return wide ? `${Math.round(length * 0.7)}ch` : `min(${share}%, ${length}ch)`;
+	}
+
+	// ---- Entrance of the rows -------------------------------------------------
+
 	// Expressive stagger (motion rule 7): only the rows of the first render
 	// enter, by their index. New rows from filtering, sorting or paging never
 	// do, so any change to `rows` ends the entrance, and so does its last
 	// animation (a kept row would replay it when a sort moves it).
 	const motion = useMotion();
-	const firstRows = untrack(() => rows);
+	const staggerOf = (list: Row[]): Map<Row[Key], number> => new Map(list.map((row, i) => [row[key], i]));
+	let enteringRows = untrack(() => rows);
+	// A table that mounts pending has no rows to enter yet.
 	let entering = $state.raw<Map<Row[Key], number> | null>(
-		untrack(() => (motion.expressive ? new Map(rows.map((row, i) => [row[key], i])) : null))
+		untrack(() => (motion.expressive && !pending ? staggerOf(rows) : null))
 	);
-	let root: HTMLDivElement;
+
+	// Rows, or `empty`, that replace skeleton rows that showed enter as motion
+	// rule 2 says: opacity only, over --dur-reveal on --settle, and 0ms is a cut.
+	// A table cannot keep its skeleton rows under them as LoadRegion keeps its
+	// placeholder, so they fade in from the canvas, not from the bars. The body
+	// fades as one (tbody, stacked list, empty state), with the total that
+	// arrives with it; the band, the stacked tools and the footer snippet
+	// stay as they are. In the
+	// expressive tier the first rows a table shows after it mounted pending
+	// enter with the stagger instead, never both. A wait that ended before the
+	// skeleton rows showed has no motion: its rows are there at once.
+	const arriving = [
+		':scope > .grid > tbody',
+		':scope > .frame > .scroller > .grid > tbody',
+		':scope > .stack',
+		':scope > .empty',
+		':scope > .foot > .total'
+	].join(', ');
+	function fadeBody() {
+		if (!root) return;
+		for (const part of root.querySelectorAll<HTMLElement>(arriving)) fadeIn(part, '--dur-reveal');
+	}
+	let showed = false;
+	let loaded = untrack(() => !pending);
 
 	$effect.pre(() => {
-		if (rows !== firstRows) entering = null;
+		// Read first, so the effect also runs when the skeleton rows turn visible.
+		if (held.current) showed = true;
+		if (waiting) return;
+		untrack(() => {
+			const replaced = showed;
+			const first = !loaded;
+			showed = false;
+			loaded = true;
+			if (!replaced) return;
+			if (first && motion.expressive && rows.length > 0) {
+				enteringRows = rows;
+				entering = staggerOf(rows);
+			} else {
+				entering = null;
+				// After the DOM update, before the next frame.
+				void tick().then(fadeBody);
+			}
+		});
 	});
 
-	onMount(() => {
-		if (!entering) return;
+	$effect.pre(() => {
+		if (rows !== enteringRows) entering = null;
+	});
+
+	$effect(() => {
+		const current = entering;
+		if (!current) return;
 		const running = root
 			.getAnimations({ subtree: true })
 			.filter((a) => a instanceof CSSAnimation && a.animationName === 'hp-enter');
 		Promise.allSettled(running.map((a) => a.finished)).then(() => {
-			entering = null;
+			if (entering === current) entering = null;
 		});
 	});
 </script>
@@ -461,42 +563,71 @@
 			</tr>
 		</thead>
 		<tbody>
-			{#each rows as row, i (row[key])}
-				{@const open = detail !== undefined && isExpanded(row)}
-				<tr
-					class={[entering?.has(row[key]) && 'hp-enter']}
-					style:--i={entering?.get(row[key])}
-					data-selected={isSelected(row) ? '' : undefined}
-					data-muted={muted?.(row) ? '' : undefined}
-					data-expanded={open ? '' : undefined}
-					aria-current={isSelected(row) ? 'true' : undefined}
-				>
-					{#each columns as column, c (column.key)}
-						<td {...cellAttrs(column)} style:min-width={wide && c > 0 ? column.width : undefined}>
-							{#if c > 0}
-								{@render content(row, column)}
-							{:else}
-								{#if detail}{@render expandButton(row, 'g', i)}{/if}
-								{#if wide}
-									<div class="lead" style:--lead-width={column.width}>{@render firstContent(row, column, i)}</div>
+			<!-- Skeleton rows stand for the rows while they are pending: no marks,
+			     selection, expand buttons or row links, and hidden from assistive
+			     technology; the root is aria-busy. -->
+			{#if waiting}
+				{#each { length: skeletonRows }, r}
+					<tr class="skeleton-row" aria-hidden="true">
+						{#each columns as column, c (column.key)}
+							<td {...cellAttrs(column)} style:min-width={wide && c > 0 ? column.width : undefined}>
+								{#if wide && c === 0}
+									<div class="lead" style:--lead-width={column.width}>
+										<Skeleton width={barWidth(column, r, c)} />
+									</div>
 								{:else}
-									{@render firstContent(row, column, i)}
+									<Skeleton width={barWidth(column, r, c)} />
 								{/if}
-							{/if}
-						</td>
-					{/each}
-				</tr>
-				{#if open && detailIn === 'g'}
-					<tr class="detail">
-						<td colspan={columns.length}>{@render detailBody(row, 'g', i)}</td>
+							</td>
+						{/each}
 					</tr>
-				{/if}
-			{/each}
+				{/each}
+			{:else}
+				{#each rows as row, i (row[key])}
+					{@const open = detail !== undefined && isExpanded(row)}
+					<tr
+						class={[entering?.has(row[key]) && 'hp-enter']}
+						style:--i={entering?.get(row[key])}
+						data-selected={isSelected(row) ? '' : undefined}
+						data-muted={muted?.(row) ? '' : undefined}
+						data-expanded={open ? '' : undefined}
+						aria-current={isSelected(row) ? 'true' : undefined}
+					>
+						{#each columns as column, c (column.key)}
+							<td {...cellAttrs(column)} style:min-width={wide && c > 0 ? column.width : undefined}>
+								{#if c > 0}
+									{@render content(row, column)}
+								{:else}
+									{#if detail}{@render expandButton(row, 'g', i)}{/if}
+									{#if wide}
+										<div class="lead" style:--lead-width={column.width}>{@render firstContent(row, column, i)}</div>
+									{:else}
+										{@render firstContent(row, column, i)}
+									{/if}
+								{/if}
+							</td>
+						{/each}
+					</tr>
+					{#if open && detailIn === 'g'}
+						<tr class="detail">
+							<td colspan={columns.length}>{@render detailBody(row, 'g', i)}</td>
+						</tr>
+					{/if}
+				{/each}
+			{/if}
 		</tbody>
 	</table>
 {/snippet}
 
-<div {...rest} bind:this={root} class={['hp-table', className]} data-variant={variant} data-wide={wide ? '' : undefined}>
+<div
+	{...rest}
+	bind:this={root}
+	class={['hp-table', className]}
+	data-variant={variant}
+	data-wide={wide ? '' : undefined}
+	data-pending={waiting ? '' : undefined}
+	aria-busy={waiting ? 'true' : ariaBusy}
+>
 	{#if wide}
 		<!-- A data grid: it scrolls sideways inside a named group, which takes
 		     focus while it scrolls, so arrow keys move it. A group, not a region:
@@ -514,13 +645,15 @@
 				{@render grid()}
 			</div>
 		</div>
-		{#if rows.length === 0 && empty}
+		{#if !waiting && rows.length === 0 && empty}
 			<div class="empty">{@render empty()}</div>
 		{/if}
 	{:else}
 		<!-- Compact, stacked list only: the sort select and the column
-		     descriptions, which live in the header band from 600px. -->
-		{#if rows.length > 0 && (sortColumns.length > 0 || aboutColumns.length > 0)}
+		     descriptions, which live in the header band from 600px. They stay
+		     while pending, as the band does, so a sort that started a load
+		     keeps focus. -->
+		{#if (waiting || rows.length > 0) && (sortColumns.length > 0 || aboutColumns.length > 0)}
 			<div class="tools">
 				{#if sortColumns.length > 0}
 					<NativeSelect
@@ -552,7 +685,25 @@
 		{@render grid()}
 
 		<!-- Compact: a stacked list; one title, key-value lines, the whole item the target. -->
-		{#if rows.length > 0}
+		{#if waiting}
+			<ul class="stack" aria-hidden="true" data-expandable={detail ? '' : undefined}>
+				{#each { length: skeletonRows }, r}
+					<li class="skeleton-row">
+						<div class="item">
+							<span class="item-title"><Skeleton width={barWidth(stackTitle, r, 0)} /></span>
+							<dl class="item-fields" data-marked={stackFields.some((column) => column.mark) ? '' : undefined}>
+								{#each stackFields as column, f (column.key)}
+									<div>
+										<dt class="hp-label">{column.label}</dt>
+										<dd><Skeleton width={barWidth(column, r, f + 1)} /></dd>
+									</div>
+								{/each}
+							</dl>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{:else if rows.length > 0}
 			<ul class="stack" aria-label={label} data-expandable={detail ? '' : undefined}>
 				{#each rows as row, i (row[key])}
 					<li
@@ -580,9 +731,12 @@
 		{/if}
 	{/if}
 
-	{#if total !== undefined || footer}
+	<!-- The total waits for the rows: a count the source has not confirmed is a
+	     wrong state. The footer snippet stays, so a page control that started a
+	     load keeps focus; the app decides what it shows meanwhile. -->
+	{#if (!waiting && total !== undefined) || footer}
 		<div class="foot">
-			{#if total !== undefined}
+			{#if !waiting && total !== undefined}
 				<p class="total">
 					<span class="hp-label">{totalLabel}</span>
 					<span class="figure">{total}</span>
@@ -1299,6 +1453,14 @@
 	}
 	.about-list dt {
 		color: var(--muted);
+	}
+
+	/* ---- Pending: skeleton rows ------------------------------------------ */
+
+	/* They stand for rows that are not known yet and hold nothing to press, so a
+	   pointer passes through them: no hover tint and no press. */
+	.skeleton-row {
+		pointer-events: none;
 	}
 
 	/* ---- Empty state ---------------------------------------------------- */

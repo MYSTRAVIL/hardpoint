@@ -9,11 +9,12 @@ The package imports nothing from SvelteKit, so plain Svelte apps can use it. The
 ## Components
 
 - Actions and forms: `Button`, `TextField` (text, number, date and time types), `TextArea`, `NativeSelect`, `Select`, `Combobox`, `MultiSelect`, `ChipField`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider`.
-- Overlays: `Dialog` (centred, bottom sheet or full screen), `Popover`, `Menu` with `MenuItem` (an action or a link), `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuGroup` and `MenuSeparator`, `Tooltip` with `TooltipGroup`, `Toaster` with `toast()`, and `ImageViewer` (one image full screen, with pinch zoom).
+- Overlays: `Dialog` (centred, bottom sheet or full screen), `Popover`, `Menu` (opened from its own trigger, or from a control with another job) with `MenuItem` (an action or a link), `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuGroup` and `MenuSeparator`, `Tooltip` with `TooltipGroup`, `Toaster` with `toast()`, and `ImageViewer` (one image full screen, with pinch zoom).
 - Navigation and layout: `AppShell` (header, bottom bar or drawer, rail or sidebar), `ListDetail` (a list beside the open item, one pane at a time on narrow screens), `SettingsLayout` (settings in categories, one page per category, with a way back to the list on narrow screens), `Section`, `Tabs`, `TabNav` (route tabs), `Steps`, `Pagination`.
 - Data and display: `Table` (sortable columns, wide scrolling grids, expandable rows), `KeyValueList`, `Stat`, `Tag`, `Chip`, `Status`, `Timeline`, `BarChart`, `Sparkline`, `MediaFrame` with `MediaImage`, `Disclosure`, and `.hp-prose` in `base.css` for rendered markdown. Five category colours (`--category-1` to `--category-5`) mark data categories in charts and legends.
 - Feedback: `Progress`, `Meter`, `Notice`, `Spinner`, `Skeleton`, `LoadRegion`, `EmptyState`, `ErrorState`.
 - Formatting: `formatDateTime()` writes dates and times by an app's format setting (the browser's language, day first, numeric or ISO), with `dateTimePreferences` to build that setting from.
+- Pending data: `Loadable<T>` for data a source has not confirmed yet, `reloading()` to keep a shown value while it loads again, and `delayed()` for an indicator that waits 300 ms before it shows and stays at least 400 ms once shown (`skeletonDelayMs`, `skeletonHoldMs`). Table, Stat and the select fields take `pending`.
 
 The source is on GitHub at [MYSTRAVIL/hardpoint](https://github.com/MYSTRAVIL/hardpoint), with a showcase app that has a docs page for each component, the foundations, the motion tokens and a specimen app.
 

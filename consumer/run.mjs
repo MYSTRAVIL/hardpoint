@@ -3293,6 +3293,196 @@ const drivers = {
 			await wait(200);
 			if ((await text('chosen')) !== '27 Nov, 14:05') throw new Error('after radio: ' + (await text('chosen')));
 		});
+	},
+
+	async menulast(c) {
+		const { page } = c;
+		const send = page.getByRole('button', { name: 'Send', exact: true });
+		const menu = page.getByRole('menu');
+		const focused = () => page.evaluate(() => `${document.activeElement?.tagName}:${document.activeElement?.textContent?.trim()}`);
+		for (const key of ['Tab', 'Shift+Tab']) {
+			await c.step(`${key} with nothing to move to closes the anchored menu and returns focus to the anchor`, async () => {
+				await send.focus();
+				await page.keyboard.press('ArrowDown');
+				await menu.waitFor({ state: 'visible', timeout: 3000 });
+				await wait(300);
+				await page.keyboard.press(key);
+				await menu.waitFor({ state: 'hidden', timeout: 3000 });
+				await wait(200);
+				if ((await focused()) !== 'BUTTON:Send') throw new Error(`focus after ${key}: ` + (await focused()));
+			});
+		}
+	},
+	async pending(c) {
+		const { page } = c;
+		const text = (name) => page.locator(`[data-case="${name}"]`).textContent();
+		const log = () => page.evaluate(() => window.__log);
+		const at = (entries, event) => entries.find(([e]) => e === event)?.[1];
+		const focused = () =>
+			page.evaluate(() => `${document.activeElement?.getAttribute('role') ?? document.activeElement?.tagName}:${document.activeElement?.textContent?.trim()}`);
+		await c.step('constants and reloading() from the packed package', async () => {
+			if ((await text('constants')) !== '300 400') throw new Error('skeletonDelayMs skeletonHoldMs: ' + (await text('constants')));
+			const got = await text('reloading');
+			if (got !== 'ready stale a,b|pending') throw new Error('reloading: ' + got);
+		});
+		await c.step('delayed(): a 100 ms wait never shows', async () => {
+			await page.evaluate(() => window.__pulse('flag', 100));
+			await wait(900);
+			const entries = await log();
+			if (at(entries, 'delayed-on') !== undefined) throw new Error('shown after a 100 ms wait: ' + JSON.stringify(entries));
+		});
+		await c.step('delayed(): shows after the delay and holds', async () => {
+			await page.evaluate(() => window.__pulse('flag', 350));
+			await wait(1300);
+			const entries = await log();
+			const on = at(entries, 'delayed-on');
+			const off = at(entries, 'delayed-off');
+			c.info(`delayed(): on at ${on} ms, off at ${off} ms for a 350 ms wait`);
+			if (on === undefined || on < 280 || on > 500) throw new Error('on: ' + JSON.stringify(entries));
+			if (off === undefined || off - on < 390) throw new Error('held too briefly: ' + JSON.stringify(entries));
+		});
+		await c.step('LoadRegion holds skeletons that showed', async () => {
+			await page.evaluate(() => window.__pulse('region', 350));
+			await wait(400);
+			const holding = await page.locator('.hp-load-region[data-holding]').count();
+			await wait(1000);
+			const content = at(await log(), 'region-content');
+			c.info(`LoadRegion: content mounted ${content} ms after a 350 ms load began`);
+			if (holding !== 1) throw new Error('no data-holding 400 ms into a 350 ms load');
+			if (content === undefined || content < 650) throw new Error('content mounted at ' + content);
+		});
+		await c.step('Table pending: skeleton rows, never the empty state', async () => {
+			const table = page.locator('.hp-table').first();
+			if ((await table.getAttribute('data-pending')) === null) throw new Error('no data-pending on the pending table');
+			if (await page.getByText('No files').count()) throw new Error('a pending table shows its empty state');
+			if (!(await table.locator('[aria-busy="true"]').count()) && (await table.getAttribute('aria-busy')) !== 'true') throw new Error('no aria-busy');
+			if (!(await table.locator('.hp-skeleton[data-state="visible"]').count())) throw new Error('no visible skeleton rows');
+			await c.press(page.getByRole('button', { name: 'Resolve table' }));
+			await wait(700);
+			await page.getByText('No files').waitFor({ state: 'visible', timeout: 2000 });
+			if ((await table.getAttribute('data-pending')) !== null) throw new Error('data-pending stayed after the rows arrived');
+		});
+		await c.step('Select family pending: the pending text, no placeholder, no list', async () => {
+			const trigger = page.getByRole('combobox', { name: 'Model', exact: true });
+			const label = (await trigger.textContent()).trim();
+			if (label.includes('Choose a model') || !label.includes('Loading')) throw new Error('pending Select reads ' + JSON.stringify(label));
+			if (!(await page.locator('.hp-native-select[data-pending]').count())) throw new Error('no data-pending on the pending NativeSelect');
+			const nativeSelect = page.getByRole('combobox', { name: 'Fallback model', exact: true });
+			const native = await nativeSelect.evaluate((n) => n.selectedOptions[0]?.textContent?.trim() ?? '');
+			if (native !== 'Loading') throw new Error('pending NativeSelect reads ' + JSON.stringify(native));
+			// A Combobox that keeps its items while pending still hides its chosen label.
+			const reviewer = page.getByRole('combobox', { name: 'Reviewer model', exact: true });
+			const shows = () => reviewer.evaluate((n) => (n instanceof HTMLInputElement ? n.value || n.placeholder : (n.textContent ?? '').trim()));
+			if ((await shows()) !== 'Loading') throw new Error('pending Combobox shows ' + JSON.stringify(await shows()));
+			// Playwright treats aria-disabled as disabled, so the press is forced.
+			await (c.touch ? trigger.tap({ force: true }) : trigger.click({ force: true }));
+			if (!(await trigger.evaluate((n) => n === document.activeElement))) throw new Error('a pending Select did not keep focus');
+			await page.keyboard.press('ArrowDown');
+			await wait(400);
+			if (await page.getByRole('listbox').count()) throw new Error('a pending Select opened');
+			await c.press(page.getByRole('button', { name: 'Resolve selects' }));
+			await wait(700);
+			const after = (await trigger.textContent()).trim();
+			if (!after.includes('Choose a model')) throw new Error('resolved Select reads ' + JSON.stringify(after));
+			const settled = await nativeSelect.evaluate((n) => `${n.value}:${n.selectedOptions[0]?.textContent?.trim()}`);
+			if (settled !== 'large:Large model') throw new Error('resolved NativeSelect reads ' + settled);
+			if ((await shows()) !== 'Large model') throw new Error('resolved Combobox shows ' + JSON.stringify(await shows()));
+			await c.press(trigger);
+			await page.getByRole('listbox').waitFor({ state: 'visible', timeout: 3000 });
+			await page.keyboard.press('Escape');
+			await page.getByRole('listbox').waitFor({ state: 'hidden', timeout: 3000 });
+		});
+		await c.step('Stat pending: the first value lands without a tick', async () => {
+			const stat = page.locator('.hp-stat').first();
+			if ((await stat.getAttribute('data-pending')) === null) throw new Error('no data-pending on the pending Stat');
+			if (!(await stat.locator('.hp-skeleton').count())) throw new Error('no skeleton in the pending Stat');
+			await stat.evaluate((n) => {
+				window.__ticked = false;
+				new MutationObserver(() => {
+					if (n.hasAttribute('data-ticking')) window.__ticked = true;
+				}).observe(n, { attributes: true });
+			});
+			await c.press(page.getByRole('button', { name: 'Resolve stat' }));
+			await wait(1200);
+			if (await page.evaluate(() => window.__ticked)) throw new Error('the first value ticked');
+			const value = (await stat.locator('.hp-stat-value').textContent()).trim();
+			if (!value.includes('1234')) throw new Error('value after pending: ' + JSON.stringify(value));
+		});
+		await c.step('anchored Menu: mounts nothing while closed; keys open it; focus returns to the anchor', async () => {
+			const before = await bodyNodes(page);
+			await c.press(page.getByRole('button', { name: 'Mount the anchored menu' }));
+			const send = page.getByRole('button', { name: 'Send', exact: true });
+			await send.waitFor({ timeout: 3000 });
+			await wait(100);
+			const added = (await bodyNodes(page)) - before;
+			if (added !== 0) throw new Error(`a closed anchored menu added ${added} nodes to <body>`);
+			await send.focus();
+			await page.keyboard.press('ArrowDown');
+			const menu = page.getByRole('menu');
+			await menu.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(300);
+			if ((await focused()) !== 'menuitem:Send later') throw new Error('focus after ArrowDown: ' + (await focused()));
+			await page.keyboard.press('Escape');
+			await menu.waitFor({ state: 'hidden', timeout: 3000 });
+			if ((await focused()) !== 'BUTTON:Send') throw new Error('focus after Escape: ' + (await focused()));
+			await page.keyboard.press('ArrowUp');
+			await menu.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(300);
+			if ((await focused()) !== 'menuitem:Send without sound') throw new Error('focus after ArrowUp: ' + (await focused()));
+			await page.keyboard.press('Enter');
+			await menu.waitFor({ state: 'hidden', timeout: 3000 });
+			if ((await text('picked')) !== 'silent') throw new Error('picked: ' + (await text('picked')));
+			if ((await focused()) !== 'BUTTON:Send') throw new Error('focus after choosing: ' + (await focused()));
+			await page.keyboard.press('ArrowDown');
+			await menu.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(300);
+			await page.keyboard.press('Tab');
+			await menu.waitFor({ state: 'hidden', timeout: 3000 });
+			await wait(100);
+			if ((await focused()) !== 'BUTTON:After') throw new Error('focus after Tab: ' + (await focused()));
+		});
+		await c.step('a sort that sets pending keeps focus on its control', async () => {
+			const table = page.locator('.hp-table', { has: page.getByText('alpha.txt') }).first();
+			// Recorded in the page: Playwright round trips are too slow to sample a 700 ms state.
+			await table.evaluate((root) => {
+				window.__sortLog = [];
+				const note = () => window.__sortLog.push([root.getAttribute('data-pending'), document.activeElement?.tagName ?? '']);
+				new MutationObserver(note).observe(root, { attributes: true, attributeFilter: ['data-pending'] });
+				document.addEventListener('focusout', () => setTimeout(note), true);
+			});
+			if (c.touch) {
+				const select = table.getByRole('combobox', { name: 'Sort', exact: true });
+				await select.focus();
+				await select.selectOption({ index: 1 });
+			} else {
+				await table.getByRole('button', { name: 'Name', exact: true }).focus();
+				await page.keyboard.press('Enter');
+			}
+			await wait(1300);
+			const log = await page.evaluate(() => window.__sortLog);
+			const control = c.touch ? 'SELECT' : 'BUTTON';
+			if (!log.some(([p]) => p === '')) throw new Error('the sort did not set pending: ' + JSON.stringify(log));
+			if (log.at(-1)?.[0] !== null) throw new Error('still pending: ' + JSON.stringify(log));
+			if (log.some(([, tag]) => tag !== control)) throw new Error('focus left the control: ' + JSON.stringify(log));
+			const end = await page.evaluate(() => document.activeElement?.tagName);
+			if (end !== control) throw new Error('focus after the sort: ' + end);
+		});
+		await c.step("an app's own aria-busy passes through a Stat that is not pending", async () => {
+			const busy = await page.locator('[data-case="busy-stat"]').getAttribute('aria-busy');
+			if (busy !== 'true') throw new Error('aria-busy: ' + busy);
+		});
+		await c.step('MultiSelect: options that reload while Clear has focus move focus to the trigger', async () => {
+			const clear = page.getByRole('button', { name: 'Clear Tags', exact: true });
+			await clear.focus();
+			// One evaluate, so the reading lands inside the 500 ms reload.
+			const during = await page.evaluate(async () => {
+				window.__reloadTags();
+				await new Promise((r) => setTimeout(r, 100));
+				const el = document.activeElement;
+				return `${el?.tagName}:${el?.getAttribute('aria-busy')}:${el?.getAttribute('aria-labelledby') ? 'labelled' : ''}`;
+			});
+			if (!during.startsWith('BUTTON:true')) throw new Error('focus during pending: ' + during);
+		});
 	}
 };
 

@@ -19,6 +19,9 @@
 
 <script lang="ts" generics="V = string">
 	import { untrack, type Snippet } from 'svelte';
+	import { delayed } from '../delayed.svelte.js';
+	import { duration } from '../motion/transitions.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import { fadeIn } from './internal/fade-in.js';
 	import { groupOptions } from './internal/groups.js';
 
@@ -32,6 +35,9 @@
 		hint,
 		error,
 		labelBeside = false,
+		disabled,
+		pending = false,
+		pendingText = 'Loading',
 		id = uid,
 		ref = $bindable(null),
 		class: className,
@@ -67,6 +73,22 @@
 		 * The hint and the error stay under the well.
 		 */
 		labelBeside?: boolean | NativeSelectBreakpoint;
+		/**
+		 * True while the items, and so the chosen label, are not known yet,
+		 * such as options that arrive from a server. The well shows no option:
+		 * it stays blank, then shows `pendingText` in `--muted` once the wait
+		 * passes `--skeleton-delay` (300ms), and that text stays at least
+		 * `--skeleton-hold` (400ms). Meanwhile the select is disabled, because
+		 * nothing else keeps every phone's picker shut, and carries
+		 * `aria-busy`; the well keeps its enabled boundary, so it does not
+		 * look turned off. A select that had focus gets it back when pending
+		 * ends. `value` stays, and a form still gets it through a hidden
+		 * input. The root carries `data-pending`. When it ends, the chosen
+		 * option shows at once.
+		 */
+		pending?: boolean;
+		/** The well's text while pending, in `--muted`, from `--skeleton-delay` on. Default `Loading`. */
+		pendingText?: string;
 		children?: Snippet;
 		/** The `<select>`, for example to focus the first error on submit. */
 		ref?: HTMLSelectElement | null;
@@ -99,6 +121,35 @@
 			if (message) fadeIn(message, '--dur-message');
 		});
 	});
+
+	// ---- Pending (BRIEF, pending rule) -------------------------------------
+
+	// While the items are not known the well is blank, then shows
+	// pendingText from --skeleton-delay on; text that showed stays at least
+	// --skeleton-hold. The field stays pending until both `pending` is false
+	// and the hold is over. A wait shorter than the delay shows nothing.
+	const pendingShown = delayed(() => pending, {
+		delay: () => (root ? duration(root, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (root ? duration(root, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || pendingShown.current);
+
+	// The stand-in is disabled, so a select that had focus when pending
+	// began loses it. The select takes it back when pending ends, unless
+	// focus went somewhere else meanwhile.
+	let refocus = false;
+	$effect.pre(() => {
+		if (!waiting) return;
+		untrack(() => {
+			if (ref && document.activeElement === ref) refocus = true;
+		});
+	});
+	function takeFocus(node: HTMLSelectElement) {
+		if (!refocus) return;
+		refocus = false;
+		const active = document.activeElement;
+		if (!active || active === document.body) node.focus();
+	}
 </script>
 
 <!--
@@ -110,34 +161,60 @@
 	bind:this={root}
 	class="hp-native-select"
 	data-invalid={error ? '' : undefined}
+	data-pending={waiting ? '' : undefined}
 	data-label-beside={labelHidden ? undefined : labelBeside === true ? 'always' : labelBeside || undefined}
 >
 	<label class={['hp-label', labelHidden && 'hp-visually-hidden']} for={id}>{label}</label>
 	<span class="hp-well-chevron">
-		<select
-			{...rest}
-			bind:this={ref}
-			bind:value
-			{id}
-			class={['hp-well', className]}
-			aria-describedby={describedByIds}
-			aria-invalid={error ? true : ariaInvalid}
-		>
-			{#if grouped}
-				{#each grouped.loose as item (item.value)}
-					<option value={item.value} disabled={item.disabled}>{item.label}</option>
-				{/each}
-				{#each grouped.groups as group (group.name)}
-					<optgroup label={group.name}>
-						{#each group.items as item (item.value)}
-							<option value={item.value} disabled={item.disabled}>{item.label}</option>
-						{/each}
-					</optgroup>
-				{/each}
-			{:else}
-				{@render children?.()}
+		{#if waiting}
+			<!-- Pending: a stand-in select with one option, blank, then
+			     pendingText. It is disabled, because no other attribute keeps
+			     every phone's picker shut, and it binds no value, so the app's
+			     value stays as it was. A disabled select submits nothing, so a
+			     hidden input gives the form the value. -->
+			<select
+				{...rest}
+				bind:this={ref}
+				{id}
+				class={['hp-well', !disabled && 'hp-native-select-pending', className]}
+				disabled
+				aria-busy="true"
+				aria-describedby={describedByIds}
+				aria-invalid={error ? true : ariaInvalid}
+			>
+				<option value="">{pendingShown.current ? pendingText : ''}</option>
+			</select>
+			{#if rest.name && value != null}
+				<input type="hidden" name={rest.name} form={rest.form} value={String(value)} />
 			{/if}
-		</select>
+		{:else}
+			<select
+				{...rest}
+				bind:this={ref}
+				bind:value
+				{id}
+				{disabled}
+				class={['hp-well', className]}
+				aria-describedby={describedByIds}
+				aria-invalid={error ? true : ariaInvalid}
+				{@attach takeFocus}
+			>
+				{#if grouped}
+					{#each grouped.loose as item (item.value)}
+						<option value={item.value} disabled={item.disabled}>{item.label}</option>
+					{/each}
+					{#each grouped.groups as group (group.name)}
+						<optgroup label={group.name}>
+							{#each group.items as item (item.value)}
+								<option value={item.value} disabled={item.disabled}>{item.label}</option>
+							{/each}
+						</optgroup>
+					{/each}
+				{:else}
+					{@render children?.()}
+				{/if}
+			</select>
+		{/if}
 	</span>
 	{#if hint}
 		<p class="hint hp-caption" id={hintId}>{hint}</p>
@@ -191,6 +268,19 @@
 	}
 	[data-invalid] select:disabled {
 		border-color: var(--border);
+	}
+
+	/* Pending: the select is disabled, because nothing else keeps every
+	   phone's picker shut, but it is a field waiting for its items, not one
+	   turned off. It keeps the enabled boundary, or the error's red one,
+	   with base.css's muted ink, and a fine pointer shows progress. A select
+	   the app disabled keeps the disabled look. */
+	select.hp-native-select-pending {
+		border-color: var(--border-control);
+		cursor: progress;
+	}
+	[data-invalid] .hp-native-select-pending:disabled {
+		border-color: var(--danger);
 	}
 
 	.hint {

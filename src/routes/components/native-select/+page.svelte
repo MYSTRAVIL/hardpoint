@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
+	import LabelsTable from '../../LabelsTable.svelte';
 	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
 
 	const sortOptions: NativeSelectItem[] = [
@@ -41,6 +42,25 @@
 	let theme = $state('dark');
 	let paper = $state('a4');
 	let office = $state('lisbon');
+
+	// Pending: Load again drops the items for the chosen time, as a slow
+	// server would. The values stay.
+	const loadTimes: NativeSelectItem<number>[] = [
+		{ value: 150, label: '150ms' },
+		{ value: 350, label: '350ms' },
+		{ value: 1200, label: '1.2s' }
+	];
+	let loadMs = $state(1200);
+	let loading = $state(false);
+	let loadTimer: ReturnType<typeof setTimeout> | undefined;
+	function loadAgain() {
+		clearTimeout(loadTimer);
+		loading = true;
+		loadTimer = setTimeout(() => (loading = false), loadMs);
+	}
+	$effect(() => () => clearTimeout(loadTimer));
+	let loadedOffice = $state('lisbon');
+	let loadedPageSize = $state(25);
 
 	// The live form: the page validates, the select shows the error it is
 	// given. Validate on submit, and once a select shows an error, check it
@@ -118,6 +138,17 @@
 				then each group, in the order its first option appears, with its options in their order. The
 				system picker draws the group labels, which cannot be chosen. Groups do not fold or expand: a
 				listbox has no groups that open and close; a list that does is a tree, a different control.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the items, and so the chosen label, are not known
+				yet, such as options that arrive from a server. The well then shows no option, because a stale label or
+				the first option could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it shows
+				<code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
+				(<code>--skeleton-hold</code>), so it never flashes. Meanwhile the select is disabled, because nothing else
+				keeps every phone’s picker shut, so it leaves the tab order and gives up focus; a select that had focus
+				takes it back when the wait ends. It says it is busy (<code>aria-busy</code>) and keeps the enabled
+				boundary, so it does not look turned off. When the wait ends, the chosen option shows at once. The value
+				stays, and a form still gets it through a hidden input.
 			</li>
 			<li>
 				The well fills its column and is never narrower than 136px. Extra attributes, event handlers and
@@ -265,6 +296,46 @@
 		</form>
 	</section>
 
+	<section aria-labelledby="pending">
+		<h2 id="pending" class="hp-section-title">Pending</h2>
+		<p class="lede">
+			Choose a load time and press Load again: the selects lose their items for that long, as with a slow
+			server, and come back with the same values. A load shorter than 300ms shows nothing.
+		</p>
+		<div class="load">
+			<div class="load-time">
+				<NativeSelect label="Load time" items={loadTimes} bind:value={loadMs} />
+			</div>
+			<Button onclick={loadAgain}>Load again</Button>
+		</div>
+		<div class="form">
+			<NativeSelect
+				label="Office"
+				items={loading ? [] : officeOptions}
+				pending={loading}
+				hint="Where the team meets."
+				bind:value={loadedOffice}
+			/>
+			<NativeSelect
+				label="Team"
+				items={loading ? [] : teamItems}
+				pending={loading}
+				value=""
+				error="Choose the team that owns the project."
+			/>
+			<NativeSelect
+				label="Per page"
+				labelBeside
+				items={loading ? [] : sizeOptions}
+				pending={loading}
+				bind:value={loadedPageSize}
+			/>
+		</div>
+		<p class="value hp-caption">
+			<span class="hp-mono">office = '{loadedOffice}'</span> · <span class="hp-mono">pageSize = {loadedPageSize}</span>
+		</p>
+	</section>
+
 	<section aria-labelledby="states">
 		<h2 id="states" class="hp-section-title">States</h2>
 		<p class="lede">
@@ -277,6 +348,13 @@
 				<option>Europe</option>
 			</NativeSelect>
 		</div>
+	</section>
+
+	<section aria-labelledby="labels">
+		<h2 id="labels" class="hp-section-title">Labels</h2>
+		<LabelsTable
+			rows={[{ prop: 'pendingText', value: 'Loading', shows: 'In the well while the items load, from 300ms on.' }]}
+		/>
 	</section>
 </main>
 
@@ -372,5 +450,18 @@
 	}
 	.toolbar-select {
 		flex: 0 1 200px;
+	}
+
+	/* The pending demo's controls: a load time and the button that replays
+	   the wait, bottoms aligned. */
+	.load {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: var(--space-3);
+		margin-bottom: var(--space-6);
+	}
+	.load-time {
+		width: 10rem;
 	}
 </style>

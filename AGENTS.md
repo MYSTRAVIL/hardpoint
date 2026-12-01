@@ -17,6 +17,8 @@ topic-map's move started on 2026-11-18. Its session sent twelve missing parts ov
 
 On 2026-11-30 an unattended run built batch 1 of omp-remote's overnight todo sweep, which the user approved with its release, and shipped it as 0.7.0: MediaFrame without its `+` marks (the user, 2026-11-26), `formatDateTime()` with a date and time format setting, and `SettingsLayout` (settings in categories) with Dialog's `--dialog-width` and `--dialog-height` (the brief, second milestone, step 2).
 
+On 2026-12-01 omp-remote's Coral request built 0.9.0, "pending is not empty": the brief's rule (Apps and phones, Pending is not empty), `Loadable<T>`, `reloading()`, the rune helper `delayed()`, the token `--skeleton-hold`, `pending` on Table, Stat and the four select fields, the hold in LoadRegion and MediaImage, and Menu `anchor` for a menu that another control opens. A pending state never unmounts a control that may hold focus.
+
 ## Commands
 
 - `npm run dev`: dev server. Run it as a managed service and stop it by PID, never by process name.

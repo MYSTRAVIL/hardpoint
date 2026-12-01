@@ -193,8 +193,14 @@
 	/* Spinner: the glyph steps every 167ms (4 frames of the reel) and appears only after 300ms of waiting. */
 	--spinner-step: 167ms;
 	--spinner-delay: 300ms;
-	/* Skeleton: blocks show only once a wait passes 300ms (motion rule 2). */
+	/* Skeleton: blocks show only once a wait passes 300ms (motion rule 2),
+	   and blocks that showed stay at least 400ms before the content replaces
+	   them, so a load that ends just after the delay never flashes them.
+	   LoadRegion, Table `pending`, Stat `pending`, MediaImage and the
+	   `delayed()` helper read both; `skeletonDelayMs` and `skeletonHoldMs`
+	   in the package are the same values for script. */
 	--skeleton-delay: 300ms;
+	--skeleton-hold: 400ms;
 	/* AppShell navigation: the rail from 600px, the sidebar from 900px, the drawer's widest panel on compact. */
 	--rail-width: 80px;
 	--sidebar-width: 240px;

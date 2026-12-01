@@ -8,6 +8,7 @@
 	import MenuRadioGroup from '#lib/components/MenuRadioGroup.svelte';
 	import MenuRadioItem from '#lib/components/MenuRadioItem.svelte';
 	import MenuSeparator from '#lib/components/MenuSeparator.svelte';
+	import TextField from '#lib/components/TextField.svelte';
 
 	// Actions
 	let lastAction = $state('');
@@ -42,6 +43,54 @@
 			)
 	);
 	const onOff = (on: boolean) => (on ? 'on' : 'off');
+
+	// Opened by another control: Save saves the title, and opens Save
+	// options on a hold, on ↓ or ↑, or on a tap with nothing to save.
+	const firstTitle = 'Quarterly review';
+	let savedTitle = $state(firstTitle);
+	let title = $state(firstTitle);
+	const unsaved = $derived(title !== savedTitle);
+	let saveAction = $state('');
+	let saveOptionsOpen = $state(false);
+	let saveButton = $state<HTMLElement | null>(null);
+	let hold: ReturnType<typeof setTimeout> | undefined;
+	let held = false;
+
+	// A press held for half a second opens the options; the click that ends
+	// it does not save.
+	function pressSave(e: PointerEvent) {
+		held = false;
+		if (e.button !== 0) return;
+		hold = setTimeout(() => {
+			hold = undefined;
+			held = true;
+			saveOptionsOpen = true;
+		}, 500);
+	}
+	function releaseSave() {
+		clearTimeout(hold);
+		hold = undefined;
+	}
+	// A held touch would open the browser's own menu.
+	function holdMenu(e: MouseEvent) {
+		if (hold !== undefined || held) e.preventDefault();
+	}
+	function tapSave(e: MouseEvent) {
+		const endsHold = held && e.detail > 0;
+		held = false;
+		if (endsHold) return;
+		if (unsaved) {
+			savedTitle = title;
+			saveAction = 'save';
+		} else {
+			saveOptionsOpen = true;
+		}
+	}
+	function saveKeys(e: KeyboardEvent) {
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		e.preventDefault();
+		saveOptionsOpen = true;
+	}
 </script>
 
 <svelte:head>
@@ -73,8 +122,12 @@
 				<code>start</code>) and <code>sideOffset</code>, which apply from 600px only.
 			</li>
 			<li>
-				A menu that was never opened mounts only its trigger, so a view can hold many. The list mounts on the
-				first open and stays mounted after it.
+				A control with a job of its own, such as a Save button, can open the menu as its <code>anchor</code>
+				in place of a trigger (see Opened by another control).
+			</li>
+			<li>
+				A menu that was never opened mounts only its trigger, or nothing beside an anchor, so a view can hold
+				many. The list mounts on the first open and stays mounted after it.
 			</li>
 			<li>
 				<code>MenuItem</code> runs <code>onSelect</code> and closes the menu; <code>tone="danger"</code> marks
@@ -94,7 +147,8 @@
 				Keys: the arrow keys move the highlight and wrap around, <kbd>Home</kbd> and <kbd>End</kbd> jump to the
 				ends, a letter jumps to the next item that starts with it, <kbd>Enter</kbd> or <kbd>Space</kbd> runs the
 				item. <kbd>Escape</kbd> closes the menu and returns focus to the trigger; <kbd>Tab</kbd> closes it and
-				moves on. A highlight the keys moved draws the focus contour, a pointer’s only the tint.
+				moves on, or returns focus to the trigger when nothing comes after it. A highlight the keys moved draws
+				the focus contour, a pointer’s only the tint.
 			</li>
 			<li>
 				There are no submenus. A long or nested set of choices belongs in a
@@ -251,6 +305,68 @@
 		</ul>
 	</section>
 
+	<section aria-labelledby="anchored">
+		<h2 id="anchored" class="hp-section-title">Opened by another control</h2>
+		<p class="lede">
+			Save saves the title. Holding it, pressing <kbd>↓</kbd> or <kbd>↑</kbd> on it, or tapping it with nothing
+			to save opens Save options. The app passes the button as <code>anchor</code> in place of a
+			<code>trigger</code> and opens the menu through <code>bind:open</code>. The menu sits at the button and
+			treats it as its trigger. <kbd>Escape</kbd>, a chosen item and, on a phone, the close button and the scrim
+			return focus to it. <kbd>Tab</kbd> closes the menu and moves on from it, or returns focus to it when it
+			is the last control on the page. Opened by a key, the menu
+			highlights its first item, or its last after <kbd>↑</kbd>.
+		</p>
+		<div class="save-row">
+			<div class="save-title">
+				<TextField label="Title" bind:value={title} />
+			</div>
+			<span class="hold">
+				<Button
+					bind:ref={saveButton}
+					variant="primary"
+					aria-describedby="menu-save-hint"
+					onpointerdown={pressSave}
+					onpointerup={releaseSave}
+					onpointercancel={releaseSave}
+					onpointerleave={releaseSave}
+					oncontextmenu={holdMenu}
+					onclick={tapSave}
+					onkeydown={saveKeys}
+				>
+					Save
+				</Button>
+			</span>
+			<Menu anchor={saveButton} bind:open={saveOptionsOpen} label="Save options">
+				<MenuItem onSelect={() => (saveAction = 'save as copy')}>Save as copy</MenuItem>
+				<MenuItem onSelect={() => (saveAction = 'save as template')}>Save as template</MenuItem>
+				<MenuSeparator />
+				<MenuItem onSelect={() => (saveAction = 'export as PDF')}>Export as PDF</MenuItem>
+			</Menu>
+		</div>
+		<p id="menu-save-hint" class="hp-caption hint">
+			Hold Save, or press <kbd>↓</kbd> on it, for more ways to save. With nothing to save, a tap opens them too.
+		</p>
+		<p id="menu-save-action" class="hp-caption readout" aria-live="polite">
+			title: <code>{unsaved ? 'unsaved' : 'saved'}</code> · last action:
+			<code>{saveAction || 'none'}</code>
+		</p>
+		<ul class="notes">
+			<li>
+				Menu adds no ARIA to the anchor, because saving is the button’s main job. The hint under it is its
+				<code>aria-describedby</code>, so a screen reader also hears how to reach the options.
+			</li>
+			<li>
+				When opening the menu is the control’s main job, the app gives it what Bits UI gives a trigger:
+				<code>aria-haspopup="menu"</code>, <code>aria-expanded={'{open}'}</code> and, while the menu is open,
+				<code>aria-controls</code> set to the <code>id</code> it passes to Menu.
+			</li>
+			<li>
+				The app opens the menu on <kbd>↓</kbd> and <kbd>↑</kbd> and calls <code>preventDefault()</code>, so the
+				page does not scroll.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="labels">
 		<h2 id="labels" class="hp-section-title">Labels</h2>
 		<LabelsTable
@@ -324,6 +440,37 @@
 	}
 	.file-row + .readout {
 		margin-top: var(--space-3);
+	}
+
+	/* The title field and its Save button on one line, bottoms aligned; the
+	   field takes the room up to 20rem. The wrapper keeps a held press from
+	   selecting the label or calling the browser's own touch menu. */
+	.save-row {
+		display: flex;
+		align-items: end;
+		gap: var(--space-2);
+	}
+	.save-title {
+		flex: 1 1 0;
+		min-width: 0;
+		max-width: 20rem;
+	}
+	.hold {
+		display: flex;
+		-webkit-touch-callout: none;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+	.hint {
+		max-width: var(--measure);
+		margin: var(--space-2) 0 0;
+		color: var(--muted);
+	}
+	.hint + .readout {
+		margin-top: var(--space-1);
+	}
+	.readout + .notes {
+		margin-top: var(--space-5);
 	}
 
 	/* The files the View menu acts on. */

@@ -70,6 +70,22 @@
 		clearLabel?: string;
 		/** The compact sheet's close button name. */
 		closeLabel?: string;
+		/**
+		 * True while the options, and so the chosen labels, are not known yet,
+		 * such as options that arrive from a server. The well shows neither the
+		 * placeholder nor a label or count: it stays blank, then shows
+		 * `pendingText` in `--muted` once the wait passes `--skeleton-delay`
+		 * (300ms), and that text stays at least `--skeleton-hold` (400ms). The
+		 * trigger keeps focus and its place in the tab order, with
+		 * `aria-disabled` and `aria-busy`, but no press, tap or key opens the
+		 * list, and the clear button hides. An open list closes. The value
+		 * stays, and a form still submits it. The root carries `data-pending`.
+		 * When it ends, the chosen label, the count or the placeholder shows at
+		 * once.
+		 */
+		pending?: boolean;
+		/** The well's text while pending, in `--muted`, from `--skeleton-delay` on. Default `Loading`. */
+		pendingText?: string;
 		/** The trigger's id; the label points at it. */
 		id?: string;
 		/** The trigger button. */
@@ -81,7 +97,9 @@
 	import { Combobox as BitsCombobox, Select as BitsSelect } from 'bits-ui';
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { pop } from '../motion/index.js';
+	import { delayed } from '../delayed.svelte.js';
+	import { duration, pop } from '../motion/index.js';
+	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import { fadeIn } from './internal/fade-in.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
 	import { groupOptions } from './internal/groups.js';
@@ -107,6 +125,8 @@
 		emptyText = 'No matches',
 		clearLabel = 'Clear',
 		closeLabel = 'Close',
+		pending = false,
+		pendingText = 'Loading',
 		id = `${uid}-trigger`,
 		ref = $bindable(null),
 		class: className,
@@ -115,6 +135,8 @@
 		onpointerdown: onpointerdownProp,
 		'aria-describedby': describedBy,
 		'aria-invalid': ariaInvalid,
+		'aria-disabled': ariaDisabled,
+		'aria-busy': ariaBusy,
 		...rest
 	}: MultiSelectProps = $props();
 
@@ -152,6 +174,30 @@
 			const message = appeared ? root?.querySelector(':scope > .error') : null;
 			if (message) fadeIn(message, '--dur-message');
 		});
+	});
+
+	// ---- Pending (BRIEF, pending rule) -------------------------------------
+
+	// While the options are not known the well is blank, then shows
+	// pendingText from --skeleton-delay on; text that showed stays at least
+	// --skeleton-hold. The field stays pending until both `pending` is false
+	// and the hold is over, so `waiting`, not `pending`, drives the well,
+	// the ARIA and every guard below. A wait shorter than the delay shows
+	// nothing.
+	const pendingShown = delayed(() => pending, {
+		delay: () => (root ? duration(root, '--skeleton-delay') : skeletonDelayMs),
+		hold: () => (root ? duration(root, '--skeleton-hold') : skeletonHoldMs)
+	});
+	const waiting = $derived(pending || pendingShown.current);
+
+	// No list exists while pending: one that is open closes, and an app's
+	// `open` is refused. Bits UI's own opens are refused in the binds below.
+	// The clear button goes while pending; focus on it moves to the trigger
+	// first, so it never falls to the page.
+	$effect.pre(() => {
+		if (!waiting) return;
+		if (open) open = false;
+		if (document.activeElement?.id === clearId) ref?.focus();
 	});
 
 	// Compact (< 600px) opens a bottom sheet; medium and up a list under the
@@ -216,7 +262,10 @@
 	const grouped = $derived(groupOptions(matches));
 
 	// The trigger's text: the placeholder, the one chosen label, or a count.
+	// While pending none of them: a value not among the options yet would
+	// show as its raw value.
 	const summary = $derived.by(() => {
+		if (waiting) return pendingShown.current ? pendingText : '';
 		if (!value.length) return placeholder;
 		if (value.length > 1) return selectedText(value.length);
 		return items.find((entry) => entry.value === value[0])?.label ?? value[0];
@@ -231,7 +280,7 @@
 
 	// Bits UI's portal and content mount on the first open, so a closed
 	// field costs only its trigger.
-	const layers = mountOnFirstOpen(() => open);
+	const layers = mountOnFirstOpen(() => open && !waiting);
 
 	// ---- Opening and closing ----------------------------------------------
 
@@ -243,11 +292,12 @@
 
 	// Every open and close passes here once, whoever caused it: Bits UI
 	// (Escape, Tab, an outside press), the trigger, the sheet's close button
-	// and swipe, or the app through `bind:open`.
+	// and swipe, or the app through `bind:open`. An open refused while
+	// pending changes nothing.
 	let settled = false;
 	let heldHeight = $state<number | null>(null);
 	function openChanged(next: boolean) {
-		if (next === settled) return;
+		if (next === settled || (next && waiting)) return;
 		settled = next;
 		query = '';
 		navigated = false;
@@ -300,7 +350,7 @@
 			e.currentTarget.focus();
 			return;
 		}
-		if (disabled || e.defaultPrevented) return;
+		if (disabled || waiting || e.defaultPrevented) return;
 		// Enter, Space and a screen reader's activation click have detail 0.
 		if (e.detail === 0) openedBy = '';
 		setOpen(!open);
@@ -320,15 +370,18 @@
 			forwardToSearch(e);
 			return;
 		}
+		// While pending the arrows open nothing and still keep the page from
+		// scrolling, and a character does nothing.
 		if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 			e.preventDefault();
+			if (waiting) return;
 			openedBy = '';
 			setOpen(true);
 			return;
 		}
 		// A character typed on the closed trigger opens the list and starts
 		// the search with it.
-		if (printable(e)) {
+		if (printable(e) && !waiting) {
 			e.preventDefault();
 			openedBy = '';
 			setOpen(true);
@@ -488,7 +541,8 @@
 	data-state={open ? 'open' : 'closed'}
 	data-disabled={disabled || undefined}
 	data-invalid={error ? '' : undefined}
-	data-placeholder={value.length ? undefined : ''}
+	data-placeholder={value.length || waiting ? undefined : ''}
+	data-pending={waiting ? '' : undefined}
 	data-search={searchable || undefined}
 	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={() => (keyboard = true)}
@@ -500,7 +554,7 @@
 		<BitsCombobox.Root
 			type="multiple"
 			bind:value
-			bind:open={() => layers.open, (next) => (open = next)}
+			bind:open={() => layers.open, (next) => (open = next && !waiting)}
 			items={all}
 			{disabled}
 			inputValue={query}
@@ -520,8 +574,10 @@
 					aria-labelledby={labelId}
 					aria-describedby={describedByIds}
 					aria-invalid={invalid}
+					aria-disabled={waiting ? 'true' : ariaDisabled}
+					aria-busy={waiting ? 'true' : ariaBusy}
 					aria-required={required || undefined}
-					data-placeholder={value.length ? undefined : ''}
+					data-placeholder={value.length || waiting ? undefined : ''}
 					{disabled}
 					onpointerdown={onTriggerPointerDown}
 					onclick={onTriggerClick}
@@ -538,7 +594,7 @@
 		<BitsSelect.Root
 			type="multiple"
 			bind:value
-			bind:open={() => layers.open, (next) => (open = next)}
+			bind:open={() => layers.open, (next) => (open = next && !waiting)}
 			items={all}
 			{disabled}
 			onOpenChange={openChanged}
@@ -550,6 +606,8 @@
 				aria-labelledby={labelId}
 				aria-describedby={describedByIds}
 				aria-invalid={invalid}
+				aria-disabled={waiting ? 'true' : ariaDisabled}
+				aria-busy={waiting ? 'true' : ariaBusy}
 				aria-required={required || undefined}
 				onclick={onclickProp}
 				onkeydown={onkeydownProp}
@@ -560,7 +618,7 @@
 						<button
 							{...props}
 							class="hp-multi-select-trigger hp-well"
-							data-placeholder={value.length ? undefined : ''}
+							data-placeholder={value.length || waiting ? undefined : ''}
 							{@attach takeFocus}
 						>
 							<span class="hp-multi-select-value">{summary}</span>
@@ -616,7 +674,7 @@
 <!-- Over the end of the well, before the chevron, while something is
      chosen. It is named with the field ("Clear Languages"). -->
 {#snippet clearButton()}
-	{#if value.length && !disabled}
+	{#if value.length && !disabled && !waiting}
 		<button
 			type="button"
 			id={clearId}
@@ -940,6 +998,16 @@
 		}
 	}
 
+	/* Pending: the trigger carries aria-disabled, so base.css gives it the
+	   muted ink of a disabled well. It is a field waiting for its options,
+	   not one turned off, so it keeps the enabled boundary, and a fine
+	   pointer shows progress. An error's red edge (next rule) still shows;
+	   a disabled field keeps the disabled look. */
+	[data-pending] .hp-multi-select-trigger {
+		border-color: var(--border-control);
+		cursor: progress;
+	}
+
 	/* Invalid: the trigger's boundary turns --danger, never alone: the icon
 	   and the message say what is wrong. Keyed on the root's data-invalid,
 	   set by `error`. The edge fades to --danger over --dur-message with the
@@ -954,6 +1022,10 @@
 	}
 	[data-invalid][data-disabled] .hp-multi-select-trigger {
 		border-color: var(--border);
+	}
+	[data-pending][data-disabled] .hp-multi-select-trigger {
+		border-color: var(--border);
+		cursor: not-allowed;
 	}
 
 	.hint {

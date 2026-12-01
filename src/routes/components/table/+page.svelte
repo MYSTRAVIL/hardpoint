@@ -240,6 +240,42 @@
 	let usageSort = $state<TableSort<Usage>>();
 	const sortedUsage = $derived(order(usage, usageSort));
 
+	// ---- Pending ------------------------------------------------------------
+
+	// The demos start settled: a page that stays busy fails the audit. The buttons
+	// replay a pending period of the chosen length. `rows` keeps its old value
+	// meanwhile, and the table does not show it.
+	const loadTimes = [
+		{ value: '150', label: '150ms' },
+		{ value: '350', label: '350ms' },
+		{ value: '1200', label: '1.2s' }
+	];
+	const pendingColumns: Column<FileRow>[] = [
+		{ key: 'name', label: 'Name', sortable: true },
+		{ key: 'owner', label: 'Owner', width: 'calc(14ch + var(--space-6))', hideBelow: 'expanded', sortable: true },
+		{ key: 'sync', label: 'Sync', width: 'calc(10ch + var(--space-10))', mark: (f) => syncMark[f.sync], sortable: true },
+		{ key: 'size', label: 'Size', width: 'calc(8ch + var(--bleed) + var(--space-4))', numeric: true, sortable: true, sortFirst: 'descending' }
+	];
+	let loadTime = $state('350');
+	let loading = $state(false);
+	let loadRun = $state(0);
+	let loadedFiles = $state.raw<FileRow[]>(files.slice(0, 5));
+	let loadSort = $state<TableSort<FileRow>>();
+	let loadTimer: ReturnType<typeof setTimeout> | undefined;
+	const loadedSorted = $derived(order(loadedFiles, loadSort));
+	const loadStatus = $derived(loading ? 'Loading files' : loadedFiles.length > 0 ? `${loadedFiles.length} files` : 'No files');
+
+	function loadFiles(next: FileRow[]) {
+		clearTimeout(loadTimer);
+		loading = true;
+		loadRun += 1;
+		loadTimer = setTimeout(() => {
+			loadedFiles = next;
+			loading = false;
+		}, Number(loadTime));
+	}
+	$effect(() => () => clearTimeout(loadTimer));
+
 	let demoPage = $state(4);
 </script>
 
@@ -300,6 +336,11 @@
 				<code>column</code> and <code>value</code>, in the table and the stacked list; without it a cell
 				shows its value. <code>empty</code> replaces the rows when there are none. <code>footer</code>
 				ends the footer row, beside the count from <code>total</code>.
+			</li>
+			<li>
+				<strong>Pending.</strong> <code>pending</code> says the rows are not known yet. The table then
+				shows <code>pendingRows</code> skeleton rows (5 by default) in place of <code>rows</code>, and
+				never <code>empty</code>, which would say there is nothing before the source has said so.
 			</li>
 			<li>
 				<strong>Sorting.</strong> <code>sortable</code> on a column makes its label a button, and
@@ -463,6 +504,107 @@
 				<Button href="#empty">Invite a teammate</Button>
 			{/snippet}
 		</Table>
+	</section>
+
+	<section aria-labelledby="pending">
+		<h2 id="pending" class="hp-section-title">Pending</h2>
+		<p class="lede">
+			<code>pending</code> says the rows are not known yet, so the table shows neither them nor the
+			<code>empty</code> snippet, whatever <code>rows</code> holds. For the first 300ms
+			(<code>--skeleton-delay</code>) the skeleton rows are there but invisible, so a load that ends
+			sooner shows the rows, or <code>empty</code>, at once. After that, <code>pendingRows</code> skeleton
+			rows (5 by default) fill the body under the band. Once visible, they stay at least 400ms
+			(<code>--skeleton-hold</code>). Choose a load time and press Load again to try each case. Load no
+			files ends in the empty state.
+		</p>
+		<div class="demo-controls">
+			<NativeSelect label="Load time" labelBeside items={loadTimes} bind:value={loadTime} />
+			<Button onclick={() => loadFiles(files.slice(0, 5))}>Load again</Button>
+			<Button onclick={() => loadFiles([])}>Load no files</Button>
+		</div>
+		<p class="hp-visually-hidden" role="status">{loadStatus}</p>
+		<Table
+			label="Files, loading"
+			rows={loadedSorted}
+			columns={pendingColumns}
+			key="id"
+			rowHref={() => '#pending'}
+			cell={fileCell}
+			stack={{ title: 'name', fields: ['sync', 'size'] }}
+			bind:sort={loadSort}
+			pending={loading}
+			total={loadedFiles.length}
+		>
+			{#snippet empty()}
+				<p>Nothing has been shared with you yet.</p>
+				<Button onclick={() => loadFiles(files.slice(0, 5))}>Load the files</Button>
+			{/snippet}
+		</Table>
+		<ul class="notes after">
+			<li>
+				<strong>First load, not reload.</strong> <code>pending</code> is for rows the app does not have.
+				While it fetches again with rows in hand, it keeps them on screen as stale
+				(<code>reloading()</code>) and leaves <code>pending</code> false. This demo sets
+				<code>pending</code> on every press to show the skeleton.
+			</li>
+			<li>
+				<strong>What waits for the rows.</strong> A skeleton row has no mark, selection, expand button or
+				row link. <code>total</code> waits too, because a count would show a figure nobody has confirmed.
+				The <code>footer</code> snippet stays, so a page control that started the load keeps focus; the
+				page decides what it shows meanwhile. The header band stays as it is, sort buttons included.
+				Below 600px the rows become skeleton items in the stacked list, and the sort select and the
+				“About the columns” button stay too, so a sort that started a load keeps focus.
+			</li>
+			<li>
+				<strong>Bars.</strong> Each cell holds a text skeleton. The widths are fixed, so they repeat on
+				every render, and they differ by row and column. Text bars start at the column’s edge. A figure’s
+				bar ends on it.
+			</li>
+			<li>
+				<strong>Screen readers.</strong> While the skeleton rows are mounted the root carries
+				<code>data-pending</code> and <code>aria-busy="true"</code>, and the rows are
+				<code>aria-hidden</code>. The table has no loading text of its own: keep a visually hidden
+				<code>role="status"</code> line beside it, as <code>LoadRegion</code> does.
+			</li>
+			<li>
+				<strong>Arrival.</strong> When rows, or the empty state, replace skeleton rows that showed, the
+				body fades in with its footer row over <code>--dur-reveal</code> on <code>--settle</code>, and
+				<code>0ms</code> cuts. Only opacity changes, and the band stays. A table cannot keep its bars
+				under the rows as <code>LoadRegion</code> does, so the fade starts from the page, not from the
+				bars. A load that ended before the skeleton rows showed has no motion. Reduced motion keeps the
+				fade.
+			</li>
+		</ul>
+		<p class="lede after">
+			A <code>wide</code> table keeps its layout while it waits: the first column stays in place, the
+			columns take their width from the bars, and the group still scrolls sideways. Here
+			<code>pendingRows</code> matches the eight rows.
+		</p>
+		<Table
+			label="Assets, loading"
+			rows={assets}
+			columns={assetColumns}
+			key="id"
+			wide
+			cell={assetCell}
+			pending={loading}
+			pendingRows={assets.length}
+		/>
+		<p class="lede after">
+			In the expressive tier, the first rows of a table that mounts pending enter with the stagger
+			instead of the fade. The buttons above remount this table pending, so each press replays it. A
+			table that loads again later fades its rows, because the stagger belongs to the first render. A
+			load shorter than 300ms shows its rows with no motion.
+		</p>
+		<Motion tier="expressive">
+			{#key loadRun}
+				<Table label="Files, expressive" rows={loadedFiles} columns={syncColumns} key="id" cell={fileCell} pending={loading}>
+					{#snippet empty()}
+						<p>Nothing has been shared with you yet.</p>
+					{/snippet}
+				</Table>
+			{/key}
+		</Motion>
 	</section>
 
 	<section aria-labelledby="compact">
@@ -725,6 +867,9 @@
 	.notes strong {
 		color: var(--text);
 		font-weight: 500;
+	}
+	.notes.after {
+		margin-top: var(--space-8);
 	}
 
 	.pagers {
