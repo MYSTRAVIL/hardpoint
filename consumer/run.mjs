@@ -1613,6 +1613,213 @@ const drivers = {
 				}
 			});
 		}
+
+		// ---- Attention: something waits on the user ------------------------
+		const colorOf = (name, prop = 'color') =>
+			page.evaluate(
+				([name, prop]) => {
+					const e = document.createElement('i');
+					e.style[prop] = `var(${name})`;
+					document.body.append(e);
+					const v = getComputedStyle(e)[prop];
+					e.remove();
+					return v;
+				},
+				[name, prop]
+			);
+		const attn = (id) =>
+			page.evaluate((id) => {
+				const n = document.getElementById(id);
+				const s = getComputedStyle(n);
+				return {
+					attention: n.hasAttribute('data-attention'),
+					paused: n.hasAttribute('data-paused'),
+					animation: s.animationName,
+					duration: s.animationDuration,
+					running: n.getAnimations().filter((a) => a.playState === 'running').length,
+					bg: s.backgroundColor,
+					color: s.color,
+					border: s.borderTopColor,
+					shadow: s.boxShadow
+				};
+			}, id);
+		// Fill and label of each element, as computed on every animation frame for `ms`.
+		const frames = (ids, ms) =>
+			page.evaluate(
+				([ids, ms]) =>
+					new Promise((resolve) => {
+						const els = ids.map((id) => document.getElementById(id));
+						const out = [];
+						const start = performance.now();
+						const frame = (now) => {
+							out.push({
+								t: now - start,
+								looks: els.map((n) => {
+									const s = getComputedStyle(n);
+									return [s.backgroundColor, s.color];
+								})
+							});
+							if (now - start < ms) requestAnimationFrame(frame);
+							else resolve(out);
+						};
+						requestAnimationFrame(frame);
+					}),
+				[ids, ms]
+			);
+		const rgba = (css) => {
+			const m = css.match(/[\d.]+/g).map(Number);
+			return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 };
+		};
+		const luminance = ({ r, g, b }) => {
+			const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+			return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+		};
+		const over = (top, base) => ({ r: top.r * top.a + base.r * (1 - top.a), g: top.g * top.a + base.g * (1 - top.a), b: top.b * top.a + base.b * (1 - top.a) });
+		const ratio = (a, b) => {
+			const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+			return (hi + 0.05) / (lo + 0.05);
+		};
+		// Splits one element's frames into holds on each look and the cross-fades between them, by the label's
+		// red channel (inverse and own are its two end values); a run counts as a hold within 2% of an end.
+		const analyse = (seq, inv, own, canvas) => {
+			const kind = (red) => {
+				const n = (red - own) / (inv - own);
+				return n >= 0.98 ? 'inv' : n <= 0.02 ? 'own' : 'mid';
+			};
+			const contrast = seq.map((f) => ratio(over(rgba(f.look[0]), canvas), rgba(f.look[1])));
+			const runs = [];
+			seq.forEach((f, i) => {
+				const k = kind(rgba(f.look[1]).r);
+				const run = runs[runs.length - 1];
+				if (run?.k === k) run.at.push(i);
+				else runs.push({ k, at: [i] });
+			});
+			// The first and last runs are cut by the window; the others last from their first frame to the next run's.
+			return runs.slice(1, -1).map((run, i) => ({
+				k: run.k,
+				ms: seq[runs[i + 2].at[0]].t - seq[run.at[0]].t,
+				min: Math.min(...run.at.map((j) => contrast[j])),
+				below: run.at.reduce((sum, j) => sum + (contrast[j] < 3 ? seq[j + 1].t - seq[j].t : 0), 0)
+			}));
+		};
+		const attentionIds = ['b-attn-secondary', 'b-attn-primary', 'b-attn-tertiary'];
+		await c.step('attention: data-attention on the element; it alternates over --dur-pulse on enabled buttons only', async () => {
+			const names = { 'b-attn-secondary': 'attention-secondary', 'b-attn-primary': 'attention-primary', 'b-attn-tertiary': 'attention-tertiary', 'b-attn-icon': 'attention-tertiary' };
+			for (const [id, name] of Object.entries(names)) {
+				const a = await attn(id);
+				if (!a.attention || a.paused || !a.animation.endsWith(name) || a.duration !== '2.4s' || a.running !== 1) throw new Error(`${id}: ${JSON.stringify(a)}`);
+			}
+			const timing = await page.evaluate(() => {
+				const t = document.getElementById('b-attn-secondary').getAnimations()[0].effect.getComputedTiming();
+				return { duration: t.duration, iterations: t.iterations, easing: t.easing };
+			});
+			if (timing.duration !== 2400 || timing.iterations !== Infinity) throw new Error('timing: ' + JSON.stringify(timing));
+			for (const id of ['b-plain', 'b-plain-primary']) {
+				const a = await attn(id);
+				if (a.attention || a.animation !== 'none' || a.running) throw new Error(`${id} without the prop: ${JSON.stringify(a)}`);
+			}
+			const plain = await attn('b-disabled');
+			for (const id of ['b-attn-disabled', 'b-attn-link-disabled']) {
+				const a = await attn(id);
+				if (!a.attention || a.animation !== 'none' || a.running) throw new Error(`${id} animates while disabled: ${JSON.stringify(a)}`);
+				if (a.color !== plain.color || a.bg !== plain.bg) throw new Error(`${id} does not look like a disabled button: ${JSON.stringify(a)} against ${JSON.stringify(plain)}`);
+			}
+		});
+		await c.step('attention: each look holds most of the cycle and the colours cross-fade in a fraction of it (timed on animation frames)', async () => {
+			const text = rgba(await colorOf('--text'));
+			const canvas = rgba(await colorOf('--canvas', 'backgroundColor'));
+			// The label's red channel on the inverse look and on the variant's own look.
+			const ends = { 'b-attn-secondary': [canvas.r, text.r], 'b-attn-tertiary': [canvas.r, text.r], 'b-attn-primary': [text.r, canvas.r] };
+			const seq = await frames(attentionIds, 3600);
+			for (const [n, id] of attentionIds.entries()) {
+				const runs = analyse(seq.map((f) => ({ t: f.t, look: f.looks[n] })), ends[id][0], ends[id][1], canvas);
+				const holds = runs.filter((r) => r.k !== 'mid');
+				const fades = runs.filter((r) => r.k === 'mid');
+				const ms = (list) => list.map((r) => Math.round(r.ms)).join('/');
+				c.info(`attention ${id}: holds ${ms(holds)} ms (${holds.map((r) => r.k).join('/')}), fades ${ms(fades)} ms, below 3:1 for ${fades.map((r) => Math.round(r.below)).join('/')} ms, label at least ${Math.min(...holds.map((r) => r.min)).toFixed(1)}:1 on a hold`);
+				if (!holds.some((r) => r.k === 'inv') || !holds.some((r) => r.k === 'own') || fades.length < 2) throw new Error(`${id}: missing a look or a fade in ${JSON.stringify(runs)}`);
+				if (holds.some((r) => r.ms < 900 || r.ms > 1100)) throw new Error(`${id}: a hold is not about 960 ms: ${ms(holds)}`);
+				if (fades.some((r) => r.ms < 140 || r.ms > 260)) throw new Error(`${id}: a cross-fade is not about 240 ms: ${ms(fades)}`);
+				if (holds.some((r) => r.min < 12)) throw new Error(`${id}: a hold has a label under 12:1`);
+				if (fades.some((r) => r.below > 150)) throw new Error(`${id}: the label is under 3:1 for too long in a fade`);
+			}
+		});
+		await c.step('attention: <Motion paused> and reduced motion stop it and rest on the inverse look; resuming starts it again', async () => {
+			const text = await colorOf('--text');
+			const canvas = await colorOf('--canvas');
+			const rest = {
+				'b-attn-paused': { bg: text, color: canvas, border: text },
+				'b-attn-secondary': { bg: text, color: canvas, border: text },
+				'b-attn-tertiary': { bg: text, color: canvas },
+				'b-attn-primary': { bg: canvas, color: text, shadow: `${text} 0px 0px 0px 1px inset` }
+			};
+			const stays = async (id) => {
+				const seq = await frames([id], 1200);
+				if (seq.some((f) => JSON.stringify(f.looks[0]) !== JSON.stringify(seq[0].looks[0]))) throw new Error(`${id} moved`);
+			};
+			await c.press(page.locator('#b-attn-pause'));
+			await page.waitForFunction(() => document.getElementById('b-attn-paused').hasAttribute('data-paused'));
+			const paused = await attn('b-attn-paused');
+			if (!paused.paused || paused.animation !== 'none' || paused.running) throw new Error('paused: ' + JSON.stringify(paused));
+			expect('paused rest look', paused, rest['b-attn-paused']);
+			await stays('b-attn-paused');
+			await c.press(page.locator('#b-attn-pause'));
+			await page.waitForFunction(() => !document.getElementById('b-attn-paused').hasAttribute('data-paused'));
+			const resumed = await attn('b-attn-paused');
+			if (resumed.animation === 'none' || resumed.running !== 1) throw new Error('resumed: ' + JSON.stringify(resumed));
+			await page.emulateMedia({ reducedMotion: 'reduce' });
+			try {
+				await wait(150);
+				for (const id of attentionIds) {
+					const a = await attn(id);
+					if (!a.attention || a.animation !== 'none' || a.running) throw new Error(`${id} under reduced motion: ${JSON.stringify(a)}`);
+					expect(`${id} under reduced motion`, a, rest[id]);
+				}
+				await stays('b-attn-secondary');
+			} finally {
+				await page.emulateMedia({ reducedMotion: 'no-preference' });
+			}
+		});
+		if (!c.touch) {
+			await c.step('attention: hover and press show the plain button\u2019s look and tint, keyboard focus holds the inverse look with its contour, and leaving resumes it', async () => {
+				const look = (id) =>
+					page.evaluate((id) => {
+						const s = getComputedStyle(document.getElementById(id));
+						return { bg: s.backgroundColor, color: s.color, border: s.borderTopColor, shadow: s.boxShadow, animation: s.animationName };
+					}, id);
+				const state = async (id, pressed) => {
+					await page.locator('#' + id).hover();
+					if (pressed) await page.mouse.down();
+					await wait(300);
+					const l = await look(id);
+					if (pressed) await page.mouse.up();
+					return l;
+				};
+				for (const [id, plain] of [['b-attn-secondary', 'b-plain'], ['b-attn-primary', 'b-plain-primary']]) {
+					for (const pressed of [false, true]) {
+						const want = await state(plain, pressed);
+						const got = await state(id, pressed);
+						const what = `${id} ${pressed ? 'pressed' : 'hovered'}`;
+						if (got.animation !== 'none') throw new Error(`${what} still animates: ${got.animation}`);
+						for (const k of ['bg', 'color', 'border', 'shadow']) if (got[k] !== want[k]) throw new Error(`${what}: ${k} is ${got[k]}, a plain button's is ${want[k]}`);
+					}
+				}
+				await page.mouse.move(0, 0);
+				await page.waitForFunction(() => document.getElementById('b-attn-secondary').getAnimations().some((a) => a.playState === 'running'));
+				const text = await colorOf('--text');
+				await page.locator('#b-attn-secondary').focus();
+				await page.keyboard.press('Shift+Tab');
+				await page.keyboard.press('Tab');
+				await wait(300);
+				const f = await page.evaluate(() => {
+					const n = document.getElementById('b-attn-secondary');
+					const s = getComputedStyle(n);
+					return { focused: document.activeElement === n, visible: n.matches(':focus-visible'), animation: s.animationName, bg: s.backgroundColor, outline: `${s.outlineStyle} ${s.outlineWidth}` };
+				});
+				await page.evaluate(() => document.activeElement.blur());
+				if (!f.focused || !f.visible || f.animation !== 'none' || f.bg !== text || f.outline !== 'solid 2px') throw new Error('keyboard focus: ' + JSON.stringify(f));
+			});
+		}
 	},
 
 	async tooltips(c) {

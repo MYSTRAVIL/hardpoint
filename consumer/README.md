@@ -18,6 +18,8 @@ The drivers added on 2026-11-18 (second batch): a `muted` row's text and its Chi
 
 `settings` drives SettingsLayout by its own width: in a 360px frame the list shows alone with a ▸ on every row and no current row, a row opens its page with focus on the page's heading, and Back returns to the list with focus on that row; in a 720px frame the first page shows beside the list with `aria-current` on its row, and a chosen row keeps focus while the page swaps. A `fullscreen` Dialog opened at a category shows that page with focus in its field through `initialFocus`, and from 600px its class's `--dialog-width` makes it wider than 560px with the list beside the page.
 
+The attention steps (`buttons`, 0.8.0): `attention` sets `data-attention` and one CSS animation over `--dur-pulse` on enabled buttons only (a disabled button or link and a plain button have none, and a disabled one looks like any disabled button). The scene times each variant's cycle on animation frames: each look holds about 960 ms, the colours cross-fade in about 240 ms, the label stays above 12:1 on a hold and is under 3:1 for under 150 ms of a fade, and `c.info` lists the measured holds and fades. `<Motion paused>` and reduced motion stop it with no animation on the element and rest it on the inverse look (a secondary and a tertiary button a titanium block with a black label, a primary button black with a titanium label and edge), and resuming starts it again. With a mouse, hover and press show a plain button's look and tint, keyboard focus holds the inverse look with its contour, and leaving resumes the cycle. `src/typed-api.ts` makes svelte-check prove that a danger Button takes no `attention`.
+
 The policy (`vite.config.js`, `preview.headers`) is omp-remote's production policy:
 
 ```

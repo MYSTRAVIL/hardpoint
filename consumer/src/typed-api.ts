@@ -7,6 +7,9 @@ import type { ButtonProps, MeterProps, StatProps, ProgressProps, SliderProps, Ta
 export const iconWithoutName: ButtonProps = { icon: true };
 // @ts-expect-error a primary button takes no tone
 export const primaryTone: ButtonProps = { variant: 'primary', tone: 'danger' };
+// @ts-expect-error a danger button takes no attention
+export const dangerAttention: ButtonProps = { tone: 'danger', attention: true };
+export const attentionButtons: ButtonProps[] = [{ attention: true }, { variant: 'primary', attention: true }, { variant: 'tertiary', attention: false }];
 // @ts-expect-error a progress bar needs an accessible name
 export const progressWithoutName: ProgressProps = { value: 1 };
 // @ts-expect-error a meter needs an accessible name

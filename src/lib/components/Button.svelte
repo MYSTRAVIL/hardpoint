@@ -23,6 +23,17 @@
 				 */
 				variant?: ButtonVariant;
 				tone?: never;
+				/**
+				 * Something waits on the user: an update ready to load, a review
+				 * that needs them. While the button is idle it slowly alternates
+				 * between its look and the inverse, a titanium block with a black
+				 * label (a primary button goes black with a titanium label and
+				 * edge). Hover, press and keyboard focus stop it; so do disabled,
+				 * reduced motion and `<Motion paused>`, and it then rests on the
+				 * inverse. One per screen, never for decoration, and never with
+				 * `tone` or `aria-current`.
+				 */
+				attention?: boolean;
 		  }
 		| {
 				variant?: 'secondary' | 'tertiary';
@@ -34,6 +45,7 @@
 				 * too, so colour never carries the meaning alone.
 				 */
 				tone: ButtonTone;
+				attention?: never;
 		  };
 
 	type ButtonName =
@@ -77,9 +89,12 @@
 </script>
 
 <script lang="ts">
+	import { useMotion } from '../motion/context.js';
+
 	let {
 		variant = 'secondary',
 		tone,
+		attention = false,
 		opens = false,
 		icon = false,
 		class: className,
@@ -89,6 +104,10 @@
 		children,
 		...rest
 	}: ButtonProps = $props();
+
+	// The app's <Motion paused> stops an attention button's alternation
+	// (WCAG 2.2.2), as it stops a live Status's pulse.
+	const motion = useMotion();
 
 	// `rest` holds one element's attributes; each branch reads it as its own.
 	const asButton = (attributes: typeof rest) => attributes as HTMLButtonAttributes;
@@ -100,6 +119,8 @@
 	between: a transcript may draw hundreds. A disabled link renders without
 	href, with role="link", aria-disabled="true" and tabindex -1; a disabled
 	<button> is not focusable.
+	`attention` only sets data-attention, and data-paused inside <Motion
+	paused>; the look is CSS (see Attention below).
 -->
 {#if !href}
 	<button
@@ -109,6 +130,8 @@
 		data-tone={tone}
 		data-opens={opens || undefined}
 		data-icon={icon || undefined}
+		data-attention={attention || undefined}
+		data-paused={(attention && motion.paused) || undefined}
 		{disabled}
 		{...asButton(rest)}
 	>
@@ -122,6 +145,8 @@
 		data-tone={tone}
 		data-opens={opens || undefined}
 		data-icon={icon || undefined}
+		data-attention={attention || undefined}
+		data-paused={(attention && motion.paused) || undefined}
 		href={disabled ? undefined : href}
 		role={disabled ? 'link' : undefined}
 		aria-disabled={disabled ? 'true' : undefined}
@@ -283,5 +308,123 @@
 	:global(.hp-button[data-variant='secondary'][aria-disabled='true']) {
 		/* An off control needs no 3:1 boundary. */
 		border-color: var(--border);
+	}
+
+	/* ---- Attention: something waits on the user ---------------------------
+	   `attention` marks the one button an update ready to load or a review
+	   waits on. While it is idle (enabled, and neither hovered, pressed nor
+	   the current page) it alternates between the inverse of its own look and
+	   its own look. The inverse of a secondary or tertiary button is a titanium
+	   block with a black label and edge; a primary button is that block
+	   already, so its inverse is black with a titanium label and a 1px
+	   titanium edge. In the dark theme a secondary button goes white to black
+	   and back. Tokens only, no hue. A primary button has no border, so its
+	   edge is an inset shadow, as the current-page edge above: no look changes
+	   the box, and only colours animate.
+
+	   One cycle is --dur-pulse (2.4s). Each look holds 40% of it (960ms) and
+	   the colours cross-fade over 10% (240ms) each way, so the label is between
+	   looks for 240ms at a time and nothing flashes more than 0.42 times a
+	   second (WCAG 2.3.1 allows 3). The cycle starts on the inverse, the look
+	   the button rests on, so leaving any state below never jumps.
+
+	   The inverse holds still under reduced motion, while the app pauses
+	   motion with <Motion paused> (data-paused, as a live Status) and while
+	   the button has keyboard focus, which keeps its contour. Hover and press
+	   show the variant's own look and tint, exactly as on a plain button: a
+	   running animation would override them. A disabled button or link and a
+	   current-page button never take it. The :where() lists keep these rules
+	   below the hover and press rules. ---------------------------------- */
+
+	/* The rest look: the inverse. */
+	:global(.hp-button[data-variant='secondary'][data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, [aria-current]:not([aria-current='false'])))) {
+		background-color: var(--text);
+		color: var(--canvas);
+		border-color: var(--text);
+	}
+	:global(.hp-button[data-variant='tertiary'][data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, [aria-current]:not([aria-current='false'])))) {
+		background-color: var(--text);
+		color: var(--canvas);
+	}
+	:global(.hp-button[data-variant='primary'][data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, [aria-current]:not([aria-current='false'])))) {
+		background-color: var(--canvas);
+		color: var(--text);
+		box-shadow: inset 0 0 0 1px var(--text);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.hp-button[data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, :focus-visible, [data-paused], [aria-current]:not([aria-current='false'])))) {
+			animation: attention-secondary var(--dur-pulse) ease-in-out infinite;
+		}
+		:global(.hp-button[data-variant='tertiary'][data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, :focus-visible, [data-paused], [aria-current]:not([aria-current='false'])))) {
+			animation-name: attention-tertiary;
+		}
+		:global(.hp-button[data-variant='primary'][data-attention]:where(:not(:disabled, [aria-disabled='true'], :active, :focus-visible, [data-paused], [aria-current]:not([aria-current='false'])))) {
+			animation-name: attention-primary;
+		}
+	}
+
+	/* The inverse holds from 0% to 40% and the variant's own look from 50% to
+	   90%; the cycle starts and ends on the inverse. */
+	@keyframes attention-secondary {
+		0%,
+		40%,
+		100% {
+			background-color: var(--text);
+			color: var(--canvas);
+			border-color: var(--text);
+		}
+		50%,
+		90% {
+			background-color: var(--canvas);
+			color: var(--text);
+			border-color: var(--border-control);
+		}
+	}
+	@keyframes attention-tertiary {
+		0%,
+		40%,
+		100% {
+			background-color: var(--text);
+			color: var(--canvas);
+		}
+		50%,
+		90% {
+			background-color: transparent;
+			color: var(--text);
+		}
+	}
+	@keyframes attention-primary {
+		0%,
+		40%,
+		100% {
+			background-color: var(--canvas);
+			color: var(--text);
+			box-shadow: inset 0 0 0 1px var(--text);
+		}
+		50%,
+		90% {
+			background-color: var(--accent);
+			color: var(--canvas);
+			box-shadow: inset 0 0 0 1px var(--accent);
+		}
+	}
+
+	/* Hovering stops it: the variant's own look, with the hover tint set in
+	   the rules above, so a hovered attention button matches a plain one down
+	   to its computed border. Fine pointers only, so a touch's sticky hover
+	   cannot stop it. */
+	@media (hover: hover) and (pointer: fine) {
+		:global(.hp-button[data-attention]:hover:not(:disabled):not([aria-disabled='true'])) {
+			animation: none;
+			color: var(--text);
+		}
+		:global(.hp-button[data-variant='secondary'][data-attention]:hover:not(:disabled):not([aria-disabled='true'])) {
+			border-color: var(--border-control);
+		}
+		:global(.hp-button[data-variant='primary'][data-attention]:hover:not(:disabled):not([aria-disabled='true'])) {
+			color: var(--canvas);
+			box-shadow: none;
+		}
 	}
 </style>

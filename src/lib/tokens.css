@@ -161,7 +161,11 @@
 	/* One cycle of a live Status's pulse (Status): opacity 1 to 0.4 and back,
 	   0.42 flashes a second where WCAG 2.3.1 allows 3. The user allowed a
 	   slow pulse on 2026-11-18. Opacity only. It holds still under reduced
-	   motion and when the app sets <Motion paused>. */
+	   motion and when the app sets <Motion paused>. Also one cycle of an
+	   attention Button, which alternates between its look and the inverse
+	   (the user, 2026-12-01): colours only, each look held for 40% of the
+	   cycle and the cross-fade 10% each way; it rests on the inverse where
+	   the pulse holds still. */
 	--dur-pulse: 2400ms;
 	/* Content replacing skeleton blocks (motion rule 2): LoadRegion
 	   crossfades from the blocks to the content over this time when the

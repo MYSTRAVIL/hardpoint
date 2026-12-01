@@ -60,14 +60,14 @@
     "1440x900 fine, light": {"texts":285,"targets":14,"overlays":0,"overlayTexts":0,"overlayTargets":0}
   },
   "/components/button": {
-    "320x640 touch, dark": {"texts":171,"targets":36,"overlays":1,"overlayTexts":4,"overlayTargets":4},
-    "390x844 touch, dark": {"texts":171,"targets":36,"overlays":1,"overlayTexts":4,"overlayTargets":4},
-    "768x1024 touch, dark": {"texts":171,"targets":36,"overlays":1,"overlayTexts":3,"overlayTargets":3},
-    "1440x900 fine, dark": {"texts":171,"targets":36,"overlays":1,"overlayTexts":3,"overlayTargets":3},
-    "320x640 touch, light": {"texts":171,"targets":36,"overlays":1,"overlayTexts":4,"overlayTargets":4},
-    "390x844 touch, light": {"texts":171,"targets":36,"overlays":1,"overlayTexts":4,"overlayTargets":4},
-    "768x1024 touch, light": {"texts":171,"targets":36,"overlays":1,"overlayTexts":3,"overlayTargets":3},
-    "1440x900 fine, light": {"texts":171,"targets":36,"overlays":1,"overlayTexts":3,"overlayTargets":3}
+    "320x640 touch, dark": {"texts":222,"targets":47,"overlays":1,"overlayTexts":4,"overlayTargets":4},
+    "390x844 touch, dark": {"texts":222,"targets":47,"overlays":1,"overlayTexts":4,"overlayTargets":4},
+    "768x1024 touch, dark": {"texts":222,"targets":47,"overlays":1,"overlayTexts":3,"overlayTargets":3},
+    "1440x900 fine, dark": {"texts":222,"targets":47,"overlays":1,"overlayTexts":3,"overlayTargets":3},
+    "320x640 touch, light": {"texts":222,"targets":47,"overlays":1,"overlayTexts":4,"overlayTargets":4},
+    "390x844 touch, light": {"texts":222,"targets":47,"overlays":1,"overlayTexts":4,"overlayTargets":4},
+    "768x1024 touch, light": {"texts":222,"targets":47,"overlays":1,"overlayTexts":3,"overlayTargets":3},
+    "1440x900 fine, light": {"texts":222,"targets":47,"overlays":1,"overlayTexts":3,"overlayTargets":3}
   },
   "/components/checkbox": {
     "320x640 touch, dark": {"texts":138,"targets":30,"overlays":0,"overlayTexts":0,"overlayTargets":0},

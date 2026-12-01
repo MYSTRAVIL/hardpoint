@@ -1,6 +1,8 @@
 <script>
 	import { Button, Menu, MenuItem } from '@mystravil/hardpoint';
+	import { Motion } from '@mystravil/hardpoint/motion';
 	let clicks = $state(0);
+	let paused = $state(false);
 	/** @type {HTMLElement | null} */
 	let ref = $state(null);
 </script>
@@ -43,5 +45,22 @@
 				<MenuItem>Monthly</MenuItem>
 			</Menu>
 		</span>
+	</div>
+	<!-- Attention: something waits on the user. Idle buttons alternate between their look and the inverse; disabled ones, a plain one and a <Motion paused> one are the comparisons. -->
+	<div id="attention" class="row">
+		<Button id="b-plain">Update now</Button>
+		<Button id="b-attn-secondary" attention>Update now</Button>
+		<Button id="b-attn-primary" variant="primary" attention>Update now</Button>
+		<Button id="b-attn-tertiary" variant="tertiary" attention>Update now</Button>
+		<Button id="b-attn-disabled" attention disabled>Update now</Button>
+		<Button id="b-attn-link-disabled" attention href="#buttons" disabled>Update now</Button>
+		<Button id="b-attn-icon" variant="tertiary" icon attention aria-label="Update now">
+			<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 3v7M5 7l3 3 3-3M3 13h10" /></svg>
+		</Button>
+		<Button id="b-plain-primary" variant="primary">Update now</Button>
+		<Motion {paused}>
+			<Button id="b-attn-paused" attention>Update now</Button>
+		</Motion>
+		<Button id="b-attn-pause" onclick={() => (paused = !paused)}>{paused ? 'Resume' : 'Pause'} animations</Button>
 	</div>
 </main>

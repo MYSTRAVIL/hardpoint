@@ -2,6 +2,8 @@
 	import Button, { type ButtonVariant } from '#lib/components/Button.svelte';
 	import Menu from '#lib/components/Menu.svelte';
 	import MenuItem from '#lib/components/MenuItem.svelte';
+	import Switch from '#lib/components/Switch.svelte';
+	import { Motion } from '#lib/motion/index.js';
 
 	const variants: { variant: ButtonVariant; note: string; icon: string; name: string }[] = [
 		{ variant: 'primary', note: 'Solid titanium block. The view’s one group of solid blocks.', icon: 'add', name: 'Add' },
@@ -24,6 +26,15 @@
 	// The current-page demo: a Menu trigger stands for a group of pages.
 	const reportPages = ['Weekly', 'Monthly', 'Yearly'];
 	let page = $state<string>('Overview');
+
+	// The attention demo's own pause control: a visible Switch that sets <Motion paused>.
+	let paused = $state(false);
+
+	const attentionNotes: Record<ButtonVariant, string> = {
+		primary: 'Titanium block to black, with a titanium label and edge.',
+		secondary: 'Black outline to a titanium block.',
+		tertiary: 'Label only to a titanium block.'
+	};
 </script>
 
 <svelte:head>
@@ -72,6 +83,11 @@
 				button as the current page. It takes the look of a selected tab facing the content: the
 				selected tint and a 3px titanium edge on its bottom side. Hover and press keep their tints and
 				the edge stays. A primary button takes no current look. See <a href="#current">Current page</a>.
+			</li>
+			<li>
+				<code>attention</code> marks the one button something is waiting on, such as an update that is
+				ready to load: it slowly alternates between its look and the inverse so the eye finds it. Never
+				decoration, and one per screen. See <a href="#attention">Attention</a>.
 			</li>
 			<li>
 				Extra attributes, event handlers and <code>class</code> pass through to the element. Button
@@ -259,6 +275,81 @@
 		<p class="hp-caption state">Open page: {page}</p>
 	</section>
 
+	<section aria-labelledby="attention">
+		<h2 id="attention" class="hp-section-title">Attention</h2>
+		<p class="lede">
+			<code>attention</code> marks the one action something is waiting on: an update that is ready to
+			load, a review that needs you. Use it for that and never for decoration, on one button a screen:
+			when two alternate, neither stands out. While the button is idle it slowly alternates between its
+			look and the inverse, a titanium block with a black label. In the dark theme a secondary button
+			goes black to white and back; a primary button, which is that block already, goes black with a
+			titanium label and edge. Tokens only, no hue. This page shows every variant only as a specimen.
+		</p>
+		<Motion {paused}>
+			<div class="update">
+				<p>A new version is ready to load.</p>
+				<Button attention>Update now</Button>
+			</div>
+			<div class="matrix">
+				{#each variants as v (v.variant)}
+					<div class="row">
+						<div class="row-head">
+							<h3 class="hp-label">{v.variant}</h3>
+							<p class="hp-caption">{attentionNotes[v.variant]}</p>
+						</div>
+						<div class="cells four">
+							<div class="cell">
+								<span class="hp-caption state">Plain</span>
+								<Button variant={v.variant}>Update now</Button>
+							</div>
+							<div class="cell">
+								<span class="hp-caption state">Attention</span>
+								<Button variant={v.variant} attention>Update now</Button>
+							</div>
+							<div class="cell">
+								<span class="hp-caption state">At rest</span>
+								<Motion paused>
+									<Button variant={v.variant} attention>Update now</Button>
+								</Motion>
+							</div>
+							<div class="cell">
+								<span class="hp-caption state">Disabled</span>
+								<Button variant={v.variant} attention disabled>Update now</Button>
+							</div>
+						</div>
+					</div>
+				{/each}
+			</div>
+			<div class="pause">
+				<Switch label="Pause animations" bind:checked={paused} />
+			</div>
+		</Motion>
+		<ul class="notes">
+			<li>
+				<strong>Timing.</strong> One cycle is <code>--dur-pulse</code>, 2.4 seconds. Each look holds for
+				40% of it and the colours cross-fade over 10%, 240 ms each way, so the label is between looks only
+				briefly. It flashes 0.42 times a second, where WCAG 2.3.1 allows 3. Only colours change.
+			</li>
+			<li>
+				<strong>Feedback stays.</strong> Hover and press show the usual look and tint, as on any button,
+				and the alternation stops while the pointer is on it. Keyboard focus holds the inverse look and
+				shows its contour. A disabled button or link never alternates.
+			</li>
+			<li>
+				<strong>Without motion.</strong> Under <code>prefers-reduced-motion</code> and inside
+				<code>&lt;Motion paused&gt;</code> it does not animate and rests on the inverse look, so its
+				emphasis stays. It runs longer than 5 seconds beside other content, so WCAG 2.2.2 asks for a way
+				to pause it: an app that shows one also offers a visible control bound to <code>paused</code>, as
+				the Switch above does. The element carries <code>data-attention</code>, and
+				<code>data-paused</code> while paused.
+			</li>
+			<li>
+				A danger button takes no <code>attention</code>: the types reject it. A button with
+				<code>aria-current</code> keeps its current look.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="inline">
 		<h2 id="inline" class="hp-section-title">Beside other controls</h2>
 		<p class="lede">
@@ -345,6 +436,27 @@
 			align-items: center;
 			gap: var(--space-8);
 		}
+	}
+
+	/* ---- Attention ------------------------------------------------------- */
+
+	/* Four states a row: plain, alternating, at rest and disabled. */
+	.cells.four {
+		max-width: 46rem;
+	}
+	.update {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		margin-bottom: var(--space-8);
+	}
+	.update p {
+		margin: 0;
+	}
+	.pause {
+		margin-top: var(--space-8);
+		max-width: 20rem;
 	}
 
 	/* ---- Groups ---------------------------------------------------------- */

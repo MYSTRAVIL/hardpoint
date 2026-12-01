@@ -2,6 +2,15 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.8.0 (2026-12-01)
+
+A Button state for something that waits on the user, asked for by omp-remote's "Update now" rail button. Nothing is renamed or removed, no existing look changes, and an app adopts it when it wants it.
+
+- **Added**:
+  - `Button` `attention`: for the one action something is waiting on, such as an update ready to load. While the button is idle it slowly alternates between its own look and the inverse: a titanium block with a black label and edge (a secondary or tertiary button), or black with a titanium label and a 1px titanium edge (a primary button, which is that block already). In the dark theme a secondary button goes black to white and back. One cycle is `--dur-pulse` (2.4 s): each look holds 40% of it (960 ms) and the colours cross-fade over 10% (240 ms) each way, so it flashes 0.42 times a second. Tokens only, no hue, and only colours animate (a primary's edge is an inset shadow, so the box never changes). Hover and press show the variant's own look and tint exactly as on a plain button, and keyboard focus holds the inverse look with its contour. A disabled button or link never animates. Under `prefers-reduced-motion` and inside `<Motion paused>` it does not animate and rests on the inverse look. The element carries `data-attention`, and `data-paused` while paused. Use it for one button a screen and never for decoration; an app that shows one also offers a visible pause control bound to `<Motion paused>` (WCAG 2.2.2), as for a live Status. The types reject `attention` with `tone`, and a button with `aria-current` keeps its current look. Docs page `/components/button`, section Attention.
+- **Changed**:
+  - `Button` reads the motion context (`useMotion()`), as `Status` does, to follow `<Motion paused>`.
+
 ## 0.7.0 (2026-11-30)
 
 Batch 1 of omp-remote's 2026-11-30 todo sweep: a date and time formatter with a format setting, settings in categories, and MediaFrame without its marks. Nothing is renamed or removed, and no prop changes; an app adopts the new parts when it wants them. MediaFrame looks different in every app.
