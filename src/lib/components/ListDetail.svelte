@@ -41,6 +41,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { enter } from '../motion/enter.js';
 
 	let {
 		list,
@@ -79,15 +80,25 @@
 		});
 	});
 
-	// ---- Focus follows the pane that shows ---------------------------------
+	// ---- The pane that shows comes in, and takes focus ---------------------
 
-	// When the stacked view switches panes, the app's own update runs first:
-	// the check waits a task, past the app's effects and an `await tick()`,
-	// so an app that focuses a title, an input or the item that was open
-	// keeps that focus. Only if focus is then outside the pane on screen
-	// does the pane itself take it. When the window narrows to one pane,
-	// focus moves only if the pane that hid held it. Side by side the app
-	// owns focus. A new switch before the check cancels it.
+	// While stacked, a switch is a page change one level down or up (motion
+	// rule 1): the detail comes in from the end side (`forward`), the list
+	// from the start side (`back`), and the pane that goes drops out at
+	// once. The entrance starts here, in the effect after the attribute that
+	// displays the pane is set and before the next frame, so the first frame
+	// already shows it. The first render cuts, and so does a change between
+	// stacked and side by side (a resize, a rotation): the panes did not
+	// switch, the layout did. Side by side nothing moves here; the app may
+	// fade the detail's content in when another item opens.
+	//
+	// Focus: when the stacked view switches panes, the app's own update runs
+	// first: the check waits a task, past the app's effects and an
+	// `await tick()`, so an app that focuses a title, an input or the item
+	// that was open keeps that focus. Only if focus is then outside the pane
+	// on screen does the pane itself take it. When the window narrows to one
+	// pane, focus moves only if the pane that hid held it. Side by side the
+	// app owns focus. A new switch before the check cancels it.
 	let before: 'list' | 'detail' | null | undefined;
 	$effect(() => {
 		const now = alone;
@@ -97,6 +108,7 @@
 			if (was === undefined || now === null || was === now) return;
 			const shown = now === 'list' ? listPane : detailPane;
 			const hidden = now === 'list' ? detailPane : listPane;
+			if (was !== null && shown) enter(shown, now === 'detail' ? 'forward' : 'back');
 			const timer = setTimeout(() => {
 				if (!shown) return;
 				const active = document.activeElement;
@@ -117,7 +129,19 @@
 	it the two are separate screens and `showDetail` picks the one that
 	shows. The other pane stays mounted, out of the layout, the
 	accessibility tree and the tab order, so its state and the list's scroll
-	position survive. Switching cuts, as page changes do (motion rule 1).
+	position survive.
+
+	Motion (rule 1): while stacked, a switch moves like a page change. The
+	detail comes in one level deeper, a fade with a 16px move from the end
+	side over `--dur-page`; the list comes back from the start side over
+	`--dur-page-exit`. The pane that goes drops out at once, so the two
+	never show together. Reduced motion keeps the fade and drops the move.
+	The first render cuts, and so does a change of layout across
+	`splitFrom` (a resize, a rotation). Side by side nothing moves: when
+	another item opens there, the app may fade the detail's content in
+	with `enter(content, 'fade')` from `@mystravil/hardpoint/motion`,
+	unless a key that repeats (arrow keys stepping through the list) chose
+	it.
 
 	The root fills the height its container gives it, or
 	`--list-detail-height`; each pane scrolls inside itself. The panes pad

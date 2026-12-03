@@ -164,15 +164,19 @@
 		}
 	}
 
+	/* Every pointer: hover and the release fade over --dur-hover, the press
+	   tint over --dur-press (declared on :active, so only the way in is that
+	   fast). Touch presses like a mouse (BRIEF, motion rule 4). */
+	:global(.hp-disclosure-trigger) {
+		transition: background-color var(--dur-hover) var(--settle);
+	}
+	:global(.hp-disclosure-trigger:active:not(:disabled)) {
+		transition-duration: var(--dur-press);
+	}
+
 	/* Hover: fine pointers only. The tint alone barely shows (1.03:1), so the
 	   title also underlines, as a tertiary Button's does. */
 	@media (hover: hover) and (pointer: fine) {
-		:global(.hp-disclosure-trigger) {
-			transition: background-color var(--dur-hover) var(--settle);
-		}
-		:global(.hp-disclosure-trigger:active:not(:disabled)) {
-			transition-duration: var(--dur-press);
-		}
 		:global(.hp-disclosure-trigger:hover:not(:disabled)) {
 			background-color: var(--surface-hover);
 			text-decoration: underline;

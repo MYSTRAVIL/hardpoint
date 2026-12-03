@@ -17,10 +17,10 @@
 	import { firstLoad, replayFirstLoads } from '../first-load';
 
 	// The first time a tab opens Settings, the page renders in the expressive
-	// tier like the other views. Nothing in a form stagger or resolves, so
-	// the tier changes nothing here yet; the record is kept so a component
-	// that reacts to it later is covered, and "Replay first loads" below
-	// clears it.
+	// tier like the other views. Nothing in a form staggers or resolves, so
+	// the tier changes nothing here yet, and the page fades in as on every
+	// visit (AppFrame). The record is kept so a component that reacts to it
+	// later is covered, and "Replay first loads" below clears it.
 	const first = firstLoad('settings');
 
 	// ---- This specimen ------------------------------------------------------

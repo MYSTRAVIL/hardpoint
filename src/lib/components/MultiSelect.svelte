@@ -1125,17 +1125,27 @@
 		background-color: var(--surface-raised);
 		color: var(--text);
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.hp-multi-select-clear {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				color var(--dur-hover) var(--settle);
+	/* Every pointer: hover and the release fade over --dur-hover, the press
+	   tint and scale over --dur-press (declared on :active, so only the way
+	   in is that fast). The button shrinks to --press-scale while pressed;
+	   1 turns it off and reduced motion drops it. */
+	.hp-multi-select-clear {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	.hp-multi-select-clear:active {
+		transition-duration: var(--dur-press);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.hp-multi-select-clear:active {
+			scale: var(--press-scale);
 		}
+	}
+	@media (hover: hover) and (pointer: fine) {
 		.hp-multi-select-clear:hover {
 			color: var(--text);
-		}
-		.hp-multi-select-clear:active {
-			transition-duration: var(--dur-press);
 		}
 		/* The button is part of the well, so the well keeps its hover fill. */
 		.hp-multi-select-field:has(> .hp-multi-select-clear:hover) > .hp-multi-select-trigger {
@@ -1349,8 +1359,12 @@
 		background: var(--canvas);
 		color: var(--accent);
 	}
+	/* The edge turns titanium with the check: it fades in over --dur-mark
+	   when the option is chosen and goes at once when it is cleared (the
+	   transition sits on the selected state). */
 	.hp-multi-select-option[data-selected] .hp-multi-select-box {
 		border-color: var(--accent);
+		transition: border-color var(--dur-mark) var(--settle);
 	}
 	/* The check is always there, at opacity 0 until the option is chosen.
 	   Choosing fades it in from 0 over --dur-mark (BRIEF, short motion);
@@ -1371,11 +1385,18 @@
 	}
 
 	/* Highlight, by pointer or keys: the hover tint. Selection snaps and
-	   filtering never animates, so nothing here transitions (BRIEF, motion
-	   rule 3 and the frequency check). */
+	   filtering never animates, and a highlight keys move never fades, so
+	   the row has no transition of its own (BRIEF, motion rule 3 and the
+	   frequency check); only a press fades in, below. */
 	.hp-multi-select-option[data-highlighted],
 	.hp-multi-select-option:active {
 		background: var(--surface-hover);
+	}
+	/* The press tint fades in over --dur-press on every pointer, touch
+	   included, where no highlight came first. The transition sits on
+	   :active, so the release snaps. */
+	.hp-multi-select-option:active:not([data-disabled]) {
+		transition: background-color var(--dur-press) var(--settle);
 	}
 	/* Keys move a virtual focus (focus stays on the trigger or in the search
 	   box), so the highlight they move also draws the focus contour, inside

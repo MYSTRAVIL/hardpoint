@@ -444,17 +444,27 @@
 		background-color: var(--surface-raised);
 		color: var(--text);
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.clear {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				color var(--dur-hover) var(--settle);
+	/* Every pointer: hover and the release fade over --dur-hover, the press
+	   tint and scale over --dur-press (declared on :active, so only the way
+	   in is that fast). The button shrinks to --press-scale while pressed;
+	   1 turns it off and reduced motion drops it. */
+	.clear {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	.clear:active {
+		transition-duration: var(--dur-press);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.clear:active {
+			scale: var(--press-scale);
 		}
+	}
+	@media (hover: hover) and (pointer: fine) {
 		.clear:hover {
 			color: var(--text);
-		}
-		.clear:active {
-			transition-duration: var(--dur-press);
 		}
 		/* The button is part of the well, so the well keeps its hover fill. */
 		.search:has(> .clear:hover) > input {

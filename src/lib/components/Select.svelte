@@ -668,11 +668,18 @@
 		line-height: 18px;
 	}
 
-	/* Highlight, by pointer or keys: the hover tint. Selection snaps, so
-	   nothing here transitions (BRIEF, motion rule 3). */
+	/* Highlight, by pointer or keys: the hover tint. Selection snaps and a
+	   highlight keys move never fades, so the row has no transition of its
+	   own (BRIEF, motion rule 3); only a press fades in, below. */
 	.hp-select-option[data-highlighted],
 	.hp-select-option:active {
 		background: var(--surface-hover);
+	}
+	/* The press tint fades in over --dur-press on every pointer, touch
+	   included, where no highlight came first. The transition sits on
+	   :active, so the release snaps. */
+	.hp-select-option:active:not([data-disabled]) {
+		transition: background-color var(--dur-press) var(--settle);
 	}
 	/* Selected: a 3px titanium edge and the tint, text unchanged. Hover and
 	   press never darken it. */

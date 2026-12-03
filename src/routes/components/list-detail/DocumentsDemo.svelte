@@ -7,6 +7,7 @@
 	import KeyValueList from '#lib/components/KeyValueList.svelte';
 	import ListDetail, { type ListDetailBreakpoint } from '#lib/components/ListDetail.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import { enter } from '#lib/motion/index.js';
 	import { documents, folders, type Doc } from './documents';
 
 	type Props = {
@@ -79,6 +80,24 @@
 				const item = was === 'new' ? newButton : nav?.querySelector<HTMLElement>(`[data-id="${was}"]`);
 				item?.focus();
 			});
+		});
+	});
+
+	// Side by side, ListDetail moves nothing, so another document fades in
+	// in place, as a page changes at the same level (motion rule 1). Stacked,
+	// ListDetail moves the panes itself. The effect runs after the new
+	// content is in the DOM and before the next frame. Only a pointer or a
+	// key press that does not repeat opens a document here; a list stepped
+	// through with arrow keys would cut instead.
+	let shownId: string | null = untrack(() => openId);
+	$effect(() => {
+		const id = openId;
+		untrack(() => {
+			const was = shownId;
+			shownId = id;
+			if (was === id || !root || root.hasAttribute('data-stacked')) return;
+			const content = root.querySelector('.hp-list-detail-detail')?.firstElementChild;
+			if (content) enter(content, 'fade');
 		});
 	});
 

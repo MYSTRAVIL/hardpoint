@@ -32,9 +32,11 @@
 
 	// The first time a tab opens the project, the view is expressive: the
 	// details and updates stagger in, and the photo arrives after photoDelay
-	// as a slow network would deliver it, so it resolves from a mosaic. Later
-	// visits have the photo "cached": it shows at once, in the quiet tier.
-	// Decided once, when the page mounts.
+	// as a slow network would deliver it, so it resolves from a mosaic. The
+	// stagger is how the page comes in, so no page entrance stacks on it.
+	// Later visits have the photo "cached": it shows at once, in the quiet
+	// tier, and the page plays its entrance (AppFrame). Decided once, when
+	// the page mounts.
 	const first = firstLoad('project');
 	const photoDelay = 1000;
 	let photo = $state<string | undefined>(first ? undefined : staircase.src);
@@ -223,7 +225,7 @@
 	</Dialog>
 {/snippet}
 
-<AppFrame title="Project" controls={actions} expressive={first}>
+<AppFrame title="Project" controls={actions} expressive={first} staggers={first}>
 	<a class="back hp-label" href="/app">All projects</a>
 
 	<div class="record">

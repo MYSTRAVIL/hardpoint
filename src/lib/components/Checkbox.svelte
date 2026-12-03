@@ -219,9 +219,17 @@
 		height: max(100%, var(--hit-target));
 		translate: -50% -50%;
 	}
+	/* The edge fades in with the mark over --dur-mark when the box turns on
+	   or mixed, and goes at once when it turns off: the transition sits on
+	   these states and the unchecked box has none for its edge. A CSS
+	   transition never runs on an element's first style, so a box that
+	   renders checked shows its edge at once. */
 	.box[data-state='checked'],
 	.box[data-state='indeterminate'] {
 		border-color: var(--accent);
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			border-color var(--dur-mark) var(--settle);
 	}
 
 	/* Both marks are always there, each at opacity 0 until its state comes.
@@ -303,33 +311,33 @@
 	   the error clears. Danger wins over the checked edge and over hover. */
 	[data-invalid] .box {
 		border-color: var(--danger);
-		transition: border-color var(--dur-message) var(--settle);
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			border-color var(--dur-message) var(--settle);
 	}
 	[data-invalid] .box:disabled {
 		border-color: var(--border);
 	}
 
+	/* ---- Transitions: every pointer ------------------------------------ */
+
+	/* The fill fades over --dur-hover on hover and on the release, and over
+	   --dur-press on the way into a press (declared on the pressed state).
+	   The edge is not here: it fades only where a rule above names it (on
+	   with the mark, an error appearing), so a box turning off, or a hover
+	   edge, switches at once. */
+	.box {
+		transition: background-color var(--dur-hover) var(--settle);
+	}
+
 	/* ---- Hover: fine pointers only, over any part of the row ----------- */
 
 	@media (hover: hover) and (pointer: fine) {
-		.box {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				border-color var(--dur-hover) var(--settle);
-		}
-		[data-invalid] .box {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				border-color var(--dur-message) var(--settle);
-		}
 		.hp-checkbox:has(> label:hover, .box:hover) .box:not(:disabled) {
 			background-color: var(--surface-hover);
 		}
 		.hp-checkbox:not([data-invalid]):has(> label:hover, .box:hover) .box[data-state='unchecked']:not(:disabled) {
 			border-color: var(--muted);
-		}
-		.hp-checkbox:has(> label:active, .box:active) .box:not(:disabled) {
-			transition-duration: var(--dur-press);
 		}
 	}
 
@@ -337,6 +345,7 @@
 
 	.hp-checkbox:has(> label:active, .box:active) .box:not(:disabled) {
 		background-color: var(--surface-raised);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 
 	/* ---- Disabled: the quieter --border and muted ink, the tag too ----- */

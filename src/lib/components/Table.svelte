@@ -83,6 +83,7 @@
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { delayed } from '../delayed.svelte.js';
 	import { Motion, duration, useMotion } from '../motion/index.js';
+	import { listed } from '../motion/transitions.js';
 	import { skeletonDelayMs, skeletonHoldMs } from '../pending.js';
 	import Button from './Button.svelte';
 	import NativeSelect, { type NativeSelectItem } from './NativeSelect.svelte';
@@ -110,6 +111,7 @@
 		wide = false,
 		detail,
 		expanded = $bindable([]),
+		arrivals = false,
 		pending = false,
 		pendingRows = 5,
 		sortLabel = 'Sort',
@@ -172,6 +174,21 @@
 		detail?: Snippet<[{ row: Row }]>;
 		/** The keys of the rows whose detail shows. Bindable. */
 		expanded?: Row[Key][];
+		/**
+		 * Rows that join after the first render fade in where they land over
+		 * `--dur-arrive`, and rows that go fade out in place over
+		 * `--dur-leave`, inert, before the rest close up (motion rule 1). A
+		 * row's open detail comes and goes with it. Opacity only, so reduced
+		 * motion keeps it. Off by default.
+		 *
+		 * A function decides each change. Table asks it once when it first
+		 * draws rows, where nothing fades whatever it answers, and then once
+		 * for each change of `rows`, before it draws the change. Answer false
+		 * for a change the person made to the view, such as a filter or a
+		 * page: it cuts. A sort, the rows that replace `pending` and a first
+		 * render always cut.
+		 */
+		arrivals?: boolean | (() => boolean);
 		/**
 		 * The rows are not known yet. While true the table shows neither
 		 * `rows` nor `empty`, whatever `rows` holds: `pendingRows` skeleton
@@ -439,6 +456,71 @@
 			if (entering === current) entering = null;
 		});
 	});
+
+	// ---- Rows that come and go ----------------------------------------------
+
+	// Motion rule 1, with `arrivals`: a row that joins fades in where it lands
+	// and one that goes fades out in place, inert, before the rest close up
+	// (`listed`, opacity only). Each change of the drawn rows is decided once,
+	// here, before the DOM updates, and the transitions read the decision when
+	// they start, in the same update. A first draw never fades: the mount, or
+	// the rows that replace skeleton rows (the rows' each block is new then, so
+	// Svelte plays nothing either). Neither does the change that answers a
+	// sort: the rows of a new order, or of its first page, cut. A sort that
+	// brings no new rows waits for the next change. The rows take `in:` and
+	// `out:` apart, never `transition:`: a bidirectional transition keeps the
+	// options of an intro still running, so a row that goes within
+	// --dur-arrive of its arrival would fade even in a change that cuts.
+	const sortName = (by: TableSort<Row> | undefined) => (by ? `${by.direction} ${by.key}` : '');
+	const sameKeys = (a: Row[Key][], b: Row[Key][]) => a.length === b.length && a.every((k, i) => k === b[i]);
+	let drawnRows: Row[] | null = null;
+	let drawnKeys: Row[Key][] | null = null;
+	let drawnSort = untrack(() => sortName(sort));
+	let fades = false;
+	// The keys that join or go in the change being drawn. An open detail row
+	// sits in its own block, so its transition is global, and it fades only
+	// with its row: never when it opens or closes on its own, or when a page
+	// that holds the table goes.
+	const moving = new Set<Row[Key]>();
+	let drawing = 0;
+	// The stacked list stays shown while its last item fades out.
+	let emptying = $state(false);
+
+	$effect.pre(() => {
+		const list = rows;
+		const keys = waiting ? null : list.map((row) => row[key]);
+		const sorting = sortName(sort);
+		untrack(() => {
+			if (!keys) {
+				drawnKeys = null;
+				return;
+			}
+			if (list === drawnRows && drawnKeys && sameKeys(keys, drawnKeys)) return;
+			const before = drawnKeys;
+			const asked = typeof arrivals === 'function' ? arrivals() : arrivals;
+			fades = asked && before !== null && sorting === drawnSort;
+			moving.clear();
+			if (fades && before) {
+				const was = new Set(before);
+				const now = new Set(keys);
+				for (const k of keys) if (!was.has(k)) moving.add(k);
+				for (const k of before) if (!now.has(k)) moving.add(k);
+			}
+			emptying = fades && keys.length === 0 && (before?.length ?? 0) > 0;
+			drawnRows = list;
+			drawnKeys = keys;
+			drawnSort = sorting;
+			// Every transition of this change has asked by the end of the update.
+			const at = ++drawing;
+			void tick().then(() => {
+				if (at !== drawing) return;
+				fades = false;
+				moving.clear();
+			});
+		});
+	});
+	const rowsLive = () => fades;
+	const detailLive = (row: Row) => () => moving.has(row[key]);
 </script>
 
 {#snippet content(row: Row, column: Column<Row>)}
@@ -592,6 +674,8 @@
 						data-muted={muted?.(row) ? '' : undefined}
 						data-expanded={open ? '' : undefined}
 						aria-current={isSelected(row) ? 'true' : undefined}
+						in:listed={{ live: rowsLive }}
+						out:listed={{ live: rowsLive }}
 					>
 						{#each columns as column, c (column.key)}
 							<td {...cellAttrs(column)} style:min-width={wide && c > 0 ? column.width : undefined}>
@@ -609,7 +693,11 @@
 						{/each}
 					</tr>
 					{#if open && detailIn === 'g'}
-						<tr class="detail">
+						<tr
+							class="detail"
+							in:listed|global={{ live: detailLive(row) }}
+							out:listed|global={{ live: detailLive(row) }}
+						>
 							<td colspan={columns.length}>{@render detailBody(row, 'g', i)}</td>
 						</tr>
 					{/if}
@@ -703,8 +791,15 @@
 					</li>
 				{/each}
 			</ul>
-		{:else if rows.length > 0}
-			<ul class="stack" aria-label={label} data-expandable={detail ? '' : undefined}>
+		{:else}
+			<!-- Stays while there are no rows, hidden, so the first row that
+			     joins can fade in; it shows while the last one fades out. -->
+			<ul
+				class="stack"
+				aria-label={label}
+				data-expandable={detail ? '' : undefined}
+				hidden={rows.length === 0 && !emptying}
+			>
 				{#each rows as row, i (row[key])}
 					<li
 						class={[entering?.has(row[key]) && 'hp-enter']}
@@ -713,6 +808,9 @@
 						data-muted={muted?.(row) ? '' : undefined}
 						data-expanded={detail && isExpanded(row) ? '' : undefined}
 						aria-current={isSelected(row) ? 'true' : undefined}
+						in:listed={{ live: rowsLive }}
+						out:listed={{ live: rowsLive }}
+						onoutroend={() => (emptying = false)}
 					>
 						{#if rowHref}
 							<a class="item" href={rowHref(row)}>{@render item(row, i)}</a>
@@ -726,8 +824,9 @@
 					</li>
 				{/each}
 			</ul>
-		{:else if empty}
-			<div class="empty">{@render empty()}</div>
+			{#if rows.length === 0 && empty}
+				<div class="empty">{@render empty()}</div>
+			{/if}
 		{/if}
 	{/if}
 
@@ -844,8 +943,12 @@
 			background: var(--surface-hover);
 		}
 	}
+	/* The press tint fades in over --dur-press on every pointer, touch
+	   included. The transition sits on :active, so the release and every
+	   change keys or the app make to a row snap. */
 	tbody tr:not([data-selected]):not(.detail):has(.row-link):active {
 		background: var(--surface-hover);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 
 	/* Selection: a 3px titanium edge and the tint, text unchanged. */
@@ -1156,6 +1259,7 @@
 	}
 	.expand:active {
 		color: var(--text);
+		transition: color var(--dur-press) var(--settle);
 	}
 	.expand:focus-visible {
 		outline-offset: -2px;
@@ -1279,6 +1383,7 @@
 	}
 	.scroller > .grid > tbody > tr:not([data-selected]):not(.detail):has(.row-link):active > td:first-child {
 		background-color: var(--surface-hover);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 	.scroller > .grid > tbody > tr[data-selected] > td:first-child {
 		background-color: var(--surface-selected);
@@ -1327,6 +1432,11 @@
 		margin: 0 calc(-1 * var(--bleed));
 		padding: 0;
 		list-style: none;
+	}
+	/* Without rows the list stays, hidden, so a row that joins can fade in.
+	   It outranks the compact display rule below. */
+	.stack[hidden] {
+		display: none;
 	}
 	.tools {
 		display: none;

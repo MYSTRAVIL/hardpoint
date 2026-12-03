@@ -191,9 +191,10 @@ body {
 	-webkit-tap-highlight-color: transparent;
 }
 
-/* Selected: the edge and the tint, text unchanged. Selection snaps, so
-   nothing on a tab transitions: a fading hover tint would also animate the
-   tab an arrow key just left while the pointer rests on it. */
+/* Selected: the edge and the tint, text unchanged. Selection snaps, so a
+   tab has no transition of its own: a fading hover tint would also animate
+   the tab an arrow key just left while the pointer rests on it. Only a
+   press fades in (below). */
 .hp-tab[data-state='active'],
 .hp-tab[aria-current='page'] {
 	background: var(--surface-selected);
@@ -207,9 +208,12 @@ body {
 	}
 }
 
-/* Press: one step past hover, so it reads on a phone too. */
+/* Press: one step past hover, so it reads on a phone too. The tint fades in
+   over --dur-press on every pointer, touch included. The transition sits on
+   :active, so the release and every change keys make snap. */
 .hp-tab:not([data-state='active'], [aria-current='page'], :disabled):active {
 	background: var(--surface-raised);
+	transition: background-color var(--dur-press) var(--settle);
 }
 
 .hp-tab:disabled {

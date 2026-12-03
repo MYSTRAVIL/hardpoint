@@ -331,25 +331,32 @@
 		border-inline-start: 1px solid var(--border-control);
 	}
 
+	/* ---- Transitions: every pointer ------------------------------------ */
+
+	/* Hover and the release go over --dur-hover; the press tint and scale
+	   come in over --dur-press, declared on :active so only the way in is
+	   that fast. Touch presses like a mouse (BRIEF, motion rule 4). */
+	:is(a, button).hp-chip-body,
+	.hp-chip-remove {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	:is(a, button).hp-chip-body:active,
+	.hp-chip-remove:active {
+		transition-duration: var(--dur-press);
+	}
+
 	/* ---- Hover: fine pointers only ------------------------------------- */
 
 	@media (hover: hover) and (pointer: fine) {
-		:is(a, button).hp-chip-body,
-		.hp-chip-remove {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				color var(--dur-hover) var(--settle);
-		}
 		:is(a, button).hp-chip-body:hover,
 		.hp-chip-remove:hover {
 			background-color: var(--surface-hover);
 		}
 		.hp-chip-remove:hover {
 			color: var(--text);
-		}
-		:is(a, button).hp-chip-body:active,
-		.hp-chip-remove:active {
-			transition-duration: var(--dur-press);
 		}
 	}
 
@@ -361,5 +368,14 @@
 	}
 	.hp-chip-remove:active {
 		color: var(--text);
+	}
+	/* The body (a link or a button) and the remove button shrink to
+	   --press-scale while pressed, each on its own; the chip's edge stays.
+	   1 turns it off; reduced motion drops it. */
+	@media (prefers-reduced-motion: no-preference) {
+		:is(a, button).hp-chip-body:active,
+		.hp-chip-remove:active {
+			scale: var(--press-scale);
+		}
 	}
 </style>

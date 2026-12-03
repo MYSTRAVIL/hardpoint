@@ -133,7 +133,12 @@
 	   percent of entrances. Responses ease out with --settle; never ease in.
 	   The JS transitions in ./motion read these from the element. */
 	--settle: cubic-bezier(0.2, 0.7, 0.2, 1);
-	--dur-press: 80ms; /* :active feedback */
+	--dur-press: 80ms; /* :active feedback, on every pointer */
+	/* Press (motion rule 4, 2026-12-02): a compact control (Button, Chip,
+	   a Pagination step, an icon button) shrinks to this scale while it is
+	   pressed, over --dur-press, and returns over --dur-hover. 1 turns it
+	   off. The user accepted 0.97 on /motion on 2026-12-03. */
+	--press-scale: 0.97;
 	--dur-hover: 120ms; /* hover, fine pointers only */
 	/* Short motion on frequent actions (decided 2026-11-11): short enough to
 	   be noticed, never in the way of daily use. Each one fades opacity or
@@ -149,6 +154,19 @@
 	--dur-pop-exit: 110ms;
 	--dur-sheet: 240ms; /* dialogs and sheets */
 	--dur-sheet-exit: 170ms;
+	/* Page changes (motion rule 1, 2026-12-02): the new page or pane comes
+	   in over --dur-page, a fade in place or a fade with a 16px move from the
+	   side it comes from. Coming back up a level, and a pane leaving, run at
+	   --dur-page-exit. enter() and pane in ./motion read both. */
+	--dur-page: 160ms;
+	--dur-page-exit: 110ms;
+	/* Items arriving and leaving (motion rule 1, 2026-12-02): a row, card,
+	   chip or notice that joins after the first render fades in where it
+	   lands; one that goes fades out in place, inert, and the rest closes up
+	   after it. Opacity only, so it also runs under reduced motion. listed()
+	   and enter(node, 'arrive') in ./motion read both. */
+	--dur-arrive: 150ms;
+	--dur-leave: 110ms;
 	/* Disclosure: the height snaps open and the content fades in from 0 over
 	   this time on --settle; closing cuts. The user chose height snaps and
 	   content fades on 2026-11-11. Only a fade, so it also runs under

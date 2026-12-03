@@ -20,8 +20,10 @@
 
 	// The first time a tab opens the list, the rows come "over the network"
 	// after loadDelay and the view is expressive: the rows crossfade in over
-	// skeleton rows and stagger. Later visits have the rows "cached": they
-	// show at once in the quiet tier. Decided once, when the page mounts.
+	// skeleton rows and stagger, and that is how the page comes in (no page
+	// entrance stacks on it). Later visits have the rows "cached": they show
+	// at once in the quiet tier, and the page plays its entrance (AppFrame).
+	// Decided once, when the page mounts.
 	const first = firstLoad('list');
 	const loadDelay = 700;
 	let loading = $state(first);
@@ -150,7 +152,7 @@
 	<Skeleton width={barWidth(row, column.key)} />
 {/snippet}
 
-<AppFrame {title} controls={filters} expressive={first}>
+<AppFrame {title} controls={filters} expressive={first} staggers={first}>
 	<div class="projects">
 		<search class="find" aria-label="Search projects">
 			<TextField

@@ -435,11 +435,28 @@
 	.drawer-close:active {
 		background: var(--surface-raised);
 	}
-	@media (hover: hover) and (pointer: fine) {
-		.hp-app-shell-menu,
-		.drawer-close {
-			transition: background-color var(--dur-hover) var(--settle);
+	/* Every pointer: hover and the release fade over --dur-hover, the press
+	   tint and scale over --dur-press (declared on :active, so only the way
+	   in is that fast). These are icon buttons, so they shrink to
+	   --press-scale while pressed; 1 turns it off and reduced motion drops
+	   it. */
+	.hp-app-shell-menu,
+	.drawer-close {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	.hp-app-shell-menu:active,
+	.drawer-close:active {
+		transition-duration: var(--dur-press);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.hp-app-shell-menu:active,
+		.drawer-close:active {
+			scale: var(--press-scale);
 		}
+	}
+	@media (hover: hover) and (pointer: fine) {
 		.hp-app-shell-menu:hover,
 		.drawer-close:hover {
 			background: var(--surface-hover);
@@ -447,7 +464,6 @@
 		.hp-app-shell-menu:active,
 		.drawer-close:active {
 			background: var(--surface-raised);
-			transition-duration: var(--dur-press);
 		}
 	}
 	/* From 600px the rail or the sidebar takes over. */
@@ -738,8 +754,11 @@
 		}
 	}
 
-	/* Press: one step past hover, as on buttons, so it reads on a phone. */
+	/* Press: one step past hover, as on buttons, so it reads on a phone. The
+	   tint fades in over --dur-press on every pointer; the transition sits
+	   on :active, so the release and the destination changing snap. */
 	.link:active {
 		background: var(--surface-raised);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 </style>

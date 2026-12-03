@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import '#lib/fonts.css';
 	import '#lib/tokens.css';
 	import '#lib/base.css';
+	import { enter } from '#lib/motion/index.js';
 	import ThemeSelect from './ThemeSelect.svelte';
 	import PageLinks from './PageLinks.svelte';
 	import { neighbours } from './pages';
@@ -23,6 +25,20 @@
 	onMount(() => {
 		document.documentElement.dataset.hydrated = '';
 	});
+
+	// A page change between docs pages (motion rule 1): the shell stays still
+	// and the new page's <main> fades in place over --dur-page. SvelteKit
+	// calls this once the page is in the DOM, before the next frame. The
+	// first load cuts, and so does a change that stays on the page: a hash,
+	// a query a demo reads, or a demo's own history entry. Bare routes such
+	// as /app run their own.
+	let shell = $state<HTMLDivElement>();
+	afterNavigate(({ from, to, type }) => {
+		if (type === 'enter' || !from || !to || page.data.bare) return;
+		if (from.url.pathname === to.url.pathname) return;
+		const main = shell?.querySelector(':scope > main');
+		if (main) enter(main, 'fade');
+	});
 </script>
 
 <!--
@@ -39,7 +55,9 @@
 	header row; below that they take their own row under it and scroll with
 	the page, so the pinned row stays one row high and the title can centre.
 	The title and controls are page content and change with the page; the
-	wordmark never does (da3-40, da3-49).
+	wordmark never does (da3-40, da3-49). On a page change the header row
+	stays still and the new <main> fades in (motion rule 1); the title and
+	controls change at once.
 
 	The layout also owns two things after the page: the previous and next
 	links, read from ./pages.ts in the index's order, and the Theme control.
@@ -57,7 +75,7 @@
 {:else}
 	<a class="skip hp-label" href="#main">Skip to content</a>
 
-	<div class="shell">
+	<div class="shell" bind:this={shell}>
 		<nav class="brand" aria-label="Docs">
 			<a class="hp-pixel" href="/">HARDPOINT</a>
 		</nav>

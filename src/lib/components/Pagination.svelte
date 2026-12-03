@@ -121,6 +121,19 @@
 		color: var(--muted);
 		cursor: default;
 	}
+	/* Every pointer: hover and the release fade over --dur-hover, the press
+	   tint and scale over --dur-press (declared on :active, so only the way
+	   in is that fast). A pressed step shrinks to --press-scale (1 turns it
+	   off); reduced motion drops the move and keeps the tint. */
+	.step {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	.step:not(:disabled):active {
+		transition-duration: var(--dur-press);
+	}
 	@media (hover: hover) and (pointer: fine) {
 		.step:not(:disabled):hover {
 			background: var(--muted);
@@ -128,5 +141,10 @@
 	}
 	.step:not(:disabled):active {
 		background: var(--muted);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.step:not(:disabled):active {
+			scale: var(--press-scale);
+		}
 	}
 </style>

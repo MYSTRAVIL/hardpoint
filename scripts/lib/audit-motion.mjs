@@ -26,8 +26,10 @@
 //   Svelte transitions (element.animate): --dur-pop / --dur-pop-exit on floating content (menus,
 //     popovers, select lists, tooltips), --dur-sheet / --dur-sheet-exit on everything else (dialogs,
 //     sheets, drawers, scrims, the toast); a toast's replacement replays a short entrance in --dur-pop;
-//   CSS transitions of colour: --dur-hover or --dur-press; of transform or opacity (the select
-//     chevron): --dur-pop or --dur-sheet opening, their -exit tokens closing; of anything else: none.
+//   CSS transitions of colour: --dur-hover or --dur-press; of `scale`, a pressed control shrinking to
+//     --press-scale (BRIEF motion rule 4): --dur-press in, --dur-hover back; of transform or opacity
+//     (the select chevron): --dur-pop or --dur-sheet opening, their -exit tokens closing; of anything
+//     else: none.
 //     They are judged by the duration their rule declares, because the browser shortens a transition
 //     that reverses midway. A colour fade on the trigger the pointer just left counts toward the next
 //     opening;
@@ -53,7 +55,7 @@ const round = (ms) => Math.round(ms * 10) / 10;
 function expected(r, phase) {
   const exit = phase === 'close' ? '-exit' : '';
   if (r.type === 'CSSTransition') {
-    if (COLOUR.test(r.property)) return ['--dur-hover', '--dur-press'];
+    if (COLOUR.test(r.property) || r.property === 'scale') return ['--dur-hover', '--dur-press'];
     if (OVERLAY.has(r.property)) return [`--dur-pop${exit}`, `--dur-sheet${exit}`];
     return [];
   }

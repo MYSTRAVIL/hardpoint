@@ -65,6 +65,8 @@
 	}
 	.hp-menu-radio-item:active:not([data-disabled]) {
 		background: var(--surface-raised);
+		/* Only the way in fades; the release snaps, as the highlight does. */
+		transition: background-color var(--dur-press) var(--settle);
 	}
 	.hp-menu-radio-item[data-disabled] {
 		color: var(--muted);
@@ -84,8 +86,12 @@
 		background: var(--canvas);
 		color: var(--accent);
 	}
+	/* The edge turns titanium with the mark: it fades in over --dur-mark
+	   when the item is chosen and goes at once when it loses the choice
+	   (the transition sits on the checked state). */
 	.hp-menu-radio-item[data-state='checked'] .hp-menu-box {
 		border-color: var(--accent);
+		transition: border-color var(--dur-mark) var(--settle);
 	}
 	.hp-menu-radio-item[data-disabled] .hp-menu-box {
 		border-color: var(--border);

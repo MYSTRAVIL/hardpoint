@@ -2,6 +2,27 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.10.0 (2026-12-03)
+
+More motion everywhere (the user's decision of 2026-11-27 for every app): page changes, items arriving and leaving, presses and toggles get short motion. Nothing is renamed or removed. Three changes can reach an app's tests or types: Notice's close button now calls `onclose` after its fade, `Timeline` is generic, and a pressed compact control shrinks through the CSS `scale` property.
+
+- **Added**:
+  - Tokens `--dur-page` (160ms) and `--dur-page-exit` (110ms) for page changes, `--dur-arrive` (150ms) and `--dur-leave` (110ms) for items arriving and leaving a list, and `--press-scale` (0.97) for a compact control while it is pressed. The page and arrival tokens have the names and values omp-remote used for its own aliases, so an app with such aliases can drop them.
+  - `enter(node, entrance)` in `./motion`: plays `forward`, `back`, `fade`, `expand` or `arrive` on a node that is already in place and showing, and returns the `Animation`, or `undefined` when the change cuts. Type `Entrance`.
+  - `pane`, a Svelte transition for a pane the app mounts itself: in and out at the end side with a 16 px move, on `--dur-page` and `--dur-page-exit`.
+  - `listed`, a Svelte transition for an item of a list: opacity only, on `--dur-arrive` and `--dur-leave`. Its `live` option is a function asked when the transition starts; when it answers `false` the change cuts.
+  - `Table` `arrivals` (default `false`). Rows that join after the first render fade in where they land over `--dur-arrive`; rows that go fade out in place over `--dur-leave`, inert, before the rest close up. An open detail comes and goes with its row. Pass a function to decide each change: Table asks it once at its first draw and once for each change of `rows`, before it draws the change, and a false answer cuts, for example for a filter or a new page. A sort, the rows that replace `pending` and the first render always cut. Only opacity changes.
+  - `Timeline` `key` and `arrivals`. `key` names the field that identifies an event, as on Table; `arrivals` works as on Table and needs `key`, which the types require. `Timeline` is now generic over its event type, and `TimelineProps` takes it as an optional type parameter.
+- **Changed**:
+  - `ListDetail`: while stacked, opening the detail brings it in with a fade and a 16 px move from the end side over `--dur-page`, and going back brings the list in from the start side over `--dur-page-exit`. The first render and a resize or rotation across `splitFrom` cut. Reduced motion keeps the fade. Side by side nothing moves.
+  - Press feedback fades on every pointer, touch included. The tint of a pressed Button, Chip, menu item, option, tab, table link row, Pagination step, Disclosure trigger, switch, checkbox and radio fades in over `--dur-press`; before, it faded only with a mouse, or snapped. Releases and key-driven highlights still snap.
+  - A pressed Button, Chip body and remove button, Pagination step, search clear button, MultiSelect clear button and AppShell menu button shrink to `--press-scale` through the CSS `scale` property. Reduced motion drops the scale. Set `--press-scale: 1` on a control to turn it off there.
+  - The edge of a Checkbox, Switch, RadioGroup radio, menu checkbox or radio item and MultiSelect option fades in with its mark over `--dur-mark`, and goes at once when the control turns off. The hover edge of Checkbox and Switch no longer fades, as RadioGroup's never did.
+  - `ChipField`: a chip that joins after the first render fades in over `--dur-arrive`. A chip removed with a press or a tap fades out in place over `--dur-leave`; a chip removed by a key goes at once, and focus moves as before. The chip list stays in the DOM with `hidden` while it is empty.
+  - `Notice`: a notice the app adds after the first render fades in over `--dur-arrive`. The close button now fades the notice out over `--dur-leave`, inert, and then calls `onclose`; before, it called `onclose` at once. A test that clicks close and expects `onclose` at once must finish the animation first. A notice removed in any other way still goes at once.
+  - `Table`: below 600 px the stacked list stays in the DOM with `hidden` while there are no rows.
+  - The transitions in `./motion` (`pop`, `sheet`, `drawer` and the new ones) read reduced motion with `matchMedia` each time they run, in place of Svelte's `prefersReducedMotion`. Browsers see no difference; a test that answers `matchMedia` after import now gets its answer.
+
 ## 0.9.0 (2026-12-01)
 
 Pending is not empty: a shared way to say "not known yet", a least display time for loading indicators, and `pending` on the parts that showed a wrong state while data was on its way (omp-remote's request). Also a Menu that another control opens. Nothing is renamed or removed; one change shows in every app: skeletons that became visible now stay at least 400 ms.

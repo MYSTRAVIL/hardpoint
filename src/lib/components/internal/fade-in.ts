@@ -1,4 +1,4 @@
-import { duration } from '../../motion/transitions.js';
+import { play } from '../../motion/enter.js';
 
 /**
  * Short motion (BRIEF): fades `node` in from opacity 0 over the duration
@@ -10,11 +10,5 @@ import { duration } from '../../motion/transitions.js';
  * the fade, or null when there is none.
  */
 export function fadeIn(node: Element, token: string): Animation | null {
-	const ms = duration(node, token);
-	if (ms <= 0) return null;
-	const settle = getComputedStyle(node).getPropertyValue('--settle').trim();
-	return node.animate([{ opacity: 0 }, { opacity: 1 }], {
-		duration: ms,
-		easing: CSS.supports('transition-timing-function', settle) ? settle : 'ease-out'
-	});
+	return play(node, token) ?? null;
 }

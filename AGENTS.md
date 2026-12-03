@@ -19,6 +19,8 @@ On 2026-11-30 an unattended run built batch 1 of omp-remote's overnight todo swe
 
 On 2026-12-01 omp-remote's Coral request built 0.9.0, "pending is not empty": the brief's rule (Apps and phones, Pending is not empty), `Loadable<T>`, `reloading()`, the rune helper `delayed()`, the token `--skeleton-hold`, `pending` on Table, Stat and the four select fields, the hold in LoadRegion and MediaImage, and Menu `anchor` for a menu that another control opens. A pending state never unmounts a control that may hold focus.
 
+On 2026-12-02 "more motion everywhere" was built (brief, second milestone, step 4; omp-remote's Coral request 6f99f214 sent the app's helpers and its faked tokens): the tokens `--dur-page`, `--dur-page-exit`, `--dur-arrive`, `--dur-leave` and `--press-scale`, `enter`, `pane` and `listed` in `./motion`, press feedback on every pointer with a press scale, toggle edges fading in with their marks, ListDetail's phone switch, items arriving and leaving in Table, Timeline, ChipField and Notice, page changes in `/app` and the docs, and `/motion` rows for all of it. The user kept every candidate value on 2026-12-03. Use `in:listed` and `out:listed` apart, never `transition:listed`, and never give a component's root a local outro: it holds the whole old page on screen during a page change.
+
 ## Commands
 
 - `npm run dev`: dev server. Run it as a managed service and stop it by PID, never by process name.

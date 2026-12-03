@@ -17,8 +17,9 @@
 	<p class="intro">
 		A list of items beside the item that is open. <code>ListDetail</code> puts the two side by side from
 		900px. Narrower, they are two screens: the list shows first, opening an item shows the detail, and a
-		back control in the detail returns to the list. Each pane scrolls on its own. The panes switch at once,
-		as pages do (motion rule 1).
+		back control in the detail returns to the list. Each pane scrolls on its own. The switch moves as a
+		page change does (motion rule 1): the detail comes in from the right, one level deeper, and the list
+		comes back from the left.
 	</p>
 
 	<section aria-labelledby="try">
@@ -26,7 +27,8 @@
 		<p class="lede">
 			Documents grouped by folder, in a frame of fixed height. Open a document, filter the list or start a
 			new one, then make the window narrower than the split width. With nothing open, the detail shows an
-			empty state while the panes sit side by side. The browser’s Back closes the open document.
+			empty state while the panes sit side by side. The browser’s Back closes the open document. On a phone,
+			or in a window narrower than the split width, opening a document and going back show the switch.
 		</p>
 		<div class="options">
 			<NativeSelect
@@ -63,6 +65,30 @@
 				<code>splitFrom</code> is <code>medium</code> (600px), <code>expanded</code> (900px, the default) or
 				<code>large</code> (1200px). Pick <code>large</code> when a sidebar already takes the left of the
 				window, as in an app shell.
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="motion">
+		<h2 id="motion" class="hp-section-title">Motion</h2>
+		<ul class="notes">
+			<li>
+				<strong>Below <code>splitFrom</code>.</strong> Opening an item is a page change one level deeper:
+				the detail fades in with a 16px move from the right over <code>--dur-page</code>. Going back is a
+				level up: the list fades in with a 16px move from the left over <code>--dur-page-exit</code>. The
+				pane that goes drops out at once, so the two never show together. Reduced motion keeps the fade and
+				drops the move.
+			</li>
+			<li>
+				<strong>What cuts.</strong> The first render, and a change of layout: a window resized across
+				<code>splitFrom</code>, or a phone turned across it, shows the new layout at once.
+			</li>
+			<li>
+				<strong>From <code>splitFrom</code>.</strong> ListDetail moves nothing. When another item opens, the
+				app may fade the detail’s content in, as this page does: call <code>enter(content, 'fade')</code>
+				from <code>@mystravil/hardpoint/motion</code> on the content’s root after the change is in the
+				DOM, for example in an effect. Skip it when a key that repeats chose the item, such as arrow keys
+				stepping through the list: those changes cut.
 			</li>
 		</ul>
 	</section>

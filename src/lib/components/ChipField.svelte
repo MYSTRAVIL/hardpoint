@@ -43,7 +43,8 @@
 </script>
 
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
+	import { listed } from '../motion/transitions.js';
 	import Chip from './Chip.svelte';
 	import TextField from './TextField.svelte';
 
@@ -113,11 +114,51 @@
 	// of adding a second chip.
 	let entered: string | undefined;
 
+	// ---- Chips that come and go (BRIEF, motion rule 1) ----------------------
+
+	// A chip that joins after the first render fades in where it lands over
+	// --dur-arrive, and one that goes fades out in place over --dur-leave,
+	// inert, before the rest close up (`listed`, opacity only). A chip that
+	// held focus when it went goes at once: a key removed it (Backspace or
+	// Delete, or Enter or Space on its remove button), a held key repeats
+	// that, and focus moves on exactly as before. A press or a key in the list
+	// records whether its chip held focus before the chip's own handler runs.
+	let focusedChip = false;
+	let cut = false;
+	// The list stays shown while its last chip fades out.
+	let emptying = $state(false);
+	let shown = untrack(() => chips.length);
+	$effect.pre(() => {
+		const count = chips.length;
+		untrack(() => {
+			emptying = count === 0 && shown > 0 && !cut;
+			shown = count;
+		});
+	});
+	const live = () => !cut;
+
+	function watchChips(node: HTMLUListElement) {
+		const note = (event: Event) => {
+			const item = event.target instanceof Element ? event.target.closest('li') : null;
+			focusedChip = !!item?.contains(document.activeElement);
+		};
+		node.addEventListener('keydown', note, true);
+		node.addEventListener('click', note, true);
+		return () => {
+			node.removeEventListener('keydown', note, true);
+			node.removeEventListener('click', note, true);
+		};
+	}
+
 	// When a removed chip held focus, Chip moves focus to the next chip or
 	// the previous one; after the last chip, focus returns to the field.
 	function remove(chip: string) {
 		const hadFocus = !!list?.contains(document.activeElement);
+		cut = focusedChip;
+		focusedChip = false;
 		value = value.filter((v) => v !== chip);
+		// Every transition of this change has asked by the end of the update.
+		void tick().then(() => (cut = false));
 		announce(removedText(format(chip)));
 		if (hadFocus && !value.length) ref?.focus();
 	}
@@ -134,7 +175,9 @@
 		} else if (event.key === 'Backspace' && event.currentTarget.value === '') {
 			// Moves to the last chip's remove button; a second Backspace removes
 			// it. A held key never runs on into the chips.
-			const last = list?.querySelector<HTMLElement>(':scope > li:last-child .hp-chip-remove');
+			// A chip that is fading out is inert and is skipped.
+			const buttons = list ? list.querySelectorAll<HTMLElement>(':scope > li:not([inert]) .hp-chip-remove') : [];
+			const last = buttons[buttons.length - 1];
 			if (!last || event.repeat) return;
 			event.preventDefault();
 			last.focus();
@@ -191,16 +234,24 @@
 		onkeydown={keydown}
 		oninput={input}
 	/>
-	{#if chips.length}
-		<ul bind:this={list} class="chips" aria-label={label}>
-			{#each chips as chip (chip)}
-				{@const text = format(chip)}
-				<li>
-					<Chip label={text} removeLabel={removeLabel(text)} onremove={editable ? () => remove(chip) : undefined} />
-				</li>
-			{/each}
-		</ul>
-	{/if}
+	<!-- Stays while there are no chips, hidden, so the first chip that joins
+	     can fade in; it shows while the last one fades out. -->
+	<ul
+		bind:this={list}
+		class="chips"
+		aria-label={label}
+		hidden={!chips.length && !emptying}
+		{@attach watchChips}
+	>
+		{#each chips as chip (chip)}
+			{@const text = format(chip)}
+			<!-- `in:` and `out:` apart, as in Table: a removal during the
+			     arrival fade asks `live` again. -->
+			<li in:listed={{ live }} out:listed={{ live }} onoutroend={() => (emptying = false)}>
+				<Chip label={text} removeLabel={removeLabel(text)} onremove={editable ? () => remove(chip) : undefined} />
+			</li>
+		{/each}
+	</ul>
 	<!-- Mounted while there are suggestions, even when every one is chosen,
 	     so the field's role (combobox) never changes as values come and go. -->
 	{#if suggestions.length}
@@ -243,6 +294,10 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	/* Without chips the list stays, hidden, so a chip that joins can fade in. */
+	.chips[hidden] {
+		display: none;
 	}
 	.chips > li {
 		display: flex;

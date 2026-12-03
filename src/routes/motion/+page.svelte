@@ -7,6 +7,7 @@
 	import Menu from '#lib/components/Menu.svelte';
 	import MenuItem from '#lib/components/MenuItem.svelte';
 	import MenuSeparator from '#lib/components/MenuSeparator.svelte';
+	import RadioGroup, { type RadioGroupItem } from '#lib/components/RadioGroup.svelte';
 	import Select, { type SelectItem } from '#lib/components/Select.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import Stat from '#lib/components/Stat.svelte';
@@ -18,11 +19,15 @@
 	import {
 		SLOW_FACTOR,
 		applyTuning,
+		clampPressScale,
 		current,
+		currentPressScale,
 		durationTokens,
 		isUntuned,
 		loadTuning,
 		nudge,
+		nudgePressScale,
+		pressScale,
 		saveTuning,
 		tuningCss,
 		untuned,
@@ -30,9 +35,12 @@
 		type TunedToken,
 		type Tuning
 	} from '../motion-tuning';
+	import ArriveDemo from './ArriveDemo.svelte';
 	import DecodeDemo from './DecodeDemo.svelte';
 	import FlickerDemo from './FlickerDemo.svelte';
 	import ImageDemo from './ImageDemo.svelte';
+	import PageDemo from './PageDemo.svelte';
+	import PressDemo from './PressDemo.svelte';
 	import ShortDemo, { type ShortFamily } from './ShortDemo.svelte';
 
 	const motion = useMotion();
@@ -68,6 +76,31 @@
 		tuning = untuned();
 		announcement = 'Every token back to its stylesheet value';
 	}
+
+	// The press scale is a number: its own row beside the durations, and the
+	// same choice again beside the press demo.
+	const pressNow = $derived(currentPressScale(tuning));
+	const scaleText = (n: number) => (n === 1 ? 'off' : String(n));
+	function stepPress(steps: number) {
+		nudgePressScale(tuning, steps);
+		announcement = `${pressScale.name} ${scaleText(currentPressScale(tuning))}`;
+	}
+	function resetPress() {
+		delete tuning.pressScale;
+		announcement = `${pressScale.name} back to ${pressScale.default}`;
+	}
+	function choosePress(n: number) {
+		const next = clampPressScale(n);
+		if (next === pressScale.default) delete tuning.pressScale;
+		else tuning.pressScale = next;
+	}
+	const pressChoices: RadioGroupItem[] = [
+		{ value: '1', label: 'Off' },
+		{ value: '0.98', label: '0.98' },
+		{ value: '0.97', label: '0.97 (the default)' },
+		{ value: '0.96', label: '0.96' },
+		{ value: '0.95', label: '0.95' }
+	];
 
 	// Copy: the clipboard API needs a secure context. A phone on the dev
 	// server's network address has none, so the text is selected and copied
@@ -338,6 +371,40 @@
 					</span>
 				</div>
 			{/each}
+			<div class="row" role="row">
+				<span class="token" role="cell"><code>{pressScale.name}</code></span>
+				<span class="role hp-dense" role="cell">{pressScale.role}</span>
+				<span class="num default hp-mono hp-num hp-dense" role="cell"
+					><span class="cell-label hp-label" aria-hidden="true">Default</span>{pressScale.default}</span
+				>
+				<span class="num now hp-mono hp-num" role="cell"
+					><span class="cell-label hp-label" aria-hidden="true">Current</span>{scaleText(pressNow)}</span
+				>
+				<span class="controls" role="cell">
+					<Button
+						icon
+						aria-label="Smaller {pressScale.name}"
+						aria-disabled={pressNow <= pressScale.min ? 'true' : undefined}
+						onclick={() => stepPress(-1)}
+					>
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M3 8h10" /></svg>
+					</Button>
+					<Button
+						icon
+						aria-label="Larger {pressScale.name}"
+						aria-disabled={pressNow >= pressScale.max ? 'true' : undefined}
+						onclick={() => stepPress(1)}
+					>
+						<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+					</Button>
+					<Button
+						variant="tertiary"
+						aria-label="Reset {pressScale.name}"
+						aria-disabled={tuning.pressScale === undefined ? 'true' : undefined}
+						onclick={resetPress}>Reset</Button
+					>
+				</span>
+			</div>
 		</div>
 		<p class="hp-visually-hidden" role="status">{announcement}</p>
 
@@ -499,6 +566,72 @@
 					<ShortDemo family={row.family} />
 				</div>
 			{/each}
+		</div>
+	</section>
+
+	<section aria-labelledby="page-list">
+		<h2 id="page-list" class="hp-section-title">Press, pages and arrivals</h2>
+		<p class="lede">
+			Presses, page changes and items arriving or leaving. Each demo reads its tokens from the page, so
+			the rows above retune it and slow motion stretches it; 0ms makes it a cut.
+			{#if motion.reduced}
+				Reduced motion is on: the moves are off and the fades stay.
+			{:else}
+				With reduced motion the moves are off and the fades stay.
+			{/if}
+		</p>
+		{#snippet readout(names: DurationName[], scale = false)}
+			<p class="hp-dense note">
+				{#each names as name (name)}
+					{@const t = token(name)}
+					<span class="read"
+						><code>{t.name}</code>
+						<span class="hp-num">{current(tuning, t)}ms</span>{#if tuning.slow}
+							×{SLOW_FACTOR}{/if}</span
+					>
+				{/each}
+				{#if scale}
+					<span class="read"><code>{pressScale.name}</code> <span class="hp-num">{scaleText(pressNow)}</span></span>
+				{/if}
+			</p>
+		{/snippet}
+		<div class="short-rows">
+			<div class="short-row">
+				<h3 class="sub">Press</h3>
+				<p class="hp-dense note">
+					The tint fades in over <code>--dur-press</code> on every pointer, touch included. Compact controls
+					shrink to <code>--press-scale</code> while pressed. Nothing scales under reduced motion. Press and
+					hold to see it.
+				</p>
+				{@render readout(['--dur-press'], true)}
+				<RadioGroup
+					label="Press scale"
+					items={pressChoices}
+					bind:value={() => String(pressNow), (v) => choosePress(Number(v))}
+				/>
+				<PressDemo />
+			</div>
+			<div class="short-row">
+				<h3 class="sub">Page change</h3>
+				<p class="hp-dense note">
+					A choice opens its detail with a fade and a 16px move from the end side, and Back returns with the
+					move from the start side at the exit pace. Next item swaps the detail in place with a fade. The pane
+					comes in from the end side and leaves the same way. The old page and the shell cut; nothing slides
+					across.
+				</p>
+				{@render readout(['--dur-page', '--dur-page-exit'])}
+				<PageDemo />
+			</div>
+			<div class="short-row">
+				<h3 class="sub">Arrivals</h3>
+				<p class="hp-dense note">
+					A row, a notice or a chip that joins fades in where it lands, and one that goes fades out in place
+					while the rest waits. Only opacity moves. Shuffle as a filter changes the list the way a filter does,
+					and that cuts.
+				</p>
+				{@render readout(['--dur-arrive', '--dur-leave'])}
+				<ArriveDemo />
+			</div>
 		</div>
 	</section>
 
@@ -911,15 +1044,23 @@
 
 	.short-rows {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-12);
 	}
 	.short-row {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--space-3);
 		min-width: 0;
 	}
 	.short-row > .note {
 		max-width: var(--measure);
+	}
+	/* One token and its value: a unit that wraps between tokens, never inside. */
+	.read {
+		display: inline-block;
+		margin-inline-end: var(--space-4);
+		white-space: nowrap;
 	}
 	.short-row > :global(.short) {
 		max-width: 36rem;

@@ -25,17 +25,43 @@
 		tone?: TimelineTone;
 	};
 
-	export type TimelineProps = Omit<HTMLOlAttributes, 'children'> & {
+	export type TimelineProps<Item extends TimelineEvent = TimelineEvent> = Omit<HTMLOlAttributes, 'children'> & {
 		/** Oldest first or newest first, in the order given. */
-		events: TimelineEvent[];
-	};
+		events: Item[];
+	} & (
+		| {
+				/**
+				 * The event field that identifies an event, such as an id, as
+				 * Table's `key` names a row's: it keys the events, so an event
+				 * that comes or goes is told apart from the others. `arrivals`
+				 * needs it.
+				 */
+				key: keyof Item & string;
+				/**
+				 * As on Table: an event that joins after the first render fades
+				 * in where it lands over `--dur-arrive`, and one that goes fades
+				 * out in place over `--dur-leave`, inert, before the rest close
+				 * up (motion rule 1). Opacity only, so reduced motion keeps it.
+				 * Off by default.
+				 *
+				 * A function decides each change. Timeline asks it once when it
+				 * first draws, where nothing fades whatever it answers, and then
+				 * once for each change of `events`, before it draws the change.
+				 * Answer false for a change the person made to the view, such as
+				 * a filter: it cuts.
+				 */
+				arrivals?: boolean | (() => boolean);
+		  }
+		| { key?: undefined; arrivals?: never }
+	);
 </script>
 
-<script lang="ts">
-	import { onMount, untrack } from 'svelte';
+<script lang="ts" generics="Item extends TimelineEvent">
+	import { onMount, tick, untrack } from 'svelte';
 	import { useMotion } from '../motion/index.js';
+	import { listed } from '../motion/transitions.js';
 
-	let { events, class: className, ...rest }: TimelineProps = $props();
+	let { events, key, arrivals = false, class: className, ...rest }: TimelineProps<Item> = $props();
 
 	// Expressive stagger (motion rule 7), as in Table: only the events of the
 	// first render enter, by their index. Each <li> carries its node and its
@@ -60,6 +86,34 @@
 			entering = false;
 		});
 	});
+
+	// Motion rule 1, with `key` and `arrivals`, as in Table: an event that
+	// joins after the first render fades in where it lands, and one that goes
+	// fades out in place, inert, before the rest close up (`listed`). Each
+	// change of `events` is decided once, here, before the DOM updates; the
+	// transitions read the decision when they start, in the same update. The
+	// first render never fades: the stagger above is its only motion. Without
+	// `key` the events are keyed by place, and every change cuts. `in:` and
+	// `out:` go apart, as in Table: a removal during the arrival fade asks
+	// `live` again.
+	let drawn = false;
+	let fades = false;
+	let drawing = 0;
+	$effect.pre(() => {
+		const keys = key ? events.map((event) => event[key]) : null;
+		untrack(() => {
+			if (!keys) return;
+			const asked = typeof arrivals === 'function' ? arrivals() : arrivals;
+			fades = asked && drawn;
+			drawn = true;
+			// Every transition of this change has asked by the end of the update.
+			const at = ++drawing;
+			void tick().then(() => {
+				if (at === drawing) fades = false;
+			});
+		});
+	});
+	const live = () => fades;
 </script>
 
 <!--
@@ -67,8 +121,14 @@
 	Geist Mono. Extra attributes and `class` go to the <ol>.
 -->
 <ol {...rest} bind:this={root} class={['hp-timeline', className]}>
-	{#each events as event, i}
-		<li data-tone={event.tone} class={[entering && 'hp-enter']} style:--i={entering ? i : undefined}>
+	{#each events as event, i (key ? event[key] : i)}
+		<li
+			data-tone={event.tone}
+			class={[entering && 'hp-enter']}
+			style:--i={entering ? i : undefined}
+			in:listed={{ live }}
+			out:listed={{ live }}
+		>
 			<span>{event.title}</span>
 			{#if event.detail}
 				<span class="detail">{event.detail}</span>

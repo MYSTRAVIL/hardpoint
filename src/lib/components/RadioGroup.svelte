@@ -336,8 +336,20 @@
 		height: max(100%, var(--hit-target));
 		translate: -50% -50%;
 	}
+	/* The edge turns titanium with the mark. A choice by pointer or touch
+	   fades it in over --dur-mark, as the script fades the mark. A choice by
+	   a key (arrows, Home, End, Space) moves focus to the new radio with
+	   keyboard modality, so :focus-visible matches and the edge cuts: holding
+	   an arrow key through the choices never starts a fade. The radio that
+	   loses the choice goes at once, because the unchecked box has no edge
+	   transition. */
 	.box[data-state='checked'] {
 		border-color: var(--accent);
+	}
+	.box[data-state='checked']:not(:focus-visible) {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			border-color var(--dur-mark) var(--settle);
 	}
 
 	/* The mark is always there, at opacity 0 until its radio is chosen, and
@@ -376,23 +388,25 @@
 		grid-column: 2;
 	}
 
+	/* ---- Transitions: every pointer -------------------------------------- */
+
+	/* The fill fades over --dur-hover on hover and on the release, and over
+	   --dur-press on the way into a press (declared on the pressed state).
+	   The edge is not here: it switches at once on hover, so an arrow key
+	   that moves the choice away from a row under a resting pointer never
+	   starts a fade (as on Tabs). */
+	.box {
+		transition: background-color var(--dur-hover) var(--settle);
+	}
+
 	/* ---- Hover: fine pointers only, over any part of the row -------------- */
 
-	/* Only the fill fades. The edge switches at once, on hover as on a
-	   choice, so an arrow key that moves the choice away from a row under a
-	   resting pointer never starts a fade (as on Tabs). */
 	@media (hover: hover) and (pointer: fine) {
-		.box {
-			transition: background-color var(--dur-hover) var(--settle);
-		}
 		.item:has(> label:hover, .box:hover) .box:not(:disabled) {
 			background-color: var(--surface-hover);
 		}
 		.item:has(> label:hover, .box:hover) .box[data-state='unchecked']:not(:disabled) {
 			border-color: var(--muted);
-		}
-		.item:has(> label:active, .box:active) .box:not(:disabled) {
-			transition-duration: var(--dur-press);
 		}
 	}
 
@@ -400,6 +414,7 @@
 
 	.item:has(> label:active, .box:active) .box:not(:disabled) {
 		background-color: var(--surface-raised);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 
 	/* ---- Disabled: the quieter --border and muted ink, the tag too -------- */

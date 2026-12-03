@@ -38,6 +38,15 @@
 	}
 
 	let keywords = $state(['invoice', 'refund']);
+
+	// Values the app adds and removes from outside, as a sync would.
+	const projectPool = ['Archive', 'Billing', 'Contracts', 'Hiring', 'Legal', 'Planning', 'Travel'];
+	let projects = $state(['Planning', 'Travel']);
+	function addProject() {
+		const next = projectPool.find((p) => !projects.includes(p));
+		if (next) projects = [...projects, next];
+	}
+	const removeProject = () => (projects = projects.slice(1));
 </script>
 
 <svelte:head>
@@ -78,6 +87,10 @@
 				<strong>Removing.</strong> Each chip has a remove button named “Remove” and its text
 				(<code>removeLabel</code>). When a removed chip held focus, focus moves to the next chip, or the
 				previous one, and back to the field after the last.
+			</li>
+			<li>
+				<strong>Motion.</strong> A chip that joins after the first render fades in where it lands. A chip
+				removed with a press or a tap fades out in place. A chip removed by a key goes at once.
 			</li>
 			<li>
 				<strong>Text.</strong> <code>format</code> turns a value into the text its chip and its suggestion
@@ -172,6 +185,24 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="motion">
+		<h2 id="motion" class="hp-section-title">Chips that come and go</h2>
+		<p class="lede">
+			A chip that joins after the first render fades in where it lands over <code>--dur-arrive</code>.
+			A chip removed with a press or a tap fades out in place over <code>--dur-leave</code>, and the
+			chips after it close up. A chip removed by a key goes at once, because a held key would repeat
+			the change, and focus moves on as it always does. The buttons change the value from outside, as an
+			app would, and those changes fade too.
+		</p>
+		<div class="demo-controls">
+			<Button onclick={addProject} disabled={projectPool.every((p) => projects.includes(p))}>Add a project</Button>
+			<Button onclick={removeProject} disabled={projects.length === 0}>Remove the first</Button>
+		</div>
+		<div class="form">
+			<ChipField label="Projects" hint="Press Enter to add a project." bind:value={projects} />
+		</div>
+	</section>
+
 	<section aria-labelledby="states">
 		<h2 id="states" class="hp-section-title">States</h2>
 		<p class="lede">
@@ -259,6 +290,12 @@
 		display: grid;
 		gap: var(--space-6);
 		max-width: 424px;
+	}
+	.demo-controls {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+		margin-bottom: var(--space-6);
 	}
 	.actions {
 		display: flex;

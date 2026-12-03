@@ -254,17 +254,26 @@
 		height: var(--space-4);
 	}
 
+	/* ---- Transitions: every pointer ---------------------------------
+	   The press tint and the press scale come in over --dur-press, declared
+	   on the :active state, so only the way in is that fast; hover and the
+	   release go over --dur-hover. Colours and scale only. Touch has no hover
+	   but presses like a mouse (BRIEF, motion rule 4). Scale is a property of
+	   its own, so it never meets a transform an app sets. ------------- */
+
+	:global(.hp-button) {
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			color var(--dur-hover) var(--settle),
+			scale var(--dur-hover) var(--settle);
+	}
+	:global(.hp-button:active:not(:disabled):not([aria-disabled='true'])) {
+		transition-duration: var(--dur-press);
+	}
+
 	/* ---- Hover: fine pointers only ----------------------------------- */
 
 	@media (hover: hover) and (pointer: fine) {
-		:global(.hp-button) {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				color var(--dur-hover) var(--settle);
-		}
-		:global(.hp-button:active:not(:disabled):not([aria-disabled='true'])) {
-			transition-duration: var(--dur-press);
-		}
 		:global(.hp-button[data-variant='primary']:hover:not(:disabled):not([aria-disabled='true'])) {
 			background: var(--muted);
 		}
@@ -289,6 +298,15 @@
 	:global(.hp-button[data-variant='secondary']:active:not(:disabled):not([aria-disabled='true'])),
 	:global(.hp-button[data-variant='tertiary']:active:not(:disabled):not([aria-disabled='true'])) {
 		background: var(--surface-raised);
+	}
+	/* A pressed button shrinks to --press-scale (1 turns it off). Every
+	   variant and size, a link as well as a button; a disabled one stays
+	   still. An app that makes a button full width sets --press-scale: 1 on
+	   it. Reduced motion drops the move and keeps the tint. */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.hp-button:active:not(:disabled):not([aria-disabled='true'])) {
+			scale: var(--press-scale);
+		}
 	}
 
 	/* ---- Disabled: muted ink. A <button> is not focusable; a link has

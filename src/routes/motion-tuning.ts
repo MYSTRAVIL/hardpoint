@@ -26,6 +26,10 @@ export const durationTokens = [
 	{ name: '--dur-pop-exit', role: 'The same, closing', default: 110, step: 10 },
 	{ name: '--dur-sheet', role: 'Dialogs and sheets opening', default: 240, step: 10 },
 	{ name: '--dur-sheet-exit', role: 'The same, closing', default: 170, step: 10 },
+	{ name: '--dur-page', role: 'A page or pane coming in', default: 160, step: 10 },
+	{ name: '--dur-page-exit', role: 'Back up a level, a pane leaving', default: 110, step: 10 },
+	{ name: '--dur-arrive', role: 'An item arriving in a list', default: 150, step: 10 },
+	{ name: '--dur-leave', role: 'An item leaving a list', default: 110, step: 10 },
 	{ name: '--dur-enter', role: 'One item of the stagger entering', default: 150, step: 10 },
 	{ name: '--stagger-step', role: 'The gap between staggered items', default: 30, step: 5 },
 	{ name: '--dur-reveal', role: 'Content replacing skeletons', default: 150, step: 10 },
@@ -38,12 +42,33 @@ export const durationTokens = [
 export type TunedToken = (typeof durationTokens)[number];
 export type DurationName = TunedToken['name'];
 
+/**
+ * The press scale is a number, not a duration: a compact control shrinks to
+ * it while pressed, and 1 turns the shrink off. It has its own row beside
+ * the duration rows.
+ */
+export const pressScale = {
+	name: '--press-scale',
+	role: 'A pressed control’s size; 1 is off',
+	default: 0.97,
+	step: 0.01,
+	min: 0.9,
+	max: 1
+} as const;
+
+/** `value` rounded to 0.01 and held between the press scale's `min` and `max`. */
+export function clampPressScale(value: number): number {
+	return Math.round(Math.min(pressScale.max, Math.max(pressScale.min, value)) * 100) / 100;
+}
+
 /** Slow motion multiplies every listed duration on top of the overrides. */
 export const SLOW_FACTOR = 5;
 
 export interface Tuning {
 	/** Overrides in ms. A token at its default has no entry. */
 	durations: Partial<Record<DurationName, number>>;
+	/** The `--press-scale` override. Absent at its default; slow motion leaves it alone. */
+	pressScale?: number;
 	/** Slow motion: a viewing aid, never part of the copied CSS. */
 	slow: boolean;
 }
@@ -55,12 +80,24 @@ export function untuned(): Tuning {
 }
 
 export function isUntuned(t: Tuning): boolean {
-	return Object.keys(t.durations).length === 0 && !t.slow;
+	return Object.keys(t.durations).length === 0 && t.pressScale === undefined && !t.slow;
 }
 
 /** The token's value in this tab without slow motion: its override or its default. */
 export function current(t: Tuning, token: TunedToken): number {
 	return t.durations[token.name] ?? token.default;
+}
+
+/** The press scale in this tab: its override or its default. */
+export function currentPressScale(t: Tuning): number {
+	return t.pressScale ?? pressScale.default;
+}
+
+/** Moves the press scale by `steps` of 0.01 within its range. Mutates `t`. */
+export function nudgePressScale(t: Tuning, steps: number): void {
+	const next = clampPressScale(currentPressScale(t) + steps * pressScale.step);
+	if (next === pressScale.default) delete t.pressScale;
+	else t.pressScale = next;
 }
 
 /** Moves a token by `steps` of its step, never below 0. Mutates `t`; a `$state` proxy tracks it. */
@@ -91,6 +128,10 @@ export function loadTuning(): Tuning {
 			t.durations[token.name] = ms;
 		}
 	}
+	const scale = saved.pressScale;
+	if (typeof scale === 'number' && clampPressScale(scale) === scale && scale !== pressScale.default) {
+		t.pressScale = scale;
+	}
 	t.slow = saved.slow === true;
 	return t;
 }
@@ -107,13 +148,16 @@ export function saveTuning(t: Tuning): void {
 /**
  * Sets the overrides as inline custom properties on <html> and removes the
  * rest, so the stylesheet values return. Slow motion sets every listed
- * duration, overridden or not, to SLOW_FACTOR times its value.
+ * duration, overridden or not, to SLOW_FACTOR times its value; the press
+ * scale is not a duration and stays as set.
  */
 export function applyTuning(t: Tuning, root: HTMLElement = document.documentElement): void {
 	for (const token of durationTokens) {
 		if (t.durations[token.name] === undefined && !t.slow) root.style.removeProperty(token.name);
 		else root.style.setProperty(token.name, `${current(t, token) * (t.slow ? SLOW_FACTOR : 1)}ms`);
 	}
+	if (t.pressScale === undefined) root.style.removeProperty(pressScale.name);
+	else root.style.setProperty(pressScale.name, String(t.pressScale));
 	if (root.style.length === 0) root.removeAttribute('style');
 }
 
@@ -130,5 +174,6 @@ export function tuningCss(t: Tuning): string {
 		const ms = t.durations[token.name];
 		if (ms !== undefined) lines.push(`${token.name}: ${ms}ms;`);
 	}
+	if (t.pressScale !== undefined) lines.push(`${pressScale.name}: ${t.pressScale};`);
 	return lines.join('\n');
 }

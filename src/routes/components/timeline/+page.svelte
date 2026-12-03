@@ -56,6 +56,23 @@
 		staged = full;
 		replay += 1;
 	};
+
+	// Events that come in while the page is open, oldest first. Each has an
+	// id, which `key` names. The buttons stand in for the app's updates.
+	type Activity = TimelineEvent & { id: number };
+	const updates = ['Comment added', 'File replaced', 'Review requested', 'Status changed'];
+	let activityCount = 3;
+	let activity = $state.raw<Activity[]>([
+		{ id: 1, title: 'File uploaded', detail: 'brief.pdf', date: '2026-11-03', time: '09:12' },
+		{ id: 2, title: 'Comment added', detail: 'Mara Ilves on page 2', date: '2026-11-04', time: '14:30' },
+		{ id: 3, title: 'Review requested', detail: 'From Jonas Berg', date: '2026-11-05', time: '10:05' }
+	]);
+	function addActivity() {
+		activityCount += 1;
+		const title = updates[activityCount % updates.length];
+		activity = [...activity, { id: activityCount, title, date: '2026-11-09', time: '12:00' }];
+	}
+	const removeActivity = () => (activity = activity.slice(1));
 </script>
 
 <svelte:head>
@@ -88,6 +105,11 @@
 				follows it. <code>datetime</code> is the machine-readable moment for
 				<code>&lt;time datetime&gt;</code>; it defaults to <code>date</code>, or
 				<code>date</code>T<code>time</code> with a time, so ISO dates need nothing else.
+			</li>
+			<li>
+				<strong>Arrivals.</strong> <code>key</code> names the field that identifies an event, as on
+				Table. With it, <code>arrivals</code> fades an event that joins after the first render in where
+				it lands, and fades an event that goes out in place.
 			</li>
 			<li>
 				<strong>Tone.</strong> <code>tone</code> colours the node: <code>ok</code> green for done,
@@ -136,9 +158,9 @@
 		<p class="lede">
 			Inside <code>&lt;Motion tier="expressive"&gt;</code> the events of the first render enter one
 			after another, 30ms apart, done by 300ms. Each node and its rail segment enter with their event.
-			Events added later never animate, and nothing moves in the quiet tier or with reduced motion.
+			Events added later never stagger, and nothing moves in the quiet tier or with reduced motion.
 			Replay remounts the timeline to play the entrance again; Add event changes it, which shows that
-			a change does not animate.
+			a change does not stagger.
 		</p>
 		<div class="demo-controls">
 			<Button onclick={replayEntrance}>Replay entrance</Button>
@@ -151,6 +173,23 @@
 				{/key}
 			</Motion>
 		</div>
+	</section>
+
+	<section aria-labelledby="arrivals">
+		<h2 id="arrivals" class="hp-section-title">Events that come and go</h2>
+		<p class="lede">
+			With <code>key</code> and <code>arrivals</code>, an event that joins after the first render fades
+			in where it lands over <code>--dur-arrive</code>. An event that goes fades out in place over
+			<code>--dur-leave</code>, and the rest close up after it. Only opacity changes, so reduced motion
+			keeps the fade. Without <code>key</code> the events are matched by their place, so
+			<code>arrivals</code> needs it, and the types say so. As on Table, <code>arrivals</code> may be a
+			function that answers false for a change that should cut, such as a new filter.
+		</p>
+		<div class="demo-controls">
+			<Button onclick={addActivity}>Add an event</Button>
+			<Button onclick={removeActivity} disabled={activity.length === 0}>Remove the oldest</Button>
+		</div>
+		<Timeline events={activity} key="id" arrivals />
 	</section>
 </main>
 

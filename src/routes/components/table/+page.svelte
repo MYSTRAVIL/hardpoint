@@ -277,6 +277,38 @@
 	$effect(() => () => clearTimeout(loadTimer));
 
 	let demoPage = $state(4);
+
+	// ---- Rows that come and go ----------------------------------------------
+
+	// Files that a sync adds and removes while the page is open, newest first.
+	// The buttons stand in for the sync. The table shows the first six, so
+	// a sort or a filter also changes which files show.
+	let syncedFiles = $state.raw<FileRow[]>(files.slice(0, 5));
+	let added = 0;
+	let syncedFilter = $state('all');
+	let syncedSort = $state<TableSort<FileRow>>();
+	let syncedOpen = $state<string[]>([]);
+	const syncedMatching = $derived(
+		order(
+			syncedFiles.filter((f) => syncedFilter === 'all' || f.sync === syncedFilter),
+			syncedSort
+		)
+	);
+	const syncedRows = $derived(syncedMatching.slice(0, 6));
+	function addFile() {
+		const file = library[added % library.length];
+		added += 1;
+		syncedFiles = [{ ...file, id: `S-${added}`, modified: '2026-11-09' }, ...syncedFiles];
+	}
+	const removeFile = () => (syncedFiles = syncedFiles.slice(0, -1));
+	// The filter of the last change the table drew. Files that come or go
+	// under the same filter fade; a new filter cuts.
+	let drawnFilter = '';
+	function fileArrivals() {
+		const same = syncedFilter === drawnFilter;
+		drawnFilter = syncedFilter;
+		return same;
+	}
 </script>
 
 <svelte:head>
@@ -368,6 +400,11 @@
 				<strong>Details.</strong> The <code>detail</code> snippet gives each row an expand button and
 				content under it, such as a nested table. <code>bind:expanded</code> holds the keys of the open
 				rows.
+			</li>
+			<li>
+				<strong>Arrivals.</strong> <code>arrivals</code> fades a row that joins after the first render
+				in where it lands, and fades a row that goes out in place. A function decides each change, so a
+				filter or a new page can cut.
 			</li>
 			<li>
 				<strong>Descriptions.</strong> <code>description</code> on a column puts a button after its label
@@ -735,6 +772,60 @@
 			follows the item’s lines. A detail renders in the quiet tier, so a nested table never staggers
 			in, and a row that arrives already open, after a sort or on another page, shows its detail at once.
 		</p>
+	</section>
+
+	<section aria-labelledby="arrivals">
+		<h2 id="arrivals" class="hp-section-title">Rows that come and go</h2>
+		<p class="lede">
+			With <code>arrivals</code>, a row that joins after the first render fades in where it lands over
+			<code>--dur-arrive</code>. A row that goes fades out in place over <code>--dur-leave</code>, and
+			the rows under it close up after it. An open detail comes and goes with its row. Only opacity
+			changes, so a reader keeps their place, and reduced motion keeps the fade. The table shows the
+			first six files. Add a file or remove the oldest to see it. A new filter cuts, and so does a sort,
+			even when it brings other files into the first six.
+		</p>
+		<div class="demo-controls">
+			<Button onclick={addFile}>Add a file</Button>
+			<Button onclick={removeFile} disabled={syncedFiles.length === 0}>Remove the oldest</Button>
+			<NativeSelect label="Sync" labelBeside items={syncOptions} bind:value={syncedFilter} />
+		</div>
+		<Table
+			label="Synced files"
+			rows={syncedRows}
+			columns={sortableColumns}
+			key="id"
+			cell={fileCell}
+			stack={{ title: 'name', fields: ['modified', 'size'] }}
+			arrivals={fileArrivals}
+			bind:sort={syncedSort}
+			bind:expanded={syncedOpen}
+			total={syncedMatching.length}
+		>
+			{#snippet detail({ row })}
+				<p>Owned by {row.owner}. {row.versions} versions, {row.sync.toLowerCase()}.</p>
+			{/snippet}
+			{#snippet empty()}
+				<p>No files match this filter.</p>
+			{/snippet}
+		</Table>
+		<p class="lede after">
+			<code>arrivals</code> takes <code>true</code> or a function. Table asks the function once when it
+			first draws rows, and then once for each change of <code>rows</code>, before it draws the change.
+			A false answer cuts. This page remembers the filter it answered for last: a change under the same
+			filter fades, and the first change under a new one cuts. An app with pages compares the page the
+			same way. Table cuts a sort, the rows that replace <code>pending</code> and its first render on
+			its own.
+		</p>
+		<pre><code
+				>{`let drawn = '';
+function arrivals() {
+	const same = filter === drawn;
+	drawn = filter;
+	return same;
+}
+
+<Table {rows} key="id" {arrivals} label="Synced files" … />`}</code
+			></pre>
 	</section>
 
 	<section aria-labelledby="descriptions">

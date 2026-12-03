@@ -81,8 +81,10 @@
 <style>
 	/* A Geist row, sentence case: 36px on fine pointers, 44px on coarse.
 	   The label is one flex item, so inline markup inside it stays inline.
-	   Highlight moves snap, so nothing on a row transitions (BRIEF, motion
-	   rule 3). Same row as MenuCheckboxItem and MenuRadioItem. */
+	   Highlight moves snap, so the row has no transition of its own: keys
+	   move the highlight and a fade would trail them (BRIEF, motion rule
+	   3). Only the press tint fades in, declared on :active below. Same
+	   row as MenuCheckboxItem and MenuRadioItem. */
 	.hp-menu-item {
 		display: flex;
 		align-items: center;
@@ -112,9 +114,12 @@
 		outline: var(--menu-contour, none);
 		outline-offset: -2px;
 	}
-	/* Press: one step past the tint, so it reads on a phone too. */
+	/* Press: one step past the tint, so it reads on a phone too. It fades in
+	   over --dur-press on every pointer; the transition sits on :active, so
+	   the release snaps. */
 	.hp-menu-item:active:not([data-disabled]) {
 		background: var(--surface-raised);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 
 	.hp-menu-item[data-tone='danger'] {

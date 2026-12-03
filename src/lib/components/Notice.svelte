@@ -22,7 +22,10 @@
 		 * secondary or tertiary buttons.
 		 */
 		actions?: Snippet;
-		/** Adds a close button that calls this. The app removes the notice. */
+		/**
+		 * Adds a close button. A press fades the notice out over
+		 * `--dur-leave`, then calls this. The app removes the notice.
+		 */
 		onclose?: () => void;
 		/** The close button's accessible name. Defaults to `Dismiss`. */
 		closeLabel?: string;
@@ -32,6 +35,7 @@
 </script>
 
 <script lang="ts">
+	import { duration, listed } from '../motion/transitions.js';
 	import Button from './Button.svelte';
 
 	let {
@@ -46,6 +50,41 @@
 		class: className,
 		...rest
 	}: NoticeProps = $props();
+
+	// ---- Motion (BRIEF, motion rule 1) ---------------------------------------
+
+	// The close button fades the notice out over --dur-leave, inert, and holds
+	// it at opacity 0 until the app removes it; then it calls `onclose`. At
+	// 0ms, without Web Animations, or when the notice goes during the fade, it
+	// calls at once. It calls once either way.
+	let closing = false;
+	let called = false;
+	function close() {
+		if (closing) return;
+		closing = true;
+		const node = ref;
+		const ms = node && typeof node.animate === 'function' ? duration(node, '--dur-leave') : 0;
+		if (!node || ms <= 0) return done();
+		node.inert = true;
+		const style = getComputedStyle(node);
+		const settle = style.getPropertyValue('--settle').trim();
+		node
+			.animate([{ opacity: style.opacity }, { opacity: 0 }], {
+				duration: ms,
+				easing: CSS.supports('transition-timing-function', settle) ? settle : 'ease-out',
+				fill: 'forwards'
+			})
+			.finished.then(done, done);
+	}
+	function done() {
+		if (called) return;
+		called = true;
+		onclose?.();
+	}
+	// Teardown only: the notice went while it faded.
+	$effect(() => () => {
+		if (closing) done();
+	});
 </script>
 
 <!--
@@ -66,9 +105,24 @@
 
 	It is not a live region. Pass `role="status"` for a notice that appears
 	while the user is on the page, `role="alert"` for an urgent one and
-	`role="note"` for supplementary content present from the start. It has
-	no motion: it appears and goes at once. Extra attributes and `class` go
-	to the root `div.hp-notice`.
+	`role="note"` for supplementary content present from the start. Extra
+	attributes and `class` go to the root `div.hp-notice`.
+
+	Motion (rule 1): a notice the app adds after the first render fades in
+	over --dur-arrive, opacity only. It is a local intro, so it plays when
+	the block that holds the notice adds it (an {#if} that opens, an item of
+	a keyed {#each}), and not in a first render. One exception: Svelte's
+	mount() plays it for a notice that no block holds in the mounted
+	component itself; mount it with `intro: false` there. It also plays for
+	a notice at the top level of a page the router brings in, while the
+	page comes in. Inside {#if}{#key} it does not play, because
+	the key block does not pass the change on; use a one-item keyed {#each}
+	there. A notice the app removes goes at once. The close button fades it
+	out over --dur-leave, inert, before it calls `onclose`. Never give the
+	root an outro, local or global: routers swap pages in a transparent
+	block, so even a local outro on a notice at a page's top level holds the
+	whole old page on screen while it fades (measured on the docs site on
+	2026-12-02: the old page stayed about 110ms after the link was followed).
 -->
 <div
 	bind:this={ref}
@@ -77,6 +131,7 @@
 	data-tone={tone}
 	data-titled={title ? '' : undefined}
 	data-row={title && !children && actions ? '' : undefined}
+	in:listed
 >
 	<span class="hp-notice-mark" aria-hidden="true">
 		<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor">
@@ -112,7 +167,7 @@
 			icon
 			class="hp-notice-close"
 			aria-label={closeLabel}
-			onclick={() => onclose()}
+			onclick={close}
 		>
 			<svg
 				viewBox="0 0 16 16"

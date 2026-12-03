@@ -21,6 +21,25 @@
 		await Promise.resolve();
 		startOver?.focus();
 	}
+
+	// The narrow column's notices close too, and come back the same way.
+	let narrowOpen = $state(true);
+	let narrowAgain = $state<HTMLElement | null>(null);
+	async function closeNarrow() {
+		narrowOpen = false;
+		await Promise.resolve();
+		narrowAgain?.focus();
+	}
+
+	// A notice that comes and goes. One button shows it and removes it again,
+	// so focus stays on the button; its own close button fades it first.
+	let synced = $state(false);
+	let syncToggle = $state<HTMLElement | null>(null);
+	async function closeSynced() {
+		synced = false;
+		await Promise.resolve();
+		syncToggle?.focus();
+	}
 </script>
 
 <svelte:head>
@@ -162,7 +181,8 @@
 		<h2 id="close" class="hp-section-title">With a close button</h2>
 		<p class="lede">
 			<code>onclose</code> adds a close button at the top end. It is a tertiary icon button, 36px with a
-			mouse and 44px on touch. The notice does not remove itself: the app does, and moves focus on.
+			mouse and 44px on touch. A press fades the notice out, then calls <code>onclose</code>. The notice
+			does not remove itself: the app does, and moves focus on.
 		</p>
 		<div class="stack">
 			{#if closable}
@@ -172,11 +192,31 @@
 						<Button onclick={() => {}}>Choose a plan</Button>
 					{/snippet}
 				</Notice>
-				<Notice onclose={() => {}} closeLabel="Close this tip">
+				<Notice onclose={close} closeLabel="Close this tip">
 					Press <code>?</code> to see every keyboard shortcut.
 				</Notice>
 			{:else}
 				<Button bind:ref={showAgain} onclick={() => (closable = true)}>Show the notices again</Button>
+			{/if}
+		</div>
+	</section>
+
+	<section aria-labelledby="motion">
+		<h2 id="motion" class="hp-section-title">Coming and going</h2>
+		<p class="lede">
+			A notice the app shows after the page’s first render fades in where it lands over
+			<code>--dur-arrive</code>. Its close button fades it out over <code>--dur-leave</code>, inert, and
+			then calls <code>onclose</code>. A notice the app removes another way goes at once, and so does a
+			notice on a page that is left. Only opacity changes, so reduced motion keeps both fades.
+		</p>
+		<div class="stack">
+			<Button bind:ref={syncToggle} onclick={() => (synced = !synced)}>
+				{synced ? 'Remove the notice at once' : 'Show the notice'}
+			</Button>
+			{#if synced}
+				<Notice role="status" tone="ok" title="Sync finished" onclose={closeSynced}>
+					Twelve files changed since your last visit.
+				</Notice>
 			{/if}
 		</div>
 	</section>
@@ -222,17 +262,21 @@
 					<Button onclick={() => {}}>Reload</Button>
 				{/snippet}
 			</Notice>
-			<Notice tone="danger" title="Couldn’t save the changes, and nothing was lost" onclose={() => {}}>
-				{#snippet actions()}
-					<Button onclick={() => {}}>Try again</Button>
-				{/snippet}
-			</Notice>
-			<Notice tone="warn" title="Sign in again" onclose={() => {}}>
-				Your sign-in has expired. Sign in to keep your work.
-				{#snippet actions()}
-					<Button onclick={() => {}}>Sign in</Button>
-				{/snippet}
-			</Notice>
+			{#if narrowOpen}
+				<Notice tone="danger" title="Couldn’t save the changes, and nothing was lost" onclose={closeNarrow}>
+					{#snippet actions()}
+						<Button onclick={() => {}}>Try again</Button>
+					{/snippet}
+				</Notice>
+				<Notice tone="warn" title="Sign in again" onclose={closeNarrow}>
+					Your sign-in has expired. Sign in to keep your work.
+					{#snippet actions()}
+						<Button onclick={() => {}}>Sign in</Button>
+					{/snippet}
+				</Notice>
+			{:else}
+				<div><Button bind:ref={narrowAgain} onclick={() => (narrowOpen = true)}>Show the notices again</Button></div>
+			{/if}
 		</div>
 	</section>
 
@@ -259,7 +303,12 @@
 			</li>
 			<li>
 				The actions and the close button are 44px high on touch screens. Text is 16px on touch screens
-				and 14px with a mouse. A notice has no motion: it appears and goes at once.
+				and 14px with a mouse.
+			</li>
+			<li>
+				A notice the app adds after the page’s first render fades in over <code>--dur-arrive</code>, and
+				its close button fades it out over <code>--dur-leave</code>. Only opacity changes: nothing moves,
+				and reduced motion keeps both fades.
 			</li>
 		</ul>
 	</section>

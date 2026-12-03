@@ -208,8 +208,16 @@
 		height: max(100%, var(--hit-target));
 		translate: -50% -50%;
 	}
+	/* The on edge fades in with the thumb over --dur-mark; it goes at once
+	   when the switch turns off, because the transition sits on this state
+	   and the unchecked track has none for its edge. A CSS transition never
+	   runs on an element's first style, so a switch that renders on shows
+	   its edge at once. */
 	.track[data-state='checked'] {
 		border-color: var(--accent);
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			border-color var(--dur-mark) var(--settle);
 	}
 
 	/* The thumb: two 16px squares, 4px in from the outer edge (inside the
@@ -287,33 +295,33 @@
 	   over hover. */
 	[data-invalid] .track {
 		border-color: var(--danger);
-		transition: border-color var(--dur-message) var(--settle);
+		transition:
+			background-color var(--dur-hover) var(--settle),
+			border-color var(--dur-message) var(--settle);
 	}
 	[data-invalid] .track:disabled {
 		border-color: var(--border);
 	}
 
+	/* ---- Transitions: every pointer ------------------------------------ */
+
+	/* The fill fades over --dur-hover on hover and on the release, and over
+	   --dur-press on the way into a press (declared on the pressed state).
+	   The edge is not here: it fades only where a rule above names it (on
+	   with the thumb, an error appearing), so a switch turning off, or a
+	   hover edge, switches at once. */
+	.track {
+		transition: background-color var(--dur-hover) var(--settle);
+	}
+
 	/* ---- Hover: fine pointers only, over the switch or its label ------- */
 
 	@media (hover: hover) and (pointer: fine) {
-		.track {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				border-color var(--dur-hover) var(--settle);
-		}
-		[data-invalid] .track {
-			transition:
-				background-color var(--dur-hover) var(--settle),
-				border-color var(--dur-message) var(--settle);
-		}
 		.hp-switch:has(> label:hover, .track:hover) .track:not(:disabled) {
 			background-color: var(--surface-hover);
 		}
 		.hp-switch:not([data-invalid]):has(> label:hover, .track:hover) .track[data-state='unchecked']:not(:disabled) {
 			border-color: var(--muted);
-		}
-		.hp-switch:has(> label:active, .track:active) .track:not(:disabled) {
-			transition-duration: var(--dur-press);
 		}
 	}
 
@@ -321,6 +329,7 @@
 
 	.hp-switch:has(> label:active, .track:active) .track:not(:disabled) {
 		background-color: var(--surface-raised);
+		transition: background-color var(--dur-press) var(--settle);
 	}
 
 	/* ---- Disabled: the quieter --border and a --border thumb, as
