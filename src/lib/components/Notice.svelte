@@ -101,7 +101,9 @@
 	on touch and 14px with a mouse. The actions sit 12px under the text. A
 	notice with a title and actions but no text puts the actions at the end
 	of the title row, and wraps them under it when they do not fit. The close
-	button is at the top end.
+	button is at the top end. A notice keeps 12px under it when anything
+	follows it in its container, such as the list it is about or another
+	notice.
 
 	It is not a live region. Pass `role="status"` for a notice that appears
 	while the user is on the page, `role="alert"` for an urgent one and
@@ -184,6 +186,13 @@
 </div>
 
 <style>
+	/* 12px to whatever follows the notice in its container: the block it is
+	   about, or the next notice. At no specificity, so an app that spaces its
+	   notices itself (a stack with a gap) sets `margin: 0` with any rule. */
+	:global(:where(.hp-notice:not(:last-child))) {
+		margin-block-end: var(--space-3);
+	}
+
 	/* The Toaster's box in the flow: black, the control boundary, square.
 	   --notice-line is the first line's height (the title's 24px, or the
 	   text's line when there is no title); --notice-lift is how far a

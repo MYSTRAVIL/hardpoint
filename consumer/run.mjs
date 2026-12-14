@@ -2352,6 +2352,93 @@ const drivers = {
 		});
 	},
 
+	// FilterBar (0.11.0, topic-map's Radar request): the controls of each row share the line of
+	// the wells, a Checkbox, a Switch, a Slider's track and a Button included, with labels beside
+	// the wells (from 600px) or above them; a ChipField's chips and an error hang under their own
+	// well; 24px between controls, 12px between rows, 24px to the next block.
+	async filterbar(c) {
+		const { page } = c;
+		const read = (id) =>
+			page.evaluate((id) => {
+				const bar = document.getElementById(id);
+				const r = (n) => n.getBoundingClientRect();
+				const items = [...bar.children].map((item) => {
+					const b = r(item);
+					const top = b.top - parseFloat(getComputedStyle(item).marginTop);
+					const control = item.matches('.hp-button') ? item : item.querySelector('.hp-slider-control, .box, .track, .hp-well');
+					const k = r(control);
+					return { name: item.className.split(' ')[0], top, bottom: b.bottom, left: b.left, right: b.right, centre: k.top + k.height / 2, controlBottom: k.bottom };
+				});
+				// Flex lines: the items of one line start at the same top (margin edge).
+				const rows = [];
+				for (const item of items) {
+					const row = rows.find((g) => Math.abs(g[0].top - item.top) < 1);
+					if (row) row.push(item);
+					else rows.push([item]);
+				}
+				const next = bar.nextElementSibling;
+				return { rows, bottom: r(bar).bottom, next: next && r(next).top, role: bar.getAttribute('role'), label: bar.getAttribute('aria-label') };
+			}, id);
+		const bars = ['beside', 'above', 'hang'];
+		await c.step('each row: every control centres on the line of the wells', async () => {
+			for (const id of bars) {
+				const { rows } = await read(id);
+				c.info(`${id}: ` + rows.map((row) => row.map((i) => `${i.name}@${i.centre.toFixed(1)}`).join(' ')).join(' / '));
+				for (const row of rows) {
+					const centres = row.map((i) => i.centre);
+					if (Math.max(...centres) - Math.min(...centres) > 1) throw new Error(`${id}: a row is off its line: ` + JSON.stringify(row));
+				}
+				if (!c.touch && rows.length !== 1) throw new Error(`${id}: ${rows.length} rows at 1440px`);
+				if (!rows.some((row) => row.length > 1)) throw new Error(`${id}: no row holds two controls`);
+			}
+		});
+		await c.step('24px between controls, 12px between rows, 24px to the block after the bar', async () => {
+			for (const id of bars) {
+				const { rows, bottom, next } = await read(id);
+				for (const row of rows) {
+					const sorted = [...row].sort((a, b) => a.left - b.left);
+					for (let i = 1; i < sorted.length; i++) {
+						const gap = sorted[i].left - sorted[i - 1].right;
+						if (Math.abs(gap - 24) > 0.5) throw new Error(`${id}: ${gap}px between ${sorted[i - 1].name} and ${sorted[i].name}`);
+					}
+				}
+				for (let i = 1; i < rows.length; i++) {
+					const gap = Math.min(...rows[i].map((x) => x.top)) - Math.max(...rows[i - 1].map((x) => x.bottom));
+					if (Math.abs(gap - 12) > 0.5) throw new Error(`${id}: ${gap}px between rows ${i} and ${i + 1}`);
+				}
+				if (Math.abs(next - bottom - 24) > 0.5) throw new Error(`${id}: ${next - bottom}px to the next block`);
+			}
+		});
+		await c.step('labels beside the wells from 600px and above them below it', async () => {
+			const g = await page.evaluate(() => {
+				const field = document.querySelector('#beside .hp-native-select');
+				const l = field.querySelector('label').getBoundingClientRect();
+				const w = field.querySelector('.hp-well').getBoundingClientRect();
+				return { beside: l.right <= w.left && Math.abs(l.top + l.height / 2 - (w.top + w.height / 2)) < 2, above: l.bottom <= w.top };
+			});
+			if (c.touch ? !g.above : !g.beside) throw new Error('label place: ' + JSON.stringify(g));
+		});
+		await c.step('chips and an error hang under their own well', async () => {
+			const g = await page.evaluate(() => {
+				const r = (n) => n.getBoundingClientRect();
+				const chips = document.querySelector('#hang .hp-chip-field');
+				const field = document.querySelector('#hang .hp-text-field:not(.hp-chip-field .hp-text-field)');
+				return {
+					chipsUnder: r(chips.querySelector('ul')).top >= r(chips.querySelector('.hp-well')).bottom,
+					errorUnder: r(field.querySelector('.hp-caption, p:last-child')).top >= r(field.querySelector('.hp-well')).bottom,
+					chips: chips.querySelectorAll('li').length
+				};
+			});
+			if (!g.chipsUnder || !g.errorUnder || g.chips !== 2) throw new Error('hang: ' + JSON.stringify(g));
+		});
+		await c.step('label names the bar as a group; without it the bar has no role', async () => {
+			const beside = await read('beside');
+			const above = await read('above');
+			if (beside.role !== 'group' || beside.label !== 'Filters' || above.role !== null) throw new Error(JSON.stringify({ beside: [beside.role, beside.label], above: above.role }));
+			if ((await page.getByRole('group', { name: 'Filters', exact: true }).count()) !== 1) throw new Error('no group named Filters');
+		});
+	},
+
 	// Section and Status: what only the shipped package proves (the compiled CSS in dist/, the
 	// context that <Motion paused> sets, the shipped types). Colours are compared with a token read
 	// through a probe element whose colour is set through the CSSOM, which the policy allows.
@@ -2475,6 +2562,16 @@ const drivers = {
 			const regions = await page.getByRole('region', { name: 'Wide files', exact: true }).count();
 			const groups = await page.getByRole('group', { name: 'Wide files', exact: true }).count();
 			if (regions !== 1 || groups !== 1) throw new Error(`regions ${regions}, groups ${groups}`);
+		});
+		await c.step('a LoadRegion right before or after a section sits 48px from it, loading or loaded', async () => {
+			const g = await page.evaluate(() => {
+				const [summary, after] = document.querySelectorAll('#loading > section');
+				const [loaded, loading] = document.querySelectorAll('#loading > .hp-load-region');
+				const r = (n) => n.getBoundingClientRect();
+				return [r(loaded).top - r(summary).bottom, r(after).top - r(loaded).bottom, r(loading).top - r(after).bottom].map(Math.round);
+			});
+			c.info('section and region gaps: ' + g.join(', '));
+			if (g.some((d) => d !== 48)) throw new Error('gaps ' + g.join(', '));
 		});
 	},
 
@@ -2738,6 +2835,16 @@ const drivers = {
 			await c.press(page.getByRole('button', { name: /close|dismiss/i }).first());
 			await wait(400);
 			if ((await page.locator('.hp-notice').count()) !== n - 1) throw new Error('close button did not remove the notice');
+		});
+		await c.step('12px under a notice that something follows; none under the last child', async () => {
+			const g = await page.evaluate(() => {
+				const [first, last] = document.querySelectorAll('#over > .hp-notice');
+				return {
+					gap: Math.round(document.getElementById('over-text').getBoundingClientRect().top - first.getBoundingClientRect().bottom),
+					last: getComputedStyle(last).marginBottom
+				};
+			});
+			if (g.gap !== 12 || g.last !== '0px') throw new Error('notice spacing: ' + JSON.stringify(g));
 		});
 	},
 

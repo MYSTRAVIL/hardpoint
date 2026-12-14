@@ -24,6 +24,8 @@ The attention steps (`buttons`, 0.8.0): `attention` sets `data-attention` and on
 
 `menulast` (0.9.0, omp-remote's probe) mounts an anchored Menu whose anchor is the page's only tabbable control. Opened by ArrowDown, Tab and Shift+Tab each close the menu and return focus to the anchor, at both viewports.
 
+`filterbar` (0.11.0, topic-map's Radar request) mounts three FilterBars: fields with `labelBeside="medium"` and a Checkbox; a search box, a select, a Slider with its label above, a Switch and a Button; and a ChipField with chips, a TextField with an error, a select and a Checkbox. In every row of each bar the controls' centres (a field's well, a Checkbox box, a Switch track, a Slider's track area, a Button) lie within 1px of each other, at both viewports, and at 1440px each bar is one row. Controls sit 24px apart, rows 12px apart, and the next block starts 24px under the bar. The `labelBeside` labels sit beside their wells at 1440px and above them at 390px. The chips and the error hang under their own well. `label` makes the bar a group of that name; without it the bar has no role. `section` also checks that a LoadRegion right before or after a Section sits 48px from it, loading or loaded, and `notice` that a Notice keeps 12px under it when something follows it, and no margin as the last child.
+
 The policy (`vite.config.js`, `preview.headers`) is omp-remote's production policy:
 
 ```

@@ -14,6 +14,9 @@
 .low-chart {
 	--bar-chart-height: 96px;
 }
+.bar-slider {
+	width: 12rem;
+}
 .wide-spark {
 	--sparkline-width: 300px;
 	--sparkline-height: 48px;

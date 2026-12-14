@@ -1,6 +1,6 @@
 <script lang="ts">
 	import LabelsTable from '../../LabelsTable.svelte';
-	import { Button, Notice } from '#lib';
+	import { Button, KeyValueList, Notice, Section } from '#lib';
 
 	// A notice the user may close: the app removes it, and puts it back for the demo.
 	let closable = $state(true);
@@ -89,6 +89,12 @@
 				black fill keeps the text readable.
 			</li>
 			<li>
+				A notice keeps 12px under it when anything follows it in its container: the block it is about,
+				or the next notice. The last child of a container gets no space, so a notice at the end of a
+				Section body adds none. The margin has no specificity: an app that stacks its notices with a gap
+				of its own sets <code>margin: 0</code> on them with any rule.
+			</li>
+			<li>
 				<code>ref</code> binds the root <code>div</code>. <code>id</code>, <code>class</code>,
 				<code>role</code> and other attributes go to it.
 			</li>
@@ -160,6 +166,27 @@
 				{/snippet}
 			</Notice>
 		</div>
+	</section>
+
+	<section aria-labelledby="over">
+		<h2 id="over" class="hp-section-title">Over the content it is about</h2>
+		<p class="lede">
+			An action failed, so a notice sits at the top of the section body, 12px over the details it is
+			about. Nothing else spaces it.
+		</p>
+		<Section title="Project" titleAs="h3" role="none">
+			{#snippet actions()}
+				<Button onclick={() => {}}>Archive</Button>
+			{/snippet}
+			<Notice tone="danger" title="Couldn’t archive the project">Check your connection, then try again.</Notice>
+			<KeyValueList
+				items={[
+					{ key: 'Owner', value: 'Lena Fischer' },
+					{ key: 'Files', value: '38' },
+					{ key: 'Created', value: '2026-11-02' }
+				]}
+			/>
+		</Section>
 	</section>
 
 	<section aria-labelledby="rich">
@@ -350,18 +377,23 @@
 		color: var(--muted);
 	}
 
-	.stack {
-		display: grid;
-		gap: var(--space-4);
-		justify-items: start;
+	/* Notices space themselves: 12px under each one that something follows.
+	   A button that something follows keeps the same space. */
+	.stack,
+	.narrow {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
 	}
-	.stack > :global(.hp-notice) {
-		justify-self: stretch;
+	.stack > :global(.hp-notice),
+	.narrow > :global(.hp-notice) {
+		align-self: stretch;
+	}
+	.stack > :global(.hp-button:not(:last-child)) {
+		margin-bottom: var(--space-3);
 	}
 
 	.narrow {
-		display: grid;
-		gap: var(--space-4);
 		max-width: 20rem;
 	}
 </style>

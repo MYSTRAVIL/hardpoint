@@ -2,6 +2,19 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.11.0 (2026-12-14)
+
+topic-map's three requests from its Radar page: a filter bar, sections spaced through a LoadRegion, and space under a Notice. Nothing is renamed or removed. Two changes show in every app: a Notice that something follows now keeps 12px under it, and a MultiSelect is at least 196px wide on touch and 160px with a mouse.
+
+- **Added**:
+  - `FilterBar`: the filter controls over a list on one row that wraps, with 24px between controls, 12px between rows and 24px to the block after the bar (at no specificity, so an app's own margin wins). Every control lines up on the box of a field. A field whose label sits above its box starts at the top of its row. While any field in the bar shows its label above, a field with its label beside its box or hidden, a Button and an app's wrapper start one label line lower. A Checkbox or a Switch that is a direct child sits centred on the box. A Slider's track area is one control high in the bar, and a Slider with its label above sets its value on the label's 16px line, so its label and track line up with the fields'. A hint, an error or a ChipField's chips hang under their own box and move nothing else. The bar sets no widths. `label` makes the root a `role="group"` of that name. Type `FilterBarProps`.
+  - LoadRegion's status line carries the class `hp-load-region-status`.
+- **Changed**:
+  - A LoadRegion right before or after a Section sits 48px from it, as sections do. Before, a region after a section touched it.
+  - `Notice`: a notice that anything follows in its container keeps 12px under it (`margin-block-end`, at no specificity). A notice that is the last child keeps none. An app that stacks notices in a flex or grid column with a gap of its own now gets the gap plus 12px between them: set `margin: 0` on those notices with any rule, or drop the gap.
+  - `MultiSelect`: the field is at least 196px wide on touch and 160px with a mouse (was 136px), whether or not something is chosen. In a field at its minimum, the clear button that a chosen value shows covered the middle of the field, so a tap there cleared the choice instead of opening the list (found by the audit on a 136px MultiSelect in a filter bar). An app that set a narrower width gets the new minimum.
+  - Docs: `/components/filter-bar` is new; the Section page shows sections that load after the first, and the Notice page a notice over the content it is about.
+
 ## 0.10.0 (2026-12-03)
 
 More motion everywhere (the user's decision of 2026-11-27 for every app): page changes, items arriving and leaving, presses and toggles get short motion. Nothing is renamed or removed. Three changes can reach an app's tests or types: Notice's close button now calls `onclose` after its fade, `Timeline` is generic, and a pressed compact control shrinks through the CSS `scale` property.

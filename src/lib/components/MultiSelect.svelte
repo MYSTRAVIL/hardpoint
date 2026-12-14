@@ -1062,10 +1062,15 @@
 
 	/* The trigger is base.css's well in Select's look; its wrapper draws the
 	   chevron. The wrapper is the grid item, so it holds the width and the
-	   minimum. */
+	   minimum. The minimum keeps the clear button off the middle of the
+	   field, where a press or a tap opens the list: the button ends 32px
+	   from the right edge and is one control wide, and a hit-target square
+	   around the middle must stay clear of it. That is 196px on touch and
+	   160px with a mouse. It holds while nothing is chosen too, so a short
+	   choice never widens the field. */
 	.hp-multi-select-field {
 		width: 100%;
-		min-width: 136px;
+		min-width: max(136px, 2 * (var(--space-8) + var(--control-height)) + var(--hit-target));
 	}
 	.hp-multi-select-trigger {
 		display: flex;

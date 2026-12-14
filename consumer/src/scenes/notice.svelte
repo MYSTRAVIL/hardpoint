@@ -19,4 +19,9 @@
 	<Notice tone="ok">Without a title: {text}</Notice>
 	<Notice tone="danger" role="alert">{text} {n}</Notice>
 	<Button onclick={() => { n++; text = 'Updated'; }}>Change text</Button>
+	<div id="over">
+		<Notice tone="danger" title="Could not archive">Try again.</Notice>
+		<p id="over-text">Details of the project.</p>
+		<Notice title="Last in its container">Nothing follows it.</Notice>
+	</div>
 </main>

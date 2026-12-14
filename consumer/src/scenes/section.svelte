@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Pagination, Section, Status, Table, type Column } from '@mystravil/hardpoint';
+	import { Button, LoadRegion, Pagination, Section, Skeleton, Status, Table, type Column } from '@mystravil/hardpoint';
 
 	type Row = { id: string; name: string; owner: string };
 	const rows: Row[] = [
@@ -40,5 +40,17 @@
 		<Section title="Wide files">
 			<Table label="Wide files" {rows} {columns} key="id" wide />
 		</Section>
+	</div>
+	<div id="loading">
+		<Section title="Summary"><p>Shown at once.</p></Section>
+		<LoadRegion loading={false} status="Activity loaded">
+			{#snippet placeholder()}<Skeleton lines={2} />{/snippet}
+			<Section title="Activity"><p>Loaded.</p></Section>
+		</LoadRegion>
+		<Section title="After the region"><p>Follows a region.</p></Section>
+		<LoadRegion loading status="Loading the storage">
+			{#snippet placeholder()}<Skeleton lines={2} />{/snippet}
+			<Section title="Storage"><p>Never shows.</p></Section>
+		</LoadRegion>
 	</div>
 </main>

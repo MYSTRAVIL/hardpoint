@@ -72,6 +72,7 @@ export { formatDateTime, isDateTimePreference, dateTimePreferences, type DateTim
 export { reloading, skeletonDelayMs, skeletonHoldMs, type Loadable, type PendingClock, type PendingSchedule, type PendingTime } from './pending.js';
 export { delayed, type Delayed, type DelayedOptions } from './delayed.svelte.js';
 export { default as Section, type SectionProps, type SectionTitleElement } from './components/Section.svelte';
+export { default as FilterBar, type FilterBarProps } from './components/FilterBar.svelte';
 export { default as Status, type StatusProps, type StatusTone } from './components/Status.svelte';
 export { default as BarChart, type BarChartColor, type BarChartItem, type BarChartProps, type BarChartSeries, type BarChartTone } from './components/BarChart.svelte';
 export { default as Sparkline, type SparklineColor, type SparklineProps, type SparklineTone } from './components/Sparkline.svelte';

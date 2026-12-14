@@ -60,6 +60,7 @@ export const groups: IndexGroup[] = [
 			{ href: '/components/settings-layout', title: 'Settings layout', desc: 'Settings in categories: a list beside the open category when the layout has room; on phones the list opens one category at a time, with a back control.' },
 			{ href: '/components/dialog', title: 'Dialog', desc: 'A centred dialog from 600px; a bottom sheet that swipes down to close, or a full-screen form, on phones.' },
 			{ href: '/components/section', title: 'Section', desc: 'A block of a page with no frame: a title, meta and actions in a head row, a body a table can bleed across, and a foot; spaced, not boxed.' },
+			{ href: '/components/filter-bar', title: 'Filter bar', desc: 'Filter controls over a list on one row that wraps; every control lines up on the box of a field, with the labels above the boxes or beside them.' },
 			{ href: '/components/tag', title: 'Tag', desc: 'A small solid block with a caps label that names the block below it.' },
 			{ href: '/components/chip', title: 'Chip', desc: 'A value as written in an outlined block: a link with a count, a tentative form, a category edge, a remove button.' },
 			{ href: '/components/key-value-list', title: 'Key-value list', desc: 'Caps labels beside mono values, no lines; each label stacks over its value on phones.' },

@@ -234,7 +234,8 @@ async function refetch() {
 				<code>loading</code> is true it shows its <code>placeholder</code> snippet, the skeletons; then its
 				children: the content, or its empty or error state. Attributes and <code>class</code> go to the
 				region. Keep the layout inside the snippets, each in its own container with no outer margin: during
-				a fade the two lie on top of each other in boxes of their own.
+				a fade the two lie on top of each other in boxes of their own. A region right before or after a
+				Section sits 48px from it, as sections do.
 			</li>
 			<li>
 				<strong>Blocks only while waiting.</strong> A <code>Skeleton</code> shows nothing for 300ms

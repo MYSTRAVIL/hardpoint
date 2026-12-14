@@ -203,7 +203,7 @@
 	the region, `div.hp-load-region` (`tabindex="-1"`), which carries
 	`data-holding` during a hold and `data-revealing` during a reveal.
 -->
-<p class="hp-visually-hidden" role="status">{status}</p>
+<p class="hp-visually-hidden hp-load-region-status" role="status">{status}</p>
 <div
 	{...rest}
 	bind:this={ref}

@@ -4,6 +4,8 @@
 	import Pagination from '#lib/components/Pagination.svelte';
 	import Section from '#lib/components/Section.svelte';
 	import Status from '#lib/components/Status.svelte';
+	import LoadRegion from '#lib/components/LoadRegion.svelte';
+	import Skeleton from '#lib/components/Skeleton.svelte';
 	import Table, { type Column, type TableMark } from '#lib/components/Table.svelte';
 
 	type Sync = 'Synced' | 'Queued' | 'Failed' | 'Local only';
@@ -27,6 +29,14 @@
 	];
 
 	let page = $state(1);
+
+	// The demo's second load: the sections after the first one load again for
+	// 1.2s, so the skeletons show and the spacing can be seen in both states.
+	let loadingMore = $state(false);
+	function reload() {
+		loadingMore = true;
+		setTimeout(() => (loadingMore = false), 1200);
+	}
 
 	const details = [
 		{ key: 'Plan', value: 'Team' },
@@ -73,7 +83,9 @@
 			<li>
 				Sections stack 48px apart through <code>.hp-section + .hp-section</code>. That is four times the
 				12px between a head and its body, so the page groups by space (the gap between groups is at least
-				twice the gap within one). An app that wants other spacing sets its own margin.
+				twice the gap within one). A LoadRegion right before or after a section is spaced as a section,
+				because it usually holds the next sections of the page. An app that wants other spacing sets its
+				own margin.
 			</li>
 			<li>
 				The root is a <code>section</code> named by its title. <code>ref</code> binds it; <code>id</code>,
@@ -142,6 +154,33 @@
 					<span>This cannot be undone.</span>
 				{/snippet}
 			</Section>
+		</div>
+	</section>
+
+	<section aria-labelledby="loading">
+		<h2 id="loading" class="hp-section-title">Sections that load after the first</h2>
+		<p class="lede">
+			The first section shows at once; a LoadRegion after it holds the sections that wait on the network.
+			The region sits 48px under the section, as another section would, while it loads and after.
+		</p>
+		<div class="stackbox">
+			<Section title="Summary" meta="Shown at once">
+				{#snippet actions()}
+					<Button variant="tertiary" onclick={reload}>Reload</Button>
+				{/snippet}
+				<p class="text">38 files, 14 members.</p>
+			</Section>
+			<LoadRegion loading={loadingMore} status={loadingMore ? 'Loading the activity' : 'Activity loaded'}>
+				{#snippet placeholder()}
+					<Skeleton lines={4} />
+				{/snippet}
+				<Section title="Activity" meta="This week">
+					<p class="text">Lena Fischer uploaded 4 files. Omar Haddad renamed a folder.</p>
+				</Section>
+				<Section title="Storage" meta="2.3 GB of 10 GB">
+					<p class="text">Photos take the most room.</p>
+				</Section>
+			</LoadRegion>
 		</div>
 	</section>
 
