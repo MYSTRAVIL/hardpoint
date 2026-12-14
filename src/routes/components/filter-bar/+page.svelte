@@ -77,6 +77,11 @@
 		{ value: 'month', label: 'This month' }
 	];
 	let exact = $state(true);
+
+	let drawerState = $state('any');
+	let drawerKind = $state<string[]>([]);
+	let drawerTeam = $state<string[]>(['web']);
+	let drawerOwner = $state('');
 </script>
 
 <svelte:head>
@@ -119,7 +124,7 @@
 			<li>
 				The bar sets no widths. Size a control with a class of the app’s on it, or a wrapper around it,
 				such as <code>flex: 1 1 200px; max-width: 360px</code> for a search box. A long label wraps and
-				moves its own box down.
+				moves its own box down. Filters in a drawer or a panel go in a grid instead (below).
 			</li>
 			<li>
 				RadioGroup and CheckboxGroup are lists, not bar controls; a NativeSelect or a MultiSelect takes
@@ -192,6 +197,24 @@
 		<p class="text">Lists 3 videos.</p>
 	</section>
 
+	<section aria-labelledby="grid">
+		<h2 id="grid" class="hp-section-title">Fields in a grid</h2>
+		<p class="lede">
+			Filters in a drawer or a panel go in a grid. Size its columns from <code>--field-min-width</code>,
+			the widest minimum of any field: 160px with a mouse and 196px on touch. No field is then wider than
+			its column, and the grid never pushes the page sideways.
+		</p>
+		<p class="snippet">
+			<code>grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-min-width)), 1fr));</code>
+		</p>
+		<div class="field-grid" role="group" aria-label="Drawer filters">
+			<NativeSelect label="State" items={states} bind:value={drawerState} />
+			<MultiSelect label="Kind" items={kinds} placeholder="Any" bind:value={drawerKind} />
+			<MultiSelect label="Team" items={teams} placeholder="Any" bind:value={drawerTeam} />
+			<TextField label="Owner" placeholder="Name" bind:value={drawerOwner} />
+		</div>
+	</section>
+
 	<section aria-labelledby="a11y">
 		<h2 id="a11y" class="hp-section-title">Accessibility</h2>
 		<ul class="notes">
@@ -230,6 +253,22 @@
 
 	code {
 		font-size: 0.875em;
+	}
+
+	.snippet {
+		margin: 0 0 var(--space-5);
+	}
+	.snippet > code {
+		display: block;
+		padding: var(--space-3) var(--space-4);
+		background: var(--surface-raised);
+	}
+
+	.field-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--field-min-width)), 1fr));
+		align-items: start;
+		gap: var(--space-3) var(--space-6);
 	}
 
 	.notes {

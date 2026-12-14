@@ -23,6 +23,8 @@ On 2026-12-02 "more motion everywhere" was built (brief, second milestone, step 
 
 On 2026-12-14 topic-map's Radar page sent three requests over Coral, and an unattended session built and released them as 0.11.0 (brief, second milestone, step 3, "Radar requests"): `FilterBar`, a LoadRegion spaced as a Section right before or after one, and 12px under a Notice that something follows. FilterBar knows where a field's label sits from the field's markup (`label.hp-label` as a direct child of the root, `data-label-beside`, Slider's `.hp-slider-line`), so a field that changes those must change FilterBar with it.
 
+The same day topic-map's follow-up from its move to 0.11.0 got the token `--field-min-width` (0.11.1; brief, Tokens): the widest minimum width of any field, for an app's grid of fields. MultiSelect's minimum reads it, so a field that needs a wider minimum raises the token in `tokens.css`, and every grid sized from it follows.
+
 ## Commands
 
 - `npm run dev`: dev server. Run it as a managed service and stop it by PID, never by process name.

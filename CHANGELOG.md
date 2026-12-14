@@ -2,6 +2,15 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.11.1 (2026-12-14)
+
+topic-map's follow-up from its move to 0.11.0: a token for the minimum width of a field, so an app sizes a grid of fields without copying MultiSelect's formula. Nothing changes on screen.
+
+- **Added**:
+  - The token `--field-min-width`: the widest minimum width of any field, which is MultiSelect's (160px with a mouse, 152px in compact density, 196px on touch; Select, NativeSelect and Combobox stop at 136px). Size a grid of fields from it, such as `repeat(auto-fill, minmax(min(100%, var(--field-min-width)), 1fr))`, and no field is wider than its column. It follows `--control-height` and `--hit-target`, in a `data-density="compact"` subtree too. Read it and never set it: MultiSelect's minimum reads it.
+- **Changed**:
+  - Docs: the filter bar page shows filters in a grid sized from the token.
+
 ## 0.11.0 (2026-12-14)
 
 topic-map's three requests from its Radar page: a filter bar, sections spaced through a LoadRegion, and space under a Notice. Nothing is renamed or removed. Two changes show in every app: a Notice that something follows now keeps 12px under it, and a MultiSelect is at least 196px wide on touch and 160px with a mouse.

@@ -1067,10 +1067,12 @@
 	   from the right edge and is one control wide, and a hit-target square
 	   around the middle must stay clear of it. That is 196px on touch and
 	   160px with a mouse. It holds while nothing is chosen too, so a short
-	   choice never widens the field. */
+	   choice never widens the field. The formula is --field-min-width in
+	   tokens.css, the widest minimum of any field, so a grid an app sizes
+	   from that token always fits this field. */
 	.hp-multi-select-field {
 		width: 100%;
-		min-width: max(136px, 2 * (var(--space-8) + var(--control-height)) + var(--hit-target));
+		min-width: var(--field-min-width);
 	}
 	.hp-multi-select-trigger {
 		display: flex;

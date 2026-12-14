@@ -316,6 +316,20 @@
 	}
 }
 
+/* The widest minimum width of any field, for an app's grid of fields:
+   repeat(auto-fill, minmax(min(100%, var(--field-min-width)), 1fr)).
+   It is MultiSelect's minimum, which keeps the clear button off the middle
+   of the field (see MultiSelect): 160px with a mouse, 152px in compact
+   density, 196px on touch. Select, NativeSelect and Combobox stop at 136px.
+   MultiSelect reads this token, so the two cannot drift; a field that
+   needs more raises it here. Read it, never set it. A custom property
+   resolves its var()s where it is declared, so a compact subtree declares
+   it again, or it would inherit the root's control height. */
+:root,
+[data-density='compact'] {
+	--field-min-width: max(136px, 2 * (var(--space-8) + var(--control-height)) + var(--hit-target));
+}
+
 @media (min-width: 600px) {
 	:root {
 		--gutter: 24px;
