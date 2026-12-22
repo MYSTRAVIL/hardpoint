@@ -4,12 +4,13 @@ Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises th
 
 ## 0.12.0 (2026-12-22)
 
-omp-remote's request: highlighted listings and readable diffs in rendered markdown. Nothing is renamed or removed, and nothing an app shows today changes.
+omp-remote's request: highlighted listings and readable diffs in rendered markdown. Nothing is renamed or removed.
 
 - **Added**:
   - `CodeBlock`: a listing inside an `.hp-prose` container, in the prose code block's box. `lang` takes a markdown fence's language: comments are muted and keywords heavier, in the two inks, for the common languages; an unknown one shows plain. `lang="diff"` tints added and removed lines in the status colours from edge to edge and mutes the headers. `title` puts a line over the listing, such as its file. `oncopy` shows the copy button; the app writes to the clipboard and says so.
   - The classes `hp-code-comment`, `hp-code-keyword`, `hp-code-add`, `hp-code-del` and `hp-code-meta` in `base.css`, for a renderer that makes its own markup, and `hp-prose-code-title`.
 - **Changed**:
+  - A `.hp-prose-code` box without a copy button keeps no empty column at its end.
   - Docs: the prose page shows `CodeBlock`.
 
 ## 0.11.1 (2026-12-14)

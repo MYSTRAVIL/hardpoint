@@ -651,6 +651,10 @@ body {
 	font-size: 0.8125em;
 	line-height: calc(20 / 13);
 }
+/* A box without the button (CodeBlock without oncopy) keeps no column for it. */
+:where(.hp-prose .hp-prose-code:not(:has(> .hp-prose-copy))) > :where(pre, .hp-prose-code-title) {
+	margin-inline-end: 0;
+}
 
 /* What CodeBlock marks in a listing, in the two inks: comments muted,
    keywords heavier (Geist Mono keeps its width at every weight). A diff's
