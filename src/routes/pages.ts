@@ -94,7 +94,7 @@ export const groups: IndexGroup[] = [
 			{ href: '/components/toast', title: 'Toast', desc: 'A short confirmation at the bottom of the screen, one at a time; it goes away on its own and may carry one action, such as Undo.' },
 			{ href: '/components/notice', title: 'Notice', desc: 'A persistent message in the page flow: a title, text and up to two actions, with an optional close button; it stays until the app removes it.' },
 			{ href: '/components/status', title: 'Status', desc: 'A square mark and a label in a line of text: a status hue where the value means a status, an untoned mark otherwise; live work pulses slowly and the app can pause it.' },
-			{ href: '/components/prose', title: 'Prose', desc: 'A class for rendered markdown: headings, lists, quotes, code blocks with an optional copy button, and tables that scroll inside their own box.' },
+			{ href: '/components/prose', title: 'Prose', desc: 'A class for rendered markdown: headings, lists, quotes, code blocks with highlighting and an optional copy button, diffs, and tables that scroll inside their own box.' },
 			{ href: '/components/pagination', title: 'Pagination', desc: 'Square titanium steps beside a mono page figure; a step at an end disables itself; 44px steps on touch.' },
 		]
 	}

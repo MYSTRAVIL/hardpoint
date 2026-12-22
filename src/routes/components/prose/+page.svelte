@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button } from '#lib';
+	import { Button, CodeBlock } from '#lib';
 	import { staircase } from '../../staircase';
 
 	// Long text for the samples is a constant: braces in the markup below would
@@ -13,6 +13,22 @@
 	}
 	return sum;
 }`;
+	const highlighted = `// The items that are ready, by name.
+export function ready(items: Item[]): string[] {
+	const names = items.filter((item) => item.state === 'ready').map((item) => item.name);
+	return names.sort(); /* in place */
+}`;
+	const diff = `--- a/src/total.ts
++++ b/src/total.ts
+@@ -1,5 +1,5 @@
+ function total(items) {
+-	let sum = 0;
+-	for (const item of items) sum += item.count;
++	const sum = items.filter((item) => item.state === 'ready').reduce((all, item) => all + item.count, 0);
+ 	return sum;
+ }`;
+	const codeBlockUse = `<CodeBlock code={token.text} lang={token.lang} oncopy={copy} />
+<CodeBlock code={patch} lang="diff" title="src/total.ts" />`;
 	const wrapperMarkup = `<div class="hp-prose-code">
 	<pre tabindex="0"><code>…</code></pre>
 	<Button class="hp-prose-copy" variant="tertiary" icon aria-label="Copy code">…</Button>
@@ -137,6 +153,37 @@
 		<div class="hp-prose listing">
 			<pre><code>{wrapperMarkup}</code></pre>
 			<pre><code>{tableMarkup}</code></pre>
+		</div>
+	</section>
+
+	<section aria-labelledby="codeblock">
+		<h2 id="codeblock" class="hp-section-title">CodeBlock</h2>
+		<p class="lede">
+			An app that draws its markdown itself uses <code>CodeBlock</code> for a listing: the box, the copy
+			button and the highlighting in one component, inside an <code>hp-prose</code> container.
+		</p>
+		<ul class="notes">
+			<li>
+				<code>lang</code> takes what a markdown fence names. Comments are muted and keywords heavier: two
+				inks and no hue. A language it does not know shows plain.
+			</li>
+			<li>
+				<code>diff</code> tints added and removed lines in the status colours, over the signs that already
+				say it, and mutes its headers.
+			</li>
+			<li>
+				<code>oncopy</code> shows the copy button. The app writes to the clipboard and says so.
+			</li>
+			<li>
+				A renderer that makes its own markup can use the classes: <code>hp-code-comment</code>,
+				<code>hp-code-keyword</code>, and one <code>hp-code-add</code>, <code>hp-code-del</code> or
+				<code>hp-code-meta</code> around each line of a diff, its line break included.
+			</li>
+		</ul>
+		<div class="hp-prose listing">
+			<CodeBlock code={codeBlockUse} lang="svelte" />
+			<CodeBlock code={highlighted} lang="ts" oncopy={(code) => copy('codeblock', code)} />
+			<CodeBlock code={diff} lang="diff" title="src/total.ts" oncopy={(code) => copy('codeblock', code)} />
 		</div>
 	</section>
 
@@ -389,5 +436,8 @@
 	}
 	.listing {
 		max-width: var(--measure);
+	}
+	.notes + .listing {
+		margin-block-start: var(--space-6);
 	}
 </style>

@@ -1,5 +1,5 @@
 <script>
-	import { Button } from '@mystravil/hardpoint';
+	import { Button, CodeBlock } from '@mystravil/hardpoint';
 	let copied = $state(0);
 </script>
 
@@ -27,6 +27,8 @@ function long() &#123; return 'a line that is much longer than the column so tha
 				<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M5 5h8v8H5zM3 11V3h8" /></svg>
 			</Button>
 		</div>
+		<CodeBlock code={"// note\nconst answer = 42;"} lang="ts" oncopy={() => copied++} copyLabel="Copy listing" />
+		<CodeBlock code={"-old line\n+new line that is much longer than the column so that the block has to scroll sideways\n same"} lang="diff" title="src/answer.ts" />
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="hp-prose-scroll" tabindex="0">
 			<table>

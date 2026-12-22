@@ -29,6 +29,7 @@ export { default as Dialog, type DialogActionsSnippetProps, type DialogProps, ty
 export { default as Tag, type TagElement, type TagProps } from './components/Tag.svelte';
 export { default as Chip, type ChipCategory, type ChipProps } from './components/Chip.svelte';
 export { default as KeyValueList, type KeyValueItem, type KeyValueListProps } from './components/KeyValueList.svelte';
+export { default as CodeBlock, type CodeBlockProps } from './components/CodeBlock.svelte';
 export { default as Timeline, type TimelineEvent, type TimelineProps, type TimelineTone } from './components/Timeline.svelte';
 export { default as MediaFrame, type MediaFrameProps } from './components/MediaFrame.svelte';
 export { default as MediaImage, type MediaImageProps } from './components/MediaImage.svelte';

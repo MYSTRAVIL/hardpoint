@@ -25,6 +25,8 @@ On 2026-12-14 topic-map's Radar page sent three requests over Coral, and an unat
 
 The same day topic-map's follow-up from its move to 0.11.0 got the token `--field-min-width` (0.11.1; brief, Tokens): the widest minimum width of any field, for an app's grid of fields. MultiSelect's minimum reads it, so a field that needs a wider minimum raises the token in `tokens.css`, and every grid sized from it follows.
 
+On 2026-12-22 omp-remote's session, on the user's go-ahead, built `CodeBlock` and the `hp-code-*` classes (highlighted listings and tinted diffs in prose, two inks and no hue; brief, Prose styles) and released them as 0.12.0.
+
 ## Commands
 
 - `npm run dev`: dev server. Run it as a managed service and stop it by PID, never by process name.

@@ -642,6 +642,43 @@ body {
 	inset-block-start: var(--space-1);
 	inset-inline-end: var(--space-1);
 }
+/* A line over the listing: its file, a caption. It leaves the button's column too. */
+:where(.hp-prose .hp-prose-code-title) {
+	margin-inline-end: calc(var(--control-height) + var(--space-2));
+	padding: var(--space-3) var(--space-3) 0;
+	color: var(--muted);
+	font-family: var(--mono);
+	font-size: 0.8125em;
+	line-height: calc(20 / 13);
+}
+
+/* What CodeBlock marks in a listing, in the two inks: comments muted,
+   keywords heavier (Geist Mono keeps its width at every weight). A diff's
+   added and removed lines take the status colours as a tint from edge to
+   edge, over the signs that already say it, so colour is never alone; its
+   headers are muted. The listing is as wide as its longest line, so a tint
+   does not stop where the box does. */
+:where(.hp-prose) :where(.hp-code-comment, .hp-code-meta) {
+	color: var(--muted);
+}
+:where(.hp-prose) :where(.hp-code-keyword) {
+	font-weight: 600;
+}
+:where(.hp-prose pre) :where(code:has(> .hp-code-add, > .hp-code-del)) {
+	display: inline-block;
+	min-width: 100%;
+}
+:where(.hp-prose) :where(.hp-code-add, .hp-code-del, .hp-code-meta) {
+	display: block;
+	margin-inline: calc(-1 * var(--space-3));
+	padding-inline: var(--space-3);
+}
+:where(.hp-prose) :where(.hp-code-add) {
+	background: color-mix(in srgb, var(--ok) 14%, transparent);
+}
+:where(.hp-prose) :where(.hp-code-del) {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
 
 /* Tables. The header band is --surface-band with cells as written, never
    caps. Cells are Geist, not Geist Mono: they hold words. Text that wraps
