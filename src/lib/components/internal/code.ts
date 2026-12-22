@@ -317,7 +317,7 @@ function scan(code: string, family: Family): CodeRun[] {
 }
 
 /** A page's script and style, each read in its own language between their tags. */
-const EMBEDDED = /(<(script|style)\b[^>]*>)([^]*?)(?=<\/\2>|$)/gi;
+const EMBEDDED = /(<(script|style)\b[^<>]*>)([^]*?)(?=<\/\2>|$)/gi;
 
 function scanMarkup(code: string): CodeRun[] {
 	const runs: CodeRun[] = [];
