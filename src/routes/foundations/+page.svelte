@@ -19,7 +19,12 @@
 		{ token: '--category-2', role: 'Data category 2, sky', need: 'graphic' },
 		{ token: '--category-3', role: 'Data category 3, blue', need: 'graphic' },
 		{ token: '--category-4', role: 'Data category 4, violet', need: 'graphic' },
-		{ token: '--category-5', role: 'Data category 5, magenta', need: 'graphic' }
+		{ token: '--category-5', role: 'Data category 5, magenta', need: 'graphic' },
+		{ token: '--code-keyword', role: 'Code: keywords and tags', need: 'text' },
+		{ token: '--code-string', role: 'Code: strings', need: 'text' },
+		{ token: '--code-number', role: 'Code: numbers and constants', need: 'text' },
+		{ token: '--code-function', role: 'Code: calls, keys and variables', need: 'text' },
+		{ token: '--code-type', role: 'Code: types', need: 'text' }
 	];
 	const minimum: Record<Need, number> = { text: 4.5, boundary: 3, graphic: 3, none: 0 };
 
@@ -174,8 +179,9 @@
 		<p class="lede">
 			Two inks on the canvas: black in the dark theme, warm paper in the light one. Titanium is the
 			accent; red, yellow and green mean status only. Five category hues mark data categories: chart
-			series, graph nodes, legends, a tag’s category edge. They are never controls or text, and always
-			come with a label or a legend; graphics need 3:1. Ratios are measured on <code>--canvas</code> and
+			series, graph nodes, legends, a tag’s category edge. They are never controls, and always
+			come with a label or a legend; graphics need 3:1. Five code hues, tuned for text, tell the parts of a
+			listing apart. A hue helps the reader and never carries the meaning alone. Ratios are measured on <code>--canvas</code> and
 			on <code>--surface-hover</code>.
 		</p>
 		<div class="colour-rows" role="table" aria-label="Colour tokens">

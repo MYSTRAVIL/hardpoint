@@ -49,8 +49,9 @@
 	--ok: #35c46b; /* done, success, online */
 
 	/* Categories (2026-11-18): data categories only (chart series, graph
-	   nodes, legends, a tag's category edge), never controls or text, and
-	   always with a label or a legend. Five hues between green and red,
+	   nodes, legends, a tag's category edge), never controls, and always
+	   with a label or a legend. Too faint for text in the light theme: text
+	   in a hue gets a token of its own, as code below. Five hues between green and red,
 	   clear of the three status hues; at least 3:1 on --canvas, and every
 	   pair stays apart under protan, deutan and tritan simulation. */
 	--category-1: #4ec2c2; /* teal, 9.8:1 */
@@ -58,6 +59,16 @@
 	--category-3: #6588f5; /* blue, 6.4:1 */
 	--category-4: #c09cfd; /* violet, 9.4:1 */
 	--category-5: #b965a8; /* magenta, 5.5:1 */
+
+	/* Code (2026-12-22): the kinds a reader tells apart in a listing. Text,
+	   so at least 4.5:1 on --canvas and --surface-raised in both themes. The
+	   categories' hues, tuned for text: clear of red, yellow and green, which
+	   mark a diff's lines and a status. Comments are --muted. */
+	--code-keyword: #c09cfd; /* violet, 9.4:1 */
+	--code-string: #4ec2c2; /* teal, 9.8:1 */
+	--code-number: #e08fcf; /* magenta, 9.0:1; constants too */
+	--code-function: #98d6fa; /* sky, 13.3:1; keys and variables too */
+	--code-type: #8aa6ff; /* blue, 9.0:1 */
 
 	/* Glyphs drawn as backgrounds and masks. The chevron is a mask, painted
 	   in --muted. */
@@ -267,6 +278,11 @@
 	--category-3: #1d43b1; /* 7.7:1 */
 	--category-4: #8665db; /* 3.9:1 */
 	--category-5: #87126c; /* 8.3:1 */
+	--code-keyword: #6a45c4; /* 5.9:1 */
+	--code-string: #0a6b65; /* 5.8:1 */
+	--code-number: #9a1a7c; /* 6.9:1 */
+	--code-function: #1f6480; /* 6.0:1 */
+	--code-type: #1d43b1; /* 7.7:1 */
 	--select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23625D55' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
 	--status-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3h14v14H3zM10 9v5M10 6v1' fill='none' stroke='%231C1A17' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
 }
@@ -295,6 +311,11 @@
 		--category-3: #1d43b1;
 		--category-4: #8665db;
 		--category-5: #87126c;
+		--code-keyword: #6a45c4;
+		--code-string: #0a6b65;
+		--code-number: #9a1a7c;
+		--code-function: #1f6480;
+		--code-type: #1d43b1;
 		--select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23625D55' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
 		--status-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 3h14v14H3zM10 9v5M10 6v1' fill='none' stroke='%231C1A17' stroke-width='1.5' stroke-linecap='square'/%3E%3C/svg%3E");
 	}

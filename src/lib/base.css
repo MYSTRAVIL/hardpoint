@@ -445,7 +445,7 @@ body {
    items, so each gap between blocks is at least twice the gap inside one.
 
    The ink is --text, with --muted for markers, quotes and the small
-   headings. Nothing here is a hue. */
+   headings. Only code has hues, the --code-* tokens. */
 
 :where(.hp-prose) {
 	/* In a flex or grid column the box may shrink below a long word. */
@@ -656,17 +656,29 @@ body {
 	margin-inline-end: 0;
 }
 
-/* What CodeBlock marks in a listing, in the two inks: comments muted,
-   keywords heavier (Geist Mono keeps its width at every weight). A diff's
-   added and removed lines take the status colours as a tint from edge to
-   edge, over the signs that already say it, so colour is never alone; its
-   headers are muted. The listing is as wide as its longest line, so a tint
-   does not stop where the box does. */
+/* What CodeBlock marks in a listing: each kind in its --code-* colour,
+   comments muted. The colours help the eye; the text says it all without
+   them. A diff's added and removed lines take the status colours as a tint
+   from edge to edge, over the signs that already say it; its headers are
+   muted. The listing is as wide as its longest line, so a tint does not stop
+   where the box does. */
 :where(.hp-prose) :where(.hp-code-comment, .hp-code-meta) {
 	color: var(--muted);
 }
 :where(.hp-prose) :where(.hp-code-keyword) {
-	font-weight: 600;
+	color: var(--code-keyword);
+}
+:where(.hp-prose) :where(.hp-code-string) {
+	color: var(--code-string);
+}
+:where(.hp-prose) :where(.hp-code-number) {
+	color: var(--code-number);
+}
+:where(.hp-prose) :where(.hp-code-function, .hp-code-property) {
+	color: var(--code-function);
+}
+:where(.hp-prose) :where(.hp-code-type) {
+	color: var(--code-type);
 }
 :where(.hp-prose pre) :where(code:has(> .hp-code-add, > .hp-code-del)) {
 	display: inline-block;

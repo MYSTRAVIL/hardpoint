@@ -14,10 +14,22 @@
 	return sum;
 }`;
 	const highlighted = `// The items that are ready, by name.
-export function ready(items: Item[]): string[] {
+const PAGE_SIZE = 20;
+export async function ready(items: Item[]): Promise<string[]> {
 	const names = items.filter((item) => item.state === 'ready').map((item) => item.name);
-	return names.sort(); /* in place */
+	return names.sort().slice(0, PAGE_SIZE); /* in place */
 }`;
+	const config = `# The server's own settings
+server:
+  host: "127.0.0.1"
+  port: 4317
+  secure: false`;
+	const page = `<scr${''}ipt lang="ts">
+	let count = $state(0);
+</scr${''}ipt>
+
+<!-- One button -->
+<button class="add" onclick={() => count++}>Added {count}</button>`;
 	const diff = `--- a/src/total.ts
 +++ b/src/total.ts
 @@ -1,5 +1,5 @@
@@ -164,8 +176,8 @@ export function ready(items: Item[]): string[] {
 		</p>
 		<ul class="notes">
 			<li>
-				<code>lang</code> takes what a markdown fence names. Comments are muted and keywords heavier: two
-				inks and no hue. A language it does not know shows plain.
+				<code>lang</code> takes what a markdown fence names. Keywords, strings, numbers, calls, types
+				and keys each have a colour, and comments are muted. A language it does not know shows plain.
 			</li>
 			<li>
 				<code>diff</code> tints added and removed lines in the status colours, over the signs that already
@@ -176,13 +188,16 @@ export function ready(items: Item[]): string[] {
 			</li>
 			<li>
 				A renderer that makes its own markup can use the classes: <code>hp-code-comment</code>,
-				<code>hp-code-keyword</code>, and one <code>hp-code-add</code>, <code>hp-code-del</code> or
+				<code>hp-code-keyword</code>, <code>hp-code-string</code>, <code>hp-code-number</code>,
+				<code>hp-code-function</code>, <code>hp-code-type</code>, <code>hp-code-property</code>, and one <code>hp-code-add</code>, <code>hp-code-del</code> or
 				<code>hp-code-meta</code> around each line of a diff, its line break included.
 			</li>
 		</ul>
 		<div class="hp-prose listing">
 			<CodeBlock code={codeBlockUse} lang="svelte" />
 			<CodeBlock code={highlighted} lang="ts" oncopy={(code) => copy('codeblock', code)} />
+			<CodeBlock code={config} lang="yaml" oncopy={(code) => copy('codeblock', code)} />
+			<CodeBlock code={page} lang="svelte" oncopy={(code) => copy('codeblock', code)} />
 			<CodeBlock code={diff} lang="diff" title="src/total.ts" oncopy={(code) => copy('codeblock', code)} />
 		</div>
 	</section>

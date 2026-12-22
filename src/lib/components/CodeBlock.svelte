@@ -34,8 +34,9 @@
 
 <!--
 	A listing inside an `.hp-prose` container, in the prose code block's box:
-	Geist Mono, never wrapped, scrolling sideways. Comments are muted and
-	keywords heavier; a diff tints its added and removed lines in the status
+	Geist Mono, never wrapped, scrolling sideways. Keywords,
+	strings, numbers, calls, types and keys each have a colour (--code-*) and
+	comments are muted; a diff tints its added and removed lines in the status
 	colours, over the +/- signs that already say it. The styles are the
 	`hp-code-*` classes of base.css. The listing takes focus, so a keyboard can
 	scroll it.

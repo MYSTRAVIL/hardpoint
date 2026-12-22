@@ -25,7 +25,7 @@ On 2026-12-14 topic-map's Radar page sent three requests over Coral, and an unat
 
 The same day topic-map's follow-up from its move to 0.11.0 got the token `--field-min-width` (0.11.1; brief, Tokens): the widest minimum width of any field, for an app's grid of fields. MultiSelect's minimum reads it, so a field that needs a wider minimum raises the token in `tokens.css`, and every grid sized from it follows.
 
-On 2026-12-22 omp-remote's session, on the user's go-ahead, built `CodeBlock` and the `hp-code-*` classes (highlighted listings and tinted diffs in prose, two inks and no hue; brief, Prose styles) and released them as 0.12.0.
+On 2026-12-22 omp-remote's session, on the user's go-ahead, built `CodeBlock` and the `hp-code-*` classes (highlighted listings and tinted diffs in prose, two inks and no hue; brief, Prose styles) and released them as 0.12.0. The same day the user loosened the colour rule ("color is a UI/UX tool as well"; brief, Decisions), and 0.13.0 coloured the code with the `--code-*` tokens.
 
 ## Commands
 
@@ -42,7 +42,7 @@ On 2026-12-22 omp-remote's session, on the user's go-ahead, built `CodeBlock` an
 ## Rules that are easy to break
 
 - Style, not replica: no SYS BREACH, MONOLITH branding, logistics content or fake telemetry.
-- Dark is the default; light comes only through `data-theme` on `<html>`. Colours only through tokens, so both themes follow; a new colour token needs a value in all three palette blocks of `tokens.css`. No hue is a brand colour; red, yellow and green mean status only.
+- Dark is the default; light comes only through `data-theme` on `<html>`. Colours only through tokens, so both themes follow; a new colour token needs a value in all three palette blocks of `tokens.css`. Use a hue where it helps the reader tell things apart (status, data categories, code), never as decoration and never alone (the user, 2026-12-22); red, yellow and green mean status only, and no hue is a brand colour.
 - Type: Geist for UI, reading text and numbers (`tabular-nums`); Geist Mono for identifiers and code; Geist Pixel Square only for the wordmark, one display line per screen, the spinner and decode noise, at multiples of 26.32 px.
 - Phones are required: 44 px targets on coarse pointers, 16 px inputs, safe areas, `dvh`, sheets on compact widths.
 - Motion is `quiet` by default. `expressive` is opt-in and only for infrequent moments. Honour reduced motion.

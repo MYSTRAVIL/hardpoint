@@ -2,6 +2,17 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.13.0 (2026-12-22)
+
+Code in colour: the user's decision that colour is a tool wherever it helps the reader. Nothing is renamed or removed. Listings in `CodeBlock` look different in every app.
+
+- **Added**:
+  - The tokens `--code-keyword`, `--code-string`, `--code-number`, `--code-function` and `--code-type`, at 5.8:1 or more on `--canvas` in both themes.
+  - The classes `hp-code-string`, `hp-code-number`, `hp-code-function`, `hp-code-type` and `hp-code-property` in `base.css`.
+- **Changed**:
+  - `CodeBlock`: keywords, strings, numbers, calls, types and keys each have a colour; keywords are no longer heavier. Comments stay muted and diffs stay as they were. The script and style of an HTML, Svelte or Vue listing are read in their own language. A listing over 60,000 characters shows plain.
+  - The colour rule in the docs: a hue is welcome where it tells things apart, never as decoration and never alone; red, yellow and green still mean status only.
+
 ## 0.12.0 (2026-12-22)
 
 omp-remote's request: highlighted listings and readable diffs in rendered markdown. Nothing is renamed or removed.

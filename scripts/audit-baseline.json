@@ -290,14 +290,14 @@
     "1440x900 fine, light": {"texts":114,"targets":7,"overlays":0,"overlayTexts":0,"overlayTargets":0}
   },
   "/components/prose": {
-    "320x640 touch, dark": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "390x844 touch, dark": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "768x1024 touch, dark": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "1440x900 fine, dark": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "320x640 touch, light": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "390x844 touch, light": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "768x1024 touch, light": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "1440x900 fine, light": {"texts":182,"targets":18,"overlays":0,"overlayTexts":0,"overlayTargets":0}
+    "320x640 touch, dark": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "390x844 touch, dark": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "768x1024 touch, dark": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "1440x900 fine, dark": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "320x640 touch, light": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "390x844 touch, light": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "768x1024 touch, light": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "1440x900 fine, light": {"texts":234,"targets":22,"overlays":0,"overlayTexts":0,"overlayTargets":0}
   },
   "/components/radio-group": {
     "320x640 touch, dark": {"texts":128,"targets":24,"overlays":0,"overlayTexts":0,"overlayTargets":0},
@@ -510,14 +510,14 @@
     "1440x900 fine, light": {"texts":66,"targets":21,"overlays":17,"overlayTexts":20,"overlayTargets":3}
   },
   "/foundations": {
-    "320x640 touch, dark": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "390x844 touch, dark": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "768x1024 touch, dark": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "1440x900 fine, dark": {"texts":294,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "320x640 touch, light": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "390x844 touch, light": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "768x1024 touch, light": {"texts":323,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "1440x900 fine, light": {"texts":294,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0}
+    "320x640 touch, dark": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "390x844 touch, dark": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "768x1024 touch, dark": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "1440x900 fine, dark": {"texts":324,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "320x640 touch, light": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "390x844 touch, light": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "768x1024 touch, light": {"texts":363,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "1440x900 fine, light": {"texts":324,"targets":5,"overlays":0,"overlayTexts":0,"overlayTargets":0}
   },
   "/motion": {
     "320x640 touch, dark": {"texts":406,"targets":125,"overlays":4,"overlayTexts":23,"overlayTargets":16},
