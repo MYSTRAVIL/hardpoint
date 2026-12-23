@@ -6,6 +6,9 @@
 	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import Select, { type SelectItem } from '#lib/components/Select.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Confirmation
 	let archived = $state('');
@@ -100,51 +103,11 @@
 		A short task or a confirmation that needs an answer before the page goes on. One component picks its
 		form by width: from 600px a dialog centred over the dimmed page; below 600px a bottom sheet with a
 		close button, at most half the screen high, that swipes down to close. Long or complex forms set
-		<code>fullscreen</code> and fill the phone’s screen instead.
+		<code>fullscreen</code> and fill the phone’s screen instead. An open dialog keeps its form until it closes,
+		so turning the phone loses nothing that was typed.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>title</code> is required: the caps title and the dialog’s accessible name. Keep it a fixed
-				string; a name the user wrote goes in <code>description</code>, which sets a line in the supporting
-				ink and becomes the accessible description. A long title wraps onto more lines, and the close button
-				stays beside its first line.
-			</li>
-			<li>
-				Open it from <code>trigger</code>, a snippet that spreads <code>props</code> onto a button, or bind
-				<code>open</code> from anywhere. Closing returns focus to the element that had it.
-			</li>
-			<li>
-				A dialog that was never opened mounts only its trigger, so a view can hold many. The dialog mounts
-				on the first open and stays mounted after it.
-			</li>
-			<li>
-				<code>actions</code> renders the action row and receives <code>close</code>. The primary action
-				goes last and is the dialog’s one solid block.
-			</li>
-			<li>
-				Keys: <kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> stay inside the dialog, <kbd>Escape</kbd>
-				closes it. A press on the dimmed page closes it too, except for a <code>fullscreen</code> form, which
-				would lose its input. Focus starts on the close button, so a phone’s keyboard does not cover the
-				sheet as it opens. Once a field in the sheet takes focus, the sheet sits on top of the keyboard and
-				may grow into the space above it, and the field stays in sight. A <code>fullscreen</code> form
-				shrinks to the space above the keyboard instead, title row and actions included.
-			</li>
-			<li>
-				<code>initialFocus</code> starts focus on another element in the dialog: the element itself, or a
-				function that returns it as the dialog opens. When it gives no element, focus starts on the close
-				button.
-			</li>
-			<li>
-				Extra attributes go to the dialog element, with Bits UI’s <code>onOpenAutoFocus</code>,
-				<code>onCloseAutoFocus</code>, <code>onEscapeKeydown</code> and <code>onInteractOutside</code>. The
-				app’s own <code>onOpenAutoFocus</code> runs first; when it calls <code>preventDefault()</code>, the
-				dialog leaves focus to it and ignores <code>initialFocus</code>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="confirm">
 		<h2 id="confirm" class="hp-section-title">Confirmation</h2>
@@ -373,6 +336,49 @@
 				</div>
 			{/each}
 		</dl>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>title</code> is required: the caps title and the dialog’s accessible name. Keep it a fixed
+				string; a name the user wrote goes in <code>description</code>, which sets a line in the supporting
+				ink and becomes the accessible description. A long title wraps onto more lines, and the close button
+				stays beside its first line.
+			</li>
+			<li>
+				Open it from <code>trigger</code>, a snippet that spreads <code>props</code> onto a button, or bind
+				<code>open</code> from anywhere. Closing returns focus to the element that had it.
+			</li>
+			<li>
+				A dialog that was never opened mounts only its trigger, so a view can hold many. The dialog mounts
+				on the first open and stays mounted after it.
+			</li>
+			<li>
+				<code>actions</code> renders the action row and receives <code>close</code>. The primary action
+				goes last and is the dialog’s one solid block.
+			</li>
+			<li>
+				Keys: <kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> stay inside the dialog, <kbd>Escape</kbd>
+				closes it. A press on the dimmed page closes it too, except for a <code>fullscreen</code> form, which
+				would lose its input. Focus starts on the close button, so a phone’s keyboard does not cover the
+				sheet as it opens. Once a field in the sheet takes focus, the sheet sits on top of the keyboard and
+				may grow into the space above it, and the field stays in sight. A <code>fullscreen</code> form
+				shrinks to the space above the keyboard instead, title row and actions included.
+			</li>
+			<li>
+				<code>initialFocus</code> starts focus on another element in the dialog: the element itself, or a
+				function that returns it as the dialog opens. When it gives no element, focus starts on the close
+				button.
+			</li>
+			<li>
+				Extra attributes go to the dialog element, with Bits UI’s <code>onOpenAutoFocus</code>,
+				<code>onCloseAutoFocus</code>, <code>onEscapeKeydown</code> and <code>onInteractOutside</code>. The
+				app’s own <code>onOpenAutoFocus</code> runs first; when it calls <code>preventDefault()</code>, the
+				dialog leaves focus to it and ignores <code>initialFocus</code>.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

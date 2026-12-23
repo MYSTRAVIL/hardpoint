@@ -7,6 +7,9 @@
 	import LoadRegion from '#lib/components/LoadRegion.svelte';
 	import Skeleton from '#lib/components/Skeleton.svelte';
 	import Table, { type Column, type TableMark } from '#lib/components/Table.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	type Sync = 'Synced' | 'Queued' | 'Failed' | 'Local only';
 	type FileRow = { id: string; name: string; owner: string; modified: string; size: string; sync: Sync };
@@ -57,42 +60,7 @@
 		It has no frame, no fill and no rule. Sections are told apart by space alone.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>title</code> is required, as written, never caps. It is a heading in the section-title role:
-				<code>h2</code> by default. <code>titleAs</code> sets <code>h2</code> to <code>h6</code>; pick the
-				level the page’s outline needs, as on Disclosure.
-			</li>
-			<li>
-				<code>meta</code> is a string, or a snippet when it holds markup, in <code>--muted</code> after the
-				title: a count, a date, a range. <code>actions</code> is a snippet of Buttons or links at the end of
-				the head row.
-			</li>
-			<li>
-				The children are the body. It has no padding and clips nothing, so text keeps the page edge and a
-				Table inside runs its band into the gutter, as it does anywhere. <code>foot</code> is a snippet
-				under the body in <code>--muted</code>: a count, a page control, a note.
-			</li>
-			<li>
-				There is no card. A Section draws no frame, fill or rule, and has no <code>flush</code> mode:
-				its body is always flush, and padding is the content’s job. A key figure in a grid is a Stat, and a
-				coloured edge on an item is a Status mark.
-			</li>
-			<li>
-				Sections stack 48px apart through <code>.hp-section + .hp-section</code>. That is four times the
-				12px between a head and its body, so the page groups by space (the gap between groups is at least
-				twice the gap within one). A LoadRegion right before or after a section is spaced as a section,
-				because it usually holds the next sections of the page. An app that wants other spacing sets its
-				own margin.
-			</li>
-			<li>
-				The root is a <code>section</code> named by its title. <code>ref</code> binds it; <code>id</code>,
-				<code>class</code> and other attributes go to it.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="full">
 		<h2 id="full" class="hp-section-title">Head, table body and foot</h2>
@@ -200,6 +168,43 @@
 				<p class="text">The body keeps the page edge at every width.</p>
 			</Section>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>title</code> is required, as written, never caps. It is a heading in the section-title role:
+				<code>h2</code> by default. <code>titleAs</code> sets <code>h2</code> to <code>h6</code>; pick the
+				level the page’s outline needs, as on Disclosure.
+			</li>
+			<li>
+				<code>meta</code> is a string, or a snippet when it holds markup, in <code>--muted</code> after the
+				title: a count, a date, a range. <code>actions</code> is a snippet of Buttons or links at the end of
+				the head row.
+			</li>
+			<li>
+				The children are the body. It has no padding and clips nothing, so text keeps the page edge and a
+				Table inside runs its band into the gutter, as it does anywhere. <code>foot</code> is a snippet
+				under the body in <code>--muted</code>: a count, a page control, a note.
+			</li>
+			<li>
+				There is no card. A Section draws no frame, fill or rule, and has no <code>flush</code> mode:
+				its body is always flush, and padding is the content’s job. A key figure in a grid is a Stat, and a
+				coloured edge on an item is a Status mark.
+			</li>
+			<li>
+				Sections stack 48px apart through <code>.hp-section + .hp-section</code>. That is four times the
+				12px between a head and its body, so the page groups by space (the gap between groups is at least
+				twice the gap within one). A LoadRegion right before or after a section is spaced as a section,
+				because it usually holds the next sections of the page. A grid or a stack with a gap of its own
+				sets <code>--section-gap: 0px</code> on the container, for every section in it.
+			</li>
+			<li>
+				The root is a <code>section</code> named by its title. <code>ref</code> binds it; <code>id</code>,
+				<code>class</code> and other attributes go to it.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

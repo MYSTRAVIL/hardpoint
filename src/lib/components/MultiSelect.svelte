@@ -60,6 +60,12 @@
 		 * from a breakpoint up (`medium` 600px, `expanded` 900px, `large` 1200px).
 		 */
 		labelBeside?: MultiSelectLabelBeside;
+		/**
+		 * Hides the label from sight; it stays the field's accessible name and
+		 * the sheet's title. For a field whose purpose its place makes plain. It
+		 * overrides `labelBeside`.
+		 */
+		labelHidden?: boolean;
 		/** A search box sits above the options when there are more than this many. */
 		searchThreshold?: number;
 		/** The search box's placeholder. Say it in the app's language. */
@@ -120,6 +126,7 @@
 		required = false,
 		name,
 		labelBeside = false,
+		labelHidden = false,
 		searchThreshold = 8,
 		searchPlaceholder = 'Search',
 		emptyText = 'No matches',
@@ -324,6 +331,14 @@
 		openChanged(next);
 	}
 
+	// The opens and closes Bits UI asks for. As on Select, a tap opens the
+	// list without focusing the trigger, so the trigger takes focus here,
+	// before the list opens.
+	function bitsOpen(next: boolean) {
+		if (next && !waiting) ref?.focus({ preventScroll: true });
+		open = next && !waiting;
+	}
+
 	function close() {
 		setOpen(false);
 		ref?.focus();
@@ -353,6 +368,9 @@
 		if (disabled || waiting || e.defaultPrevented) return;
 		// Enter, Space and a screen reader's activation click have detail 0.
 		if (e.detail === 0) openedBy = '';
+		// The trigger takes focus from any other control first, also in
+		// browsers where a press does not focus a button.
+		e.currentTarget.focus({ preventScroll: true });
 		setOpen(!open);
 	}
 
@@ -544,11 +562,16 @@
 	data-placeholder={value.length || waiting ? undefined : ''}
 	data-pending={waiting ? '' : undefined}
 	data-search={searchable || undefined}
-	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
+	data-label-beside={labelHidden ? undefined : labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={() => (keyboard = true)}
 	onpointerdowncapture={() => (keyboard = false)}
 >
-	<label class="hp-multi-select-label hp-label" id={labelId} for={id} {@attach markLabelClicks}>{label}</label>
+	<label
+		class={['hp-multi-select-label', 'hp-label', labelHidden && 'hp-visually-hidden']}
+		id={labelId}
+		for={id}
+		{@attach markLabelClicks}>{label}</label
+	>
 
 	{#if searchable}
 		<BitsCombobox.Root
@@ -594,7 +617,7 @@
 		<BitsSelect.Root
 			type="multiple"
 			bind:value
-			bind:open={() => layers.open, (next) => (open = next && !waiting)}
+			bind:open={() => layers.open, bitsOpen}
 			items={all}
 			{disabled}
 			onOpenChange={openChanged}

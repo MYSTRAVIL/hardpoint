@@ -7,6 +7,11 @@
 	let views = $state(['Waiting on me', 'design reviews (old)']);
 	let applied = $state('');
 	let posted = $state('');
+	// Codes in the value, names on the chips.
+	/** @type {Record<string, string>} */
+	const names = { de: 'German', en: 'English', fr: 'French' };
+	let languages = $state(['en']);
+	let left = $state(0);
 	/** @param {SubmitEvent & { currentTarget: HTMLFormElement }} event */
 	function submit(event) {
 		event.preventDefault();
@@ -62,6 +67,12 @@
 		<Button type="submit">Send</Button>
 	</form>
 	<p id="chips-state">value={JSON.stringify(tags)} posted={posted}</p>
+	<!-- Under the field, so a new chip moves it. -->
+	<div id="languages">
+		<ChipField label="Languages" suggestions={Object.keys(names)} format={(c) => names[c] ?? c} bind:value={languages} />
+		<Button onclick={() => left++}>Below</Button>
+	</div>
+	<p id="languages-state">value={JSON.stringify(languages)} pressed={left}</p>
 	<!-- The control for the triangle check: a plain field with a datalist keeps the browser's own. -->
 	<input id="plain-list" list="plain-options" aria-label="Plain list" />
 	<datalist id="plain-options"><option value="one"></option></datalist>

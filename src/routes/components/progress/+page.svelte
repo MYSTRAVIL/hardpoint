@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Progress from '#lib/components/Progress.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Following real work: three uploads, one after another. Each tick sends
 	// an uneven chunk, and some ticks send nothing, as a slow network does.
@@ -66,47 +69,7 @@
 		<a href="/components/spinner">spinner</a> instead.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Value.</strong> <code>value</code> runs from <code>min</code> (default 0) to
-				<code>max</code> (default 100). Values outside the range are held at its ends.
-			</li>
-			<li>
-				<strong>Segments.</strong> <code>segments</code> sets how many (default 20). A segment lights only
-				once its whole share is done, so the bar never shows more than has happened: at 58 percent, 11
-				of 20 are lit.
-			</li>
-			<li>
-				<strong>Name.</strong> A progress bar needs an accessible name, and the types require exactly one
-				of <code>label</code>, <code>aria-label</code> and <code>aria-labelledby</code>. <code>label</code>
-				is a line above the bar, as written, never in caps, because it often holds a file or project name.
-			</li>
-			<li>
-				<strong>Value in words.</strong> <code>valueText</code>, such as <code>3 of 12 files</code>, ends
-				the label line and is read as <code>aria-valuetext</code>. Without it both give the percentage,
-				rounded down, so a screen reader hears the number on screen.
-			</li>
-			<li>
-				<strong>Semantics.</strong> Bits UI Progress gives the root <code>role="progressbar"</code> with
-				<code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>, and
-				<code>data-state</code> <code>loading</code> or <code>loaded</code>. The root also carries
-				<code>data-lit</code> (segments lit) and <code>data-segments</code>; each segment has
-				<code>data-lit</code> once lit. <code>id</code>, extra attributes and <code>class</code> go to the
-				root.
-			</li>
-			<li>
-				<strong>Width.</strong> The bar fills the width it is given and its segments share it. Give it a
-				narrower container where a full-width bar would read as a divider.
-			</li>
-			<li>
-				<strong>Motion.</strong> A segment fades its colour over <code>--dur-segment</code> as it lights or
-				goes out; nothing moves, and nothing fades on the first render. Reduced motion keeps the fade,
-				because it changes only colour.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="live">
 		<h2 id="live" class="hp-section-title">Following real work</h2>
@@ -223,6 +186,48 @@
 			on the progressbar, so other elements can point at it.
 		</p>
 		<Progress id="search-index-progress" label="Rebuilding search index" value={35} />
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Value.</strong> <code>value</code> runs from <code>min</code> (default 0) to
+				<code>max</code> (default 100). Values outside the range are held at its ends.
+			</li>
+			<li>
+				<strong>Segments.</strong> <code>segments</code> sets how many (default 20). A segment lights only
+				once its whole share is done, so the bar never shows more than has happened: at 58 percent, 11
+				of 20 are lit.
+			</li>
+			<li>
+				<strong>Name.</strong> A progress bar needs an accessible name, and the types require exactly one
+				of <code>label</code>, <code>aria-label</code> and <code>aria-labelledby</code>. <code>label</code>
+				is a line above the bar, as written, never in caps, because it often holds a file or project name.
+			</li>
+			<li>
+				<strong>Value in words.</strong> <code>valueText</code>, such as <code>3 of 12 files</code>, ends
+				the label line and is read as <code>aria-valuetext</code>. Without it both give the percentage,
+				rounded down, so a screen reader hears the number on screen.
+			</li>
+			<li>
+				<strong>Semantics.</strong> Bits UI Progress gives the root <code>role="progressbar"</code> with
+				<code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>, and
+				<code>data-state</code> <code>loading</code> or <code>loaded</code>. The root also carries
+				<code>data-lit</code> (segments lit) and <code>data-segments</code>; each segment has
+				<code>data-lit</code> once lit. <code>id</code>, extra attributes and <code>class</code> go to the
+				root.
+			</li>
+			<li>
+				<strong>Width.</strong> The bar fills the width it is given and its segments share it. Give it a
+				narrower container where a full-width bar would read as a divider.
+			</li>
+			<li>
+				<strong>Motion.</strong> A segment fades its colour over <code>--dur-segment</code> as it lights or
+				goes out; nothing moves, and nothing fades on the first render. Reduced motion keeps the fade,
+				because it changes only colour.
+			</li>
+		</ul>
 	</section>
 </main>
 

@@ -2,6 +2,10 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import { Button, ImageViewer, MediaFrame, MediaImage, Toaster, toast } from '#lib';
 	import { staircase } from '../../staircase';
+	import Code from '../../Code.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// ---- Photo, with the back gesture ----------------------------------------
 
@@ -103,16 +107,6 @@
 		return () => URL.revokeObjectURL(url);
 	});
 
-	const usage = `<ImageViewer src={url} alt="…">
-  {#snippet trigger({ props })}
-    <button {...props} class="thumbnail">
-      <MediaFrame ratio="3 / 2">
-        <MediaImage src={thumbnailUrl} alt="…" />
-      </MediaFrame>
-    </button>
-  {/snippet}
-</ImageViewer>`;
-
 	const backPattern = `let open = $state(false);
 
 $effect(() => {
@@ -141,43 +135,7 @@ $effect(() => {
 		canvas colour. A button around a thumbnail opens it, so the keyboard reaches it too.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<pre><code>{usage}</code></pre>
-		<ul class="notes">
-			<li>
-				<code>src</code> and <code>alt</code> are required. <code>alt</code> describes the image to screen readers. It
-				also names the viewer when there is no <code>title</code>, so never leave it empty here.
-			</li>
-			<li>
-				<code>title</code> puts a line in the top bar as written, such as a file name. A long one ends in an ellipsis
-				on one line. When it is set, it names the viewer instead of <code>alt</code>.
-			</li>
-			<li>
-				Open it from <code>trigger</code>, a snippet that spreads <code>props</code> onto a button around a thumbnail,
-				or bind <code>open</code> from anywhere. The thumbnail’s <code>alt</code> names the button. Give the button no
-				padding, border or background, so the frame is the target; this page also brightens the frame’s line on hover
-				and press. Closing returns focus to the element that had it.
-			</li>
-			<li>
-				A viewer that was never opened mounts only its trigger, so a gallery can hold many. The viewer mounts on the
-				first open and stays mounted after it.
-			</li>
-			<li>
-				<code>downloadName</code> shows a Download button that saves <code>src</code> under that file name.
-				<code>ondownload</code> shows it too and replaces the built-in save. <code>downloadLabel</code> (default
-				Download), <code>closeLabel</code> (default Close) and <code>loadingLabel</code> (default Loading image) set
-				the words.
-			</li>
-			<li>
-				Extra attributes go to the viewer element, with Bits UI’s <code>onOpenAutoFocus</code>,
-				<code>onCloseAutoFocus</code>, <code>onEscapeKeydown</code> and <code>onInteractOutside</code>;
-				<code>bind:ref</code> gives that element. The stage, <code>.hp-image-viewer-stage</code>, carries
-				<code>data-state</code> (loading, loaded or error), <code>data-zoomed</code> above scale 1 and
-				<code>data-gesture</code> (pan or pinch) while one runs.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="photo">
 		<h2 id="photo" class="hp-section-title">Photo</h2>
@@ -283,6 +241,43 @@ $effect(() => {
 		</div>
 	</section>
 
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>src</code> and <code>alt</code> are required. <code>alt</code> describes the image to screen readers. It
+				also names the viewer when there is no <code>title</code>, so never leave it empty here.
+			</li>
+			<li>
+				<code>title</code> puts a line in the top bar as written, such as a file name. A long one ends in an ellipsis
+				on one line. When it is set, it names the viewer instead of <code>alt</code>.
+			</li>
+			<li>
+				Open it from <code>trigger</code>, a snippet that spreads <code>props</code> onto a button around a thumbnail,
+				or bind <code>open</code> from anywhere. The thumbnail’s <code>alt</code> names the button. Give the button no
+				padding, border or background, so the frame is the target; this page also brightens the frame’s line on hover
+				and press. Closing returns focus to the element that had it.
+			</li>
+			<li>
+				A viewer that was never opened mounts only its trigger, so a gallery can hold many. The viewer mounts on the
+				first open and stays mounted after it.
+			</li>
+			<li>
+				<code>downloadName</code> shows a Download button that saves <code>src</code> under that file name.
+				<code>ondownload</code> shows it too and replaces the built-in save. <code>downloadLabel</code> (default
+				Download), <code>closeLabel</code> (default Close) and <code>loadingLabel</code> (default Loading image) set
+				the words.
+			</li>
+			<li>
+				Extra attributes go to the viewer element, with Bits UI’s <code>onOpenAutoFocus</code>,
+				<code>onCloseAutoFocus</code>, <code>onEscapeKeydown</code> and <code>onInteractOutside</code>;
+				<code>bind:ref</code> gives that element. The stage, <code>.hp-image-viewer-stage</code>, carries
+				<code>data-state</code> (loading, loaded or error), <code>data-zoomed</code> above scale 1 and
+				<code>data-gesture</code> (pan or pinch) while one runs.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="gestures">
 		<h2 id="gestures" class="hp-section-title">Gestures and keys</h2>
 		<ul class="notes">
@@ -316,7 +311,7 @@ $effect(() => {
 			add an entry when it opens and close it on <code>popstate</code>. When it closes another way, take the entry
 			back off. The Photo sample above works this way.
 		</p>
-		<pre><code>{backPattern}</code></pre>
+		<Code code={backPattern} lang="ts" />
 	</section>
 
 	<section aria-labelledby="motion">
@@ -384,11 +379,6 @@ $effect(() => {
 	code,
 	kbd {
 		font-size: 0.875em;
-	}
-
-	pre {
-		margin: var(--space-3) 0 var(--space-5);
-		overflow-x: auto;
 	}
 
 	.notes {

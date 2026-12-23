@@ -75,6 +75,9 @@
 		title: keyof Row & string;
 		fields: (keyof Row & string)[];
 	};
+
+	// A server render cannot know the width.
+	const onServer = typeof window === 'undefined';
 </script>
 
 <script lang="ts" generics="Row">
@@ -148,6 +151,12 @@
 		/**
 		 * Compact widths show a stacked list. Defaults to the first column as
 		 * the title and the next three as key-value lines.
+		 *
+		 * Only the form that shows is mounted: the grid from 600px, the
+		 * list below. Crossing 600px mounts the other one at once. `sort`,
+		 * `selected` and `expanded` carry over; state that a cell or a
+		 * detail keeps inside itself starts again. A server render holds
+		 * both forms, and CSS shows the right one until scripts run.
 		 */
 		stack?: TableStack<Row>;
 		/** The count after the caps TOTAL label in the footer row. */
@@ -218,7 +227,7 @@
 		aboutColumnsLabel?: string;
 		/** The expand button's name, before the row's title: "Details quarterly-report.pdf". */
 		expandLabel?: string;
-		/** Renders one cell, in the table and in the stacked list. Default: the value. */
+		/** Renders one cell, in the grid or in the stacked list, whichever shows. Default: the value. */
 		cell?: Snippet<[{ row: Row; column: Column<Row>; value: Row[Key] }]>;
 		/** Shown under the header band when there are no rows. */
 		empty?: Snippet;
@@ -236,6 +245,18 @@
 					.filter((column) => column !== undefined)
 			: columns.slice(1, 4)
 	);
+
+	// ---- The form that shows: the grid, or the stacked list below 600px ------
+
+	// The client mounts one form, never both: a cell or a detail may carry ids
+	// or state of its own, and each form holds every row. A server render
+	// holds both and the CSS hides the wrong one before scripts run; the first
+	// client render then drops it (Svelte replaces an {#if} whose branch
+	// differs from the server's, without a warning). The query and the CSS
+	// use the same condition. A wide table never stacks.
+	const narrow = new MediaQuery('max-width: 599px', false);
+	const gridShows = $derived(wide || onServer || !narrow.current);
+	const stackShows = $derived(!wide && (onServer || narrow.current));
 
 	const isSelected = (row: Row) => selected !== undefined && row[key] === selected;
 
@@ -296,12 +317,9 @@
 		const k = row[key];
 		expanded = expanded.includes(k) ? expanded.filter((e) => e !== k) : [...expanded, k];
 	}
-	// Grid (g) and stacked list (s) both render; each part has an id per view.
+	// Each part has an id per form, the grid (g) or the stacked list (s),
+	// because a server render holds both.
 	const partId = (part: 'button' | 'title' | 'detail', view: 'g' | 's', i: number) => `${uid}-${view}${part[0]}${i}`;
-	// A detail renders in the view that shows, never in both: its content
-	// may carry ids or state of its own. A wide table never stacks.
-	const stacked = new MediaQuery('max-width: 599px', false);
-	const detailIn = $derived<'g' | 's'>(!wide && stacked.current ? 's' : 'g');
 
 	// As on Disclosure: a detail that opens after the first render shows at
 	// its full height at once and fades in over --dur-expand; closing removes
@@ -317,11 +335,8 @@
 		untrack(() => {
 			for (const k of added) {
 				const i = rows.findIndex((row) => row[key] === k);
-				if (i < 0) continue;
-				for (const view of ['g', 's'] as const) {
-					const body = document.getElementById(partId('detail', view, i));
-					if (body) fadeIn(body, '--dur-expand');
-				}
+				const body = document.getElementById(partId('detail', gridShows ? 'g' : 's', i));
+				if (body) fadeIn(body, '--dur-expand');
 			}
 		});
 	});
@@ -401,12 +416,12 @@
 	// rule 2 says: opacity only, over --dur-reveal on --settle, and 0ms is a cut.
 	// A table cannot keep its skeleton rows under them as LoadRegion keeps its
 	// placeholder, so they fade in from the canvas, not from the bars. The body
-	// fades as one (tbody, stacked list, empty state), with the total that
-	// arrives with it; the band, the stacked tools and the footer snippet
-	// stay as they are. In the
-	// expressive tier the first rows a table shows after it mounted pending
-	// enter with the stagger instead, never both. A wait that ended before the
-	// skeleton rows showed has no motion: its rows are there at once.
+	// fades as one (the tbody or the stacked list, whichever is mounted, or the
+	// empty state), with the total that arrives with it; the band, the stacked
+	// tools and the footer snippet stay as they are. In the expressive tier the
+	// first rows a table shows after it mounted pending enter with the stagger
+	// instead, never both. A wait that ended before the skeleton rows showed has
+	// no motion: its rows are there at once.
 	const arriving = [
 		':scope > .grid > tbody',
 		':scope > .frame > .scroller > .grid > tbody',
@@ -506,7 +521,7 @@
 				for (const k of keys) if (!was.has(k)) moving.add(k);
 				for (const k of before) if (!now.has(k)) moving.add(k);
 			}
-			emptying = fades && keys.length === 0 && (before?.length ?? 0) > 0;
+			emptying = fades && stackShows && keys.length === 0 && (before?.length ?? 0) > 0;
 			drawnRows = list;
 			drawnKeys = keys;
 			drawnSort = sorting;
@@ -521,6 +536,33 @@
 	});
 	const rowsLive = () => fades;
 	const detailLive = (row: Row) => () => moving.has(row[key]);
+
+	// ---- Crossing 600px while mounted ----------------------------------------
+
+	// A resize or a rotation swaps the forms in one frame. The rows did not
+	// change, the layout did, so nothing plays: an entrance or a fade that was
+	// running ends with the form it ran in. Runs after the effects above and
+	// before the DOM updates, so the new form reads the ended state.
+	//
+	// Focus: an expand button has a twin with the same name in the other form,
+	// found by its id, so focus moves to it. The other controls have no exact
+	// twin (a header button becomes a choice in a select) and let focus go.
+	let gridDrawn = untrack(() => gridShows);
+	$effect.pre(() => {
+		if (gridShows === gridDrawn) return;
+		gridDrawn = gridShows;
+		untrack(() => {
+			fades = false;
+			moving.clear();
+			emptying = false;
+			entering = null;
+			const [from, to] = gridShows ? (['s', 'g'] as const) : (['g', 's'] as const);
+			const focused = document.activeElement?.id;
+			const i = focused ? rows.findIndex((_, i) => partId('button', from, i) === focused) : -1;
+			if (i < 0) return;
+			void tick().then(() => document.getElementById(partId('button', to, i))?.focus({ preventScroll: true }));
+		});
+	});
 </script>
 
 {#snippet content(row: Row, column: Column<Row>)}
@@ -647,10 +689,12 @@
 		<tbody>
 			<!-- Skeleton rows stand for the rows while they are pending: no marks,
 			     selection, expand buttons or row links, and hidden from assistive
-			     technology; the root is aria-busy. -->
+			     technology; the root is aria-busy. Rows that mount once the wait
+			     has shown (the other form, after a resize) show at once: Skeleton
+			     reads its delay when it mounts. -->
 			{#if waiting}
 				{#each { length: skeletonRows }, r}
-					<tr class="skeleton-row" aria-hidden="true">
+					<tr class="skeleton-row" aria-hidden="true" style:--skeleton-delay={held.current ? '0ms' : undefined}>
 						{#each columns as column, c (column.key)}
 							<td {...cellAttrs(column)} style:min-width={wide && c > 0 ? column.width : undefined}>
 								{#if wide && c === 0}
@@ -692,7 +736,7 @@
 							</td>
 						{/each}
 					</tr>
-					{#if open && detailIn === 'g'}
+					{#if open}
 						<tr
 							class="detail"
 							in:listed|global={{ live: detailLive(row) }}
@@ -733,15 +777,12 @@
 				{@render grid()}
 			</div>
 		</div>
-		{#if !waiting && rows.length === 0 && empty}
-			<div class="empty">{@render empty()}</div>
-		{/if}
 	{:else}
 		<!-- Compact, stacked list only: the sort select and the column
 		     descriptions, which live in the header band from 600px. They stay
 		     while pending, as the band does, so a sort that started a load
 		     keeps focus. -->
-		{#if (waiting || rows.length > 0) && (sortColumns.length > 0 || aboutColumns.length > 0)}
+		{#if stackShows && (waiting || rows.length > 0) && (sortColumns.length > 0 || aboutColumns.length > 0)}
 			<div class="tools">
 				{#if sortColumns.length > 0}
 					<NativeSelect
@@ -770,13 +811,13 @@
 		{/if}
 
 		<!-- Medium and up: one header band, mono rows. -->
-		{@render grid()}
+		{#if gridShows}{@render grid()}{/if}
 
 		<!-- Compact: a stacked list; one title, key-value lines, the whole item the target. -->
-		{#if waiting}
+		{#if stackShows && waiting}
 			<ul class="stack" aria-hidden="true" data-expandable={detail ? '' : undefined}>
 				{#each { length: skeletonRows }, r}
-					<li class="skeleton-row">
+					<li class="skeleton-row" style:--skeleton-delay={held.current ? '0ms' : undefined}>
 						<div class="item">
 							<span class="item-title"><Skeleton width={barWidth(stackTitle, r, 0)} /></span>
 							<dl class="item-fields" data-marked={stackFields.some((column) => column.mark) ? '' : undefined}>
@@ -791,7 +832,7 @@
 					</li>
 				{/each}
 			</ul>
-		{:else}
+		{:else if stackShows}
 			<!-- Stays while there are no rows, hidden, so the first row that
 			     joins can fade in; it shows while the last one fades out. -->
 			<ul
@@ -819,15 +860,17 @@
 						{/if}
 						{#if detail}
 							{@render expandButton(row, 's', i)}
-							{#if detailIn === 's' && isExpanded(row)}{@render detailBody(row, 's', i)}{/if}
+							<!-- Not in a server render, where the grid's row has it. -->
+							{#if !gridShows && isExpanded(row)}{@render detailBody(row, 's', i)}{/if}
 						{/if}
 					</li>
 				{/each}
 			</ul>
-			{#if rows.length === 0 && empty}
-				<div class="empty">{@render empty()}</div>
-			{/if}
 		{/if}
+	{/if}
+
+	{#if !waiting && rows.length === 0 && empty}
+		<div class="empty">{@render empty()}</div>
 	{/if}
 
 	<!-- The total waits for the rows: a count the source has not confirmed is a
@@ -1427,44 +1470,44 @@
 
 	/* ---- Stacked list: compact ---------------------------------------- */
 
+	/* A server render holds both forms, next to each other, and shows one
+	   until scripts run and drop the other. The rules match only a form that
+	   has the other beside it, so the one form a client mounts always shows,
+	   on a printed page of another width too. */
+	@media (max-width: 599px) {
+		.grid:has(+ .stack) {
+			display: none;
+		}
+	}
+	@media not all and (max-width: 599px) {
+		.grid + .stack,
+		.tools:has(+ .grid) {
+			display: none;
+		}
+	}
+
 	.stack {
-		display: none;
+		display: grid;
 		margin: 0 calc(-1 * var(--bleed));
 		padding: 0;
 		list-style: none;
 	}
-	/* Without rows the list stays, hidden, so a row that joins can fade in.
-	   It outranks the compact display rule below. */
+	/* Without rows the list stays, hidden, so a row that joins can fade in. */
 	.stack[hidden] {
 		display: none;
 	}
 	.tools {
-		display: none;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
+		margin-bottom: var(--space-3);
 	}
 	/* The tertiary button's label keeps the page edge when it wraps to its
 	   own line; its hover tint reaches into the bleed. */
 	.tools :global(.hp-button) {
 		margin-inline-start: calc(-1 * var(--space-3));
-	}
-	@media (max-width: 599px) {
-		.grid {
-			display: none;
-		}
-		.stack {
-			display: grid;
-		}
-		/* A wide table scrolls instead of stacking. */
-		.scroller > .grid {
-			display: table;
-		}
-		.tools {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			justify-content: space-between;
-			gap: var(--space-2) var(--space-4);
-			margin-bottom: var(--space-3);
-		}
 	}
 
 	.item {

@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import KeyValueList, { type KeyValueItem } from '#lib/components/KeyValueList.svelte';
 	import Tabs, { type TabsItem } from '#lib/components/Tabs.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// One project's sections.
 	const projectTabs: TabsItem[] = [
@@ -175,42 +178,7 @@
 		key never stacks fades. When the tabs do not fit, the list scrolls sideways and the page does not.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Tabs.</strong> <code>tabs</code> takes <code>{'{ value, label, disabled? }'}</code> items in
-				order. <code>label</code> is a short fixed string the app defines; it shows in caps. Items may carry
-				extra fields that the <code>panel</code> snippet reads.
-			</li>
-			<li>
-				<strong>Panels.</strong> The <code>panel</code> snippet receives each tab and renders its panel. Every
-				panel stays mounted; the hidden ones carry <code>hidden</code>, so a form keeps what was typed when the
-				reader switches tabs. Each panel is in the tab order, so the tab key moves from the selected tab into
-				its panel.
-			</li>
-			<li>
-				<strong>Value.</strong> <code>bind:value</code> holds the selected tab’s <code>value</code>; it
-				defaults to the first tab that is not disabled. <code>label</code> names the tab list for screen
-				readers.
-			</li>
-			<li>
-				<strong>Keys.</strong> Arrow keys move between tabs and wrap at the ends; Home and End jump to the first
-				and last. By default a tab is selected as it takes focus. <code>activationMode="manual"</code> moves
-				focus only, and Enter or Space selects. Disabled tabs are skipped.
-			</li>
-			<li>
-				<strong>Narrow screens.</strong> The list scrolls sideways when the tabs do not fit. The selected tab
-				is scrolled into view on the first render and whenever the selection changes, with part of the next
-				tab showing. Only the list scrolls, never the page.
-			</li>
-			<li>
-				Tabs are <code>--control-height</code> high: 36px with a mouse, 32px in compact density and 44px on
-				touch. Extra attributes, <code>class</code> and Bits UI root props such as
-				<code>activationMode</code> go to the root <code>div.hp-tabs</code>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="default">
 		<h2 id="default" class="hp-section-title">Default</h2>
@@ -294,6 +262,43 @@
 		<div data-density="compact">
 			<Tabs tabs={projectTabs} label="Project sections, compact" panel={projectPanel} />
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Tabs.</strong> <code>tabs</code> takes <code>{'{ value, label, disabled? }'}</code> items in
+				order. <code>label</code> is a short fixed string the app defines; it shows in caps. Items may carry
+				extra fields that the <code>panel</code> snippet reads.
+			</li>
+			<li>
+				<strong>Panels.</strong> The <code>panel</code> snippet receives each tab and renders its panel. Every
+				panel stays mounted; the hidden ones carry <code>hidden</code>, so a form keeps what was typed when the
+				reader switches tabs. Each panel is in the tab order, so the tab key moves from the selected tab into
+				its panel.
+			</li>
+			<li>
+				<strong>Value.</strong> <code>bind:value</code> holds the selected tab’s <code>value</code>; it
+				defaults to the first tab that is not disabled. <code>label</code> names the tab list for screen
+				readers.
+			</li>
+			<li>
+				<strong>Keys.</strong> Arrow keys move between tabs and wrap at the ends; Home and End jump to the first
+				and last. By default a tab is selected as it takes focus. <code>activationMode="manual"</code> moves
+				focus only, and Enter or Space selects. Disabled tabs are skipped.
+			</li>
+			<li>
+				<strong>Narrow screens.</strong> The list scrolls sideways when the tabs do not fit. The selected tab
+				is scrolled into view on the first render and whenever the selection changes, with part of the next
+				tab showing. Only the list scrolls, never the page.
+			</li>
+			<li>
+				Tabs are <code>--control-height</code> high: 36px with a mouse, 32px in compact density and 44px on
+				touch. Extra attributes, <code>class</code> and Bits UI root props such as
+				<code>activationMode</code> go to the root <code>div.hp-tabs</code>.
+			</li>
+		</ul>
 	</section>
 </main>
 

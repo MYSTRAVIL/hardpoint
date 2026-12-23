@@ -2,6 +2,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import BarChart, { type BarChartItem, type BarChartSeries } from '#lib/components/BarChart.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Every figure on this page comes from fixed formulas, so the server and
 	// the browser draw the same bars.
@@ -119,68 +122,7 @@
 		<a href="/components/meter">Meter</a>.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Data.</strong> <code>items</code> are the bars, from left to right. Each has a
-				<code>label</code> (the readout and the table), an optional shorter <code>axisLabel</code> under the
-				bar, and <code>values</code>, one number per series <code>key</code>. A missing key counts as 0.
-				Positive values stack up from zero in series order, negative values stack down from it.
-			</li>
-			<li>
-				<strong>Series.</strong> <code>series</code> lists them bottom up, each with a <code>key</code> and a
-				<code>label</code> as written. Two or more stack, and the readout and the table add a total. With
-				no <code>color</code>, a series takes the next data category, <code>--category-1</code> to
-				<code>--category-5</code>. <code>color</code> also takes the inks <code>text</code> and
-				<code>muted</code>; <code>tone</code> takes a status hue, only where the series means that status.
-				Five categories at most: group the rest, or draw them in an ink.
-			</li>
-			<li>
-				<strong>Readout.</strong> The line above the plot is the legend. It shows each series’ swatch, name
-				and value for one bar, then the total: the bar a mouse points at, the bar a tap or the keys chose,
-				and the last bar otherwise. Each part keeps its width for every bar, so nothing moves as the values
-				change. Nothing in it waits for hover.
-			</li>
-			<li>
-				<strong>Touch.</strong> A tap chooses a bar and a sideways drag moves along them. Up and down still
-				scroll the page. A tap outside the chart lets the readout go back to the last bar.
-			</li>
-			<li>
-				<strong>Keys.</strong> The plot is one tab stop with the focus contour. Focus marks the bar the
-				readout shows; <kbd>←</kbd> and <kbd>→</kbd> move one bar, <kbd>Home</kbd> and <kbd>End</kbd> go to
-				the ends. A hidden status line says each bar’s values.
-			</li>
-			<li>
-				<strong>Text alternative.</strong> <code>label</code> names the plot and a visually hidden table that
-				holds every value, so a screen reader can read the whole chart. It is not shown: say it in the
-				page’s own heading. To show the numbers on screen too, put a <a href="/components/table">Table</a>
-				beside the chart.
-			</li>
-			<li>
-				<strong>Scale.</strong> Hairlines in <code>--border</code> at round steps, labelled in Geist Mono in
-				<code>--muted</code> with tabular figures. <code>format</code> writes every value: the scale, the
-				readout and the table. <code>max</code> sets a top the scale reaches at least, so two charts can
-				share one.
-			</li>
-			<li>
-				<strong>Size.</strong> The chart fills its width and measures it, so bars, gaps and hairlines sit on
-				whole pixels. Bars are 4px apart, closer when many share the width, and 40px wide at most. Axis
-				labels thin out to fit. The plot is 160px high; set <code>--bar-chart-height</code> in the app’s
-				class for another height.
-			</li>
-			<li>
-				<strong>Semantics.</strong> The root carries <code>data-active</code> (the marked bar’s index) and
-				<code>data-stacked</code>. Each bar is a <code>.hp-bar-chart-bar</code> with
-				<code>data-index</code>; each part is a <code>.hp-bar-chart-part</code> with
-				<code>data-series</code> and <code>data-color</code> or <code>data-tone</code>. Extra attributes and
-				<code>class</code> go to the root.
-			</li>
-			<li>
-				<strong>Motion.</strong> None. New data, a pointer and the keys change the bars and the mark at once.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="stacked">
 		<h2 id="stacked" class="hp-section-title">Stacked series</h2>
@@ -280,6 +222,69 @@
 		<div class="narrow">
 			<BarChart label="Jobs per hour, narrow" items={jobs} series={jobSeries} />
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Data.</strong> <code>items</code> are the bars, from left to right. Each has a
+				<code>label</code> (the readout and the table), an optional shorter <code>axisLabel</code> under the
+				bar, and <code>values</code>, one number per series <code>key</code>. A missing key counts as 0.
+				Positive values stack up from zero in series order, negative values stack down from it.
+			</li>
+			<li>
+				<strong>Series.</strong> <code>series</code> lists them bottom up, each with a <code>key</code> and a
+				<code>label</code> as written. Two or more stack, and the readout and the table add a total. With
+				no <code>color</code>, a series takes the next data category, <code>--category-1</code> to
+				<code>--category-5</code>. <code>color</code> also takes the inks <code>text</code> and
+				<code>muted</code>; <code>tone</code> takes a status hue, only where the series means that status.
+				Five categories at most: group the rest, or draw them in an ink.
+			</li>
+			<li>
+				<strong>Readout.</strong> The line above the plot is the legend. It shows each series’ swatch, name
+				and value for one bar, then the total: the bar a mouse points at, the bar a tap or the keys chose,
+				and the last bar otherwise. Each part keeps its width for every bar, so nothing moves as the values
+				change. Nothing in it waits for hover.
+			</li>
+			<li>
+				<strong>Touch.</strong> A tap chooses a bar and a sideways drag moves along them. Up and down still
+				scroll the page. A tap outside the chart lets the readout go back to the last bar.
+			</li>
+			<li>
+				<strong>Keys.</strong> The plot is one tab stop with the focus contour. Focus marks the bar the
+				readout shows; <kbd>←</kbd> and <kbd>→</kbd> move one bar, <kbd>Home</kbd> and <kbd>End</kbd> go to
+				the ends. A hidden status line says each bar’s values.
+			</li>
+			<li>
+				<strong>Text alternative.</strong> <code>label</code> names the plot and a visually hidden table that
+				holds every value, so a screen reader can read the whole chart. It is not shown: say it in the
+				page’s own heading. To show the numbers on screen too, put a <a href="/components/table">Table</a>
+				beside the chart.
+			</li>
+			<li>
+				<strong>Scale.</strong> Hairlines in <code>--border</code> at round steps, labelled in Geist Mono in
+				<code>--muted</code> with tabular figures. <code>format</code> writes every value: the scale, the
+				readout and the table. <code>max</code> sets a top the scale reaches at least, so two charts can
+				share one.
+			</li>
+			<li>
+				<strong>Size.</strong> The chart fills its width and measures it, so bars, gaps and hairlines sit on
+				whole pixels. Bars are 4px apart, closer when many share the width, and 40px wide at most. Axis
+				labels thin out to fit. The plot is 160px high; set <code>--bar-chart-height</code> in the app’s
+				class for another height.
+			</li>
+			<li>
+				<strong>Semantics.</strong> The root carries <code>data-active</code> (the marked bar’s index) and
+				<code>data-stacked</code>. Each bar is a <code>.hp-bar-chart-bar</code> with
+				<code>data-index</code>; each part is a <code>.hp-bar-chart-part</code> with
+				<code>data-series</code> and <code>data-color</code> or <code>data-tone</code>. Extra attributes and
+				<code>class</code> go to the root.
+			</li>
+			<li>
+				<strong>Motion.</strong> None. New data, a pointer and the keys change the bars and the mark at once.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

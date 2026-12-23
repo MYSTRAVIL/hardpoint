@@ -123,7 +123,7 @@ test('an unknown language, none, an inherited name and a very long listing are o
 
 test('no listing makes the scanner backtrack', () => {
 	const n = 50_000;
-	const hostile = ['a'.repeat(n), '1'.repeat(n), ' '.repeat(n), '"'.repeat(n), '<'.repeat(n), '<script '.repeat(n / 8), '$'.repeat(n), '-'.repeat(n), '`'.repeat(n), 'A_'.repeat(n / 2), '/*'.repeat(n / 2), 'a.'.repeat(n / 2), '\n'.repeat(n), 'a='.repeat(n / 2), '['.repeat(n), '#'.repeat(n)];
+	const hostile = ['a'.repeat(n), '1'.repeat(n), ' '.repeat(n), '"'.repeat(n), '<'.repeat(n), '<script '.repeat(n / 8), '$'.repeat(n), '${'.repeat(n / 2), '-'.repeat(n), '`'.repeat(n), 'A_'.repeat(n / 2), '/*'.repeat(n / 2), 'a.'.repeat(n / 2), '\n'.repeat(n), 'a='.repeat(n / 2), '['.repeat(n), '#'.repeat(n)];
 	const slow: string[] = [];
 	for (const lang of ['ts', 'c', 'rust', 'php', 'py', 'sh', 'ps1', 'yaml', 'json', 'css', 'html', 'md', 'lua', 'sql'])
 		for (const code of hostile) {

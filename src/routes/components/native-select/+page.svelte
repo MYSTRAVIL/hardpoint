@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import LabelsTable from '../../LabelsTable.svelte';
 	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const sortOptions: NativeSelectItem[] = [
 		{ value: 'newest', label: 'Newest first' },
@@ -102,64 +105,7 @@
 		16px at every width, so iOS does not zoom on focus.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
-				linked to the select. <code>labelBeside</code> moves it beside the well: <code>true</code> at every
-				width, or <code>'medium'</code>, <code>'expanded'</code> or <code>'large'</code> from 600px, 900px
-				or 1200px up. <code>labelHidden</code> hides the label from sight; it stays the select's accessible
-				name and overrides <code>labelBeside</code>.
-			</li>
-			<li>
-				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the well in the muted
-				ink. <code>error</code> shows a message under it with an icon, sets
-				<code>aria-invalid</code> and turns the boundary red. Both are linked by
-				<code>aria-describedby</code>, the error first, then the hint, then your own. Say how to fix the
-				problem. An error that appears after the first render fades in with the red boundary over
-				<code>--dur-message</code> (120ms); one that clears goes at once. With
-				<code>labelBeside</code> the messages stay under the well.
-			</li>
-			<li>
-				<strong>Validation stays with the app.</strong> The select shows the error it is given.
-				<code>bind:ref</code> holds the <code>&lt;select&gt;</code>, so on submit the app can focus the
-				first field with an error. Never disable the submit button to signal errors.
-			</li>
-			<li>
-				<strong>Choices.</strong> Pass <code>items</code> as
-				<code>{'{ value, label, group, disabled }'}</code>, or <code>&lt;option&gt;</code> elements as
-				children. Values keep their type, so numbers stay numbers. <code>bind:value</code> holds the
-				choice.
-			</li>
-			<li>
-				<strong>Groups.</strong> Options with the same <code>group</code> sit in one
-				<code>&lt;optgroup&gt;</code> with that label, as written. Options without a group come first;
-				then each group, in the order its first option appears, with its options in their order. The
-				system picker draws the group labels, which cannot be chosen. Groups do not fold or expand: a
-				listbox has no groups that open and close; a list that does is a tree, a different control.
-			</li>
-			<li>
-				<strong>Pending.</strong> Set <code>pending</code> while the items, and so the chosen label, are not known
-				yet, such as options that arrive from a server. The well then shows no option, because a stale label or
-				the first option could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it shows
-				<code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
-				(<code>--skeleton-hold</code>), so it never flashes. Meanwhile the select is disabled, because nothing else
-				keeps every phone’s picker shut, so it leaves the tab order and gives up focus; a select that had focus
-				takes it back when the wait ends. It says it is busy (<code>aria-busy</code>) and keeps the enabled
-				boundary, so it does not look turned off. When the wait ends, the chosen option shows at once. The value
-				stays, and a form still gets it through a hidden input.
-			</li>
-			<li>
-				The well fills its column and is never narrower than 136px. Extra attributes, event handlers and
-				<code>class</code> go to the <code>&lt;select&gt;</code>.
-			</li>
-			<li>
-				For searchable or rich options use <a href="/components/select">Select</a>, which opens as a
-				sheet on phones.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="above">
 		<h2 id="above" class="hp-section-title">Label above</h2>
@@ -348,6 +294,65 @@
 				<option>Europe</option>
 			</NativeSelect>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
+				linked to the select. <code>labelBeside</code> moves it beside the well: <code>true</code> at every
+				width, or <code>'medium'</code>, <code>'expanded'</code> or <code>'large'</code> from 600px, 900px
+				or 1200px up. <code>labelHidden</code> hides the label from sight; it stays the select's accessible
+				name and overrides <code>labelBeside</code>.
+			</li>
+			<li>
+				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the well in the muted
+				ink. <code>error</code> shows a message under it with an icon, sets
+				<code>aria-invalid</code> and turns the boundary red. Both are linked by
+				<code>aria-describedby</code>, the error first, then the hint, then your own. Say how to fix the
+				problem. An error that appears after the first render fades in with the red boundary over
+				<code>--dur-message</code> (120ms); one that clears goes at once. With
+				<code>labelBeside</code> the messages stay under the well.
+			</li>
+			<li>
+				<strong>Validation stays with the app.</strong> The select shows the error it is given.
+				<code>bind:ref</code> holds the <code>&lt;select&gt;</code>, so on submit the app can focus the
+				first field with an error. Never disable the submit button to signal errors.
+			</li>
+			<li>
+				<strong>Choices.</strong> Pass <code>items</code> as
+				<code>{'{ value, label, group, disabled }'}</code>, or <code>&lt;option&gt;</code> elements as
+				children. Values keep their type, so numbers stay numbers. <code>bind:value</code> holds the
+				choice.
+			</li>
+			<li>
+				<strong>Groups.</strong> Options with the same <code>group</code> sit in one
+				<code>&lt;optgroup&gt;</code> with that label, as written. Options without a group come first;
+				then each group, in the order its first option appears, with its options in their order. The
+				system picker draws the group labels, which cannot be chosen. Groups do not fold or expand: a
+				listbox has no groups that open and close; a list that does is a tree, a different control.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the items, and so the chosen label, are not known
+				yet, such as options that arrive from a server. The well then shows no option, because a stale label or
+				the first option could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it shows
+				<code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
+				(<code>--skeleton-hold</code>), so it never flashes. Meanwhile the select is disabled, because nothing else
+				keeps every phone’s picker shut, so it leaves the tab order and gives up focus; a select that had focus
+				takes it back when the wait ends. It says it is busy (<code>aria-busy</code>) and keeps the enabled
+				boundary, so it does not look turned off. When the wait ends, the chosen option shows at once. The value
+				stays, and a form still gets it through a hidden input.
+			</li>
+			<li>
+				The well fills its column and is never narrower than 136px. Extra attributes, event handlers and
+				<code>class</code> go to the <code>&lt;select&gt;</code>.
+			</li>
+			<li>
+				For searchable or rich options use <a href="/components/select">Select</a>, which opens as a
+				sheet on phones.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

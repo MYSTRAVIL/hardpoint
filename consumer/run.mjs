@@ -800,6 +800,193 @@ const drivers = {
 		}
 	},
 
+	// A window that changes across 600px while an overlay is open, as a phone that turns: the content keeps
+	// its state and focus, still fits, and the next opening takes the new form with its entrance.
+	async rotation(c) {
+		const { page } = c;
+		const upright = page.viewportSize();
+		const turned = c.touch ? { width: 844, height: 390 } : { width: 390, height: 844 };
+		for (const [name, label, before, after] of [
+			['Edit note', 'Note', ...(c.touch ? ['sheet', 'centred'] : ['centred', 'sheet'])],
+			['Rename', 'New name', ...(c.touch ? ['sheet', 'popover'] : ['popover', 'sheet'])]
+		]) {
+			await c.step(`${name}: what was typed survives a turn, and so does focus`, async () => {
+				const dialog = page.getByRole('dialog', { name });
+				const field = dialog.getByLabel(label);
+				await c.press(page.getByRole('button', { name, exact: true }));
+				await dialog.waitFor({ state: 'visible', timeout: 3000 });
+				await wait(400);
+				await c.press(field);
+				await page.keyboard.type('typed');
+				try {
+					await page.setViewportSize(turned);
+					await wait(400);
+					if ((await field.inputValue()) !== 'typed') throw new Error(`the field holds "${await field.inputValue()}"`);
+					if (!(await field.evaluate((n) => n === document.activeElement))) throw new Error('focus left the field');
+					if ((await dialog.getAttribute('data-form')) !== before) throw new Error('form ' + (await dialog.getAttribute('data-form')));
+					const box = await dialog.boundingBox();
+					if (box.x < 0 || box.y < 0 || box.x + box.width > turned.width + 0.5 || box.y + box.height > turned.height + 0.5) {
+						throw new Error('the overlay leaves the window: ' + JSON.stringify(box));
+					}
+					const at = await field.boundingBox();
+					if (at.y < box.y || at.y + at.height > box.y + box.height) throw new Error('the field is out of sight: ' + JSON.stringify([at, box]));
+					await page.keyboard.press('Escape');
+					await dialog.waitFor({ state: 'hidden', timeout: 3000 });
+					await recordEntrance(page, '[role=dialog], .hp-sheet');
+					await c.press(page.getByRole('button', { name, exact: true }));
+					await dialog.waitFor({ state: 'visible', timeout: 3000 });
+					await wait(400);
+					if ((await dialog.getAttribute('data-form')) !== after) throw new Error('reopened as ' + (await dialog.getAttribute('data-form')));
+					await assertEntrance(page);
+					await page.keyboard.press('Escape');
+					await dialog.waitFor({ state: 'hidden', timeout: 3000 });
+				} finally {
+					await page.setViewportSize(upright);
+					await wait(200);
+				}
+			});
+		}
+	},
+	// Focus comes back to the trigger however it was pressed: on touch, where a tap focuses nothing, and in
+	// a browser that does not focus a pressed button.
+	async overlayfocus(c) {
+		const { page } = c;
+		const active = () => page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120));
+		const back = async (trigger, layer, how) => {
+			await page.locator('#elsewhere').focus();
+			await c.press(trigger);
+			await layer.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(400);
+			await how();
+			await layer.waitFor({ state: 'hidden', timeout: 3000 });
+			await wait(100);
+			if (!(await trigger.evaluate((n) => n === document.activeElement))) throw new Error('focus is on ' + (await active()));
+		};
+		const escape = () => page.keyboard.press('Escape');
+		for (const [name, title] of [
+			['Open dialog', 'A dialog'],
+			['Open popover', 'A popover'],
+			['Open viewer', 'Staircase']
+		]) {
+			await c.step(`${name}: focus returns to a trigger the press did not focus`, () =>
+				back(page.getByRole('button', { name, exact: true }), page.getByRole('dialog', { name: title }), escape)
+			);
+		}
+		await c.step('a dialog body that scrolls and holds no control is a tab stop the keys scroll', async () => {
+			await c.press(page.getByRole('button', { name: 'Long text' }));
+			const dialog = page.getByRole('dialog', { name: 'Long text' });
+			await dialog.waitFor({ state: 'visible', timeout: 3000 });
+			await wait(400);
+			const stop = dialog.locator('[tabindex="0"]');
+			if ((await stop.count()) !== 1) throw new Error((await stop.count()) + ' tab stops besides the buttons');
+			await page.keyboard.press('Tab');
+			if (!(await stop.evaluate((n) => n === document.activeElement))) throw new Error('Tab went to ' + (await active()));
+			await page.keyboard.press('End');
+			await wait(400);
+			if (!(await stop.evaluate((n) => n.scrollTop > 0))) throw new Error('End did not scroll it');
+			await escape();
+			await dialog.waitFor({ state: 'hidden', timeout: 3000 });
+		});
+		const list = page.getByRole('listbox');
+		const scrim = () => c.page.touchscreen.tap(195, 40);
+		for (const label of ['Priority', 'Levels', 'Tags']) {
+			const trigger = page.getByRole('combobox', { name: label, exact: true }).first();
+			const ways = [['Escape', escape]];
+			if (c.touch) ways.push(['the scrim', scrim]);
+			if (label === 'Priority') ways.push(['a choice', () => c.press(list.getByRole('option', { name: 'High' }))]);
+			for (const [way, how] of ways) await c.step(`${label}: focus returns to the trigger after ${way}`, () => back(trigger, list, how));
+		}
+	},
+	async hiddenlabels(c) {
+		const { page } = c;
+		await c.step('a hidden label stays the name, takes no room and overrides labelBeside', async () => {
+			for (const [role, name] of [
+				['textbox', 'Your answer'],
+				['combobox', 'Priority'],
+				['combobox', 'Person'],
+				['combobox', 'Levels']
+			]) {
+				const field = page.getByRole(role, { name, exact: true });
+				if ((await field.count()) !== 1) throw new Error(`no ${role} named ${name}`);
+				const at = await field.evaluate((n) => {
+					const root = n.closest('[data-field]').firstElementChild;
+					const label = root.querySelector('label').getBoundingClientRect();
+					const [a, b] = [n.getBoundingClientRect(), root.getBoundingClientRect()];
+					return { label: label.width, top: Math.round(a.top - b.top), left: Math.round(a.left - b.left), beside: root.hasAttribute('data-label-beside') };
+				});
+				if (at.label > 1 || at.top !== 0 || at.left !== 0 || at.beside) throw new Error(`${name}: ${JSON.stringify(at)}`);
+			}
+		});
+	},
+	// Looks and sizes an app used to set through the library's class names.
+	async options(c) {
+		const { page } = c;
+		await c.step('a pressed toggle has an edge on every side and the selected tint, and the box keeps its size', async () => {
+			const look = (id) =>
+				page.locator(id).evaluate((n) => {
+					const s = getComputedStyle(n);
+					return { border: s.borderTopColor, shadow: s.boxShadow, fill: s.backgroundColor, width: n.offsetWidth, height: n.offsetHeight };
+				});
+			const accent = await page.evaluate(() => {
+				const probe = document.createElement('i');
+				probe.style.color = 'var(--accent)';
+				document.body.append(probe);
+				const color = getComputedStyle(probe).color;
+				probe.remove();
+				return color;
+			});
+			const on = await look('#toggle');
+			const quiet = await look('#toggle-tertiary');
+			const plain = await look('#plain');
+			if (on.border !== accent || on.fill === plain.fill) throw new Error('secondary: ' + JSON.stringify([on, plain, accent]));
+			if (!quiet.shadow.includes(accent) || !/inset/.test(quiet.shadow)) throw new Error('tertiary: ' + JSON.stringify(quiet));
+			await c.press(page.locator('#toggle'));
+			await page.locator('#plain').focus();
+			if (!c.touch) await page.mouse.move(0, 0);
+			await wait(400);
+			const off = await look('#toggle');
+			if (!same([off.border, off.fill, off.width, off.height], [plain.border, plain.fill, on.width, on.height])) throw new Error('not pressed: ' + JSON.stringify([off, plain]));
+		});
+		await c.step('MenuItem oneLine ends in an ellipsis on one line; without it the label wraps', async () => {
+			await c.press(page.getByRole('button', { name: 'Recent' }));
+			const items = page.getByRole('menuitem');
+			await items.first().waitFor({ state: 'visible', timeout: 3000 });
+			await wait(300);
+			const [one, wrapped] = await items.evaluateAll((els) => els.map((e) => [e.offsetHeight, e.firstElementChild.scrollWidth > e.firstElementChild.clientWidth]));
+			if (one[0] !== (c.touch ? 44 : 36) || !one[1]) throw new Error('one line: ' + JSON.stringify(one));
+			if (wrapped[0] <= one[0]) throw new Error('the plain item does not wrap: ' + JSON.stringify(wrapped));
+			await page.keyboard.press('Escape');
+			await items.first().waitFor({ state: 'hidden', timeout: 3000 });
+		});
+		await c.step('ListDetail: --list-detail-padding and --list-detail-inset clear the panes and the root', async () => {
+			const pads = await page.locator('.bare-panes').evaluate((n) => [...n.querySelectorAll('.hp-list-detail, .hp-list-detail-list, .hp-list-detail-detail')].map((e) => getComputedStyle(e).padding));
+			if (!same(pads, ['0px', '0px', '0px'])) throw new Error('padding: ' + JSON.stringify(pads));
+		});
+		await c.step('MediaImage fit="natural": its own size, never wider than the room; a box holds its place before', async () => {
+			for (const id of ['#sized', '#unsized']) {
+				await page.locator(`${id} [data-state="shown"]`).waitFor({ timeout: 5000 });
+			}
+			const boxes = await page.evaluate(() =>
+				Object.fromEntries(
+					['sized', 'unsized', 'unknown'].map((id) => {
+						const frame = document.getElementById(id);
+						const img = frame.querySelector('img');
+						const r = (img ?? frame.querySelector('.hp-media-image')).getBoundingClientRect();
+						return [id, { w: Math.round(r.width), h: Math.round(r.height), frame: frame.offsetWidth, ratio: img ? img.naturalWidth / img.naturalHeight : 4 / 3, natural: img?.naturalWidth }];
+					})
+				)
+			);
+			c.info('natural images: ' + JSON.stringify(boxes));
+			const room = page.viewportSize().width;
+			if (boxes.sized.w !== 240 || boxes.sized.frame !== 242) throw new Error('sized: ' + JSON.stringify(boxes.sized));
+			if (boxes.unsized.w > room || (boxes.unsized.w !== boxes.unsized.natural && boxes.unsized.w < room * 0.7)) throw new Error('unsized: ' + JSON.stringify(boxes.unsized));
+			for (const id of ['unsized', 'unknown']) {
+				const b = boxes[id];
+				if (Math.abs(b.w / b.h - b.ratio) > 0.02) throw new Error(`${id} is not at its ratio: ` + JSON.stringify(b));
+			}
+			if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('an image widens the page');
+		});
+	},
 	async slider(c) {
 		const { page } = c;
 		const state = () => page.locator('#slider-state').textContent();
@@ -897,6 +1084,24 @@ const drivers = {
 			const after = Number((await state()).match(/commits=(\d+)/)[1]);
 			if (after !== before + 1) throw new Error(`commits went from ${before} to ${after} for one drag`);
 		});
+		if (c.touch) {
+			await c.step('a scroll that starts on the track moves the page and leaves the value', async () => {
+				await field('Opacity').evaluate((n) => n.scrollIntoView({ block: 'center' }));
+				const control = await box('Opacity').boundingBox();
+				const was = await now('Opacity');
+				const y = control.y + control.height / 2;
+				const top = await page.evaluate(() => scrollY);
+				// Down on a part of the track away from the thumb, then up the screen.
+				const x = control.x + control.width * 0.2;
+				await c.swipe(x, y, x + 2, y - 160);
+				await wait(300);
+				const moved = (await page.evaluate(() => scrollY)) - top;
+				if (moved < 50) throw new Error(`the page scrolled ${moved}px, so nothing was tested`);
+				if ((await now('Opacity')) !== was) throw new Error(`the scroll changed the value from ${was} to ${await now('Opacity')}`);
+				if (!(await state()).includes(`opacity=${was} `)) throw new Error('bound value: ' + (await state()));
+				await page.evaluate(() => scrollTo(0, 0));
+			});
+		}
 		await c.step('the track lets the page scroll vertically (touch-action)', async () => {
 			const ta = await box('Opacity').evaluate((n) => getComputedStyle(n).touchAction);
 			if (ta !== 'pan-y') throw new Error('touch-action ' + ta);
@@ -1304,7 +1509,7 @@ const drivers = {
 		await c.step('remove buttons: named, outside the link, full targets that never overlap', async () => {
 			const unlink = page.getByRole('button', { name: 'Unlink Linked doc', exact: true });
 			if (await unlink.evaluate((n) => !!n.closest('a'))) throw new Error('the remove button is inside the link');
-			if ((await page.getByRole('button', { name: /^Remove / }).count()) !== 6) throw new Error('expected 6 default "Remove …" names');
+			if ((await page.getByRole('button', { name: /^Remove / }).count()) !== 7) throw new Error('expected 7 default "Remove …" names');
 			const parts = [unlink, page.locator('#unlink-chip'), page.locator('#link-chip'), ...(await page.getByRole('button', { name: /^Remove / }).all())];
 			for (const loc of parts) {
 				const miss = await misses(loc);
@@ -1391,13 +1596,48 @@ const drivers = {
 			if ((await focused()) !== 'Remove gamma') throw new Error('after the removal focus is on ' + (await focused()));
 			if ((await status.textContent()) !== 'Removed delta') throw new Error('status: ' + (await status.textContent()));
 		});
-		await c.step('name posts each value; the typed text and a disabled field do not', async () => {
+		await c.step('name posts each value, and text left in the field on Send too; a disabled field posts nothing', async () => {
 			await field.focus();
 			await page.keyboard.type('unsent');
 			await c.press(page.getByRole('button', { name: 'Send', exact: true }));
 			await wait(100);
 			const posted = (await state()).split(' posted=')[1];
-			if (posted !== JSON.stringify({ tags: ['alpha', 'beta', 'Berlin, Germany', 'gamma'], frozen: [] })) throw new Error('posted ' + posted);
+			if (posted !== JSON.stringify({ tags: ['alpha', 'beta', 'Berlin, Germany', 'gamma', 'unsent'], frozen: [] })) throw new Error('posted ' + posted);
+			if ((await field.inputValue()) !== '') throw new Error('the field kept ' + (await field.inputValue()));
+			await page.getByRole('button', { name: 'Remove unsent', exact: true }).focus();
+			await page.keyboard.press('Enter');
+			await wait(150);
+		});
+		await c.step('format: text that names a suggestion adds its code; leaving the field adds what is typed', async () => {
+			const languages = page.getByRole('combobox', { name: 'Languages', exact: true });
+			const shown = () => page.locator('#languages-state').textContent();
+			await languages.focus();
+			await page.keyboard.type('german');
+			await page.keyboard.press('Enter');
+			await wait(50);
+			if (!(await shown()).startsWith('value=["en","de"] ')) throw new Error('Enter on "german": ' + (await shown()));
+			// The name of a value that is already there is a repeat.
+			await page.keyboard.type('English');
+			await page.keyboard.press('Enter');
+			await wait(50);
+			if (!(await shown()).startsWith('value=["en","de"] ')) throw new Error('a repeat by name: ' + (await shown()));
+			await page.keyboard.type('Welsh');
+			await page.keyboard.press('Tab');
+			await wait(50);
+			if (!(await shown()).startsWith('value=["en","de","Welsh"] ')) throw new Error('Tab away: ' + (await shown()));
+			// Chips wrap: this one starts a new line on the phone, and moves the button under the finger.
+			await languages.focus();
+			await page.keyboard.type('A language with a rather long name to wrap');
+			await c.press(page.getByRole('button', { name: 'Below', exact: true }));
+			await wait(100);
+			if (!(await shown()).endsWith('"A language with a rather long name to wrap"] pressed=1')) throw new Error('a press outside: ' + (await shown()));
+			// The field's own label only gives it focus back.
+			await languages.focus();
+			await page.keyboard.type('half');
+			await c.press(page.locator('#languages label'));
+			await wait(100);
+			if ((await languages.inputValue()) !== 'half') throw new Error('a press on the label took the text: ' + (await shown()));
+			await languages.fill('');
 		});
 		await c.step('removing the last chip by keys returns focus to the field', async () => {
 			await field.fill('');
@@ -1933,6 +2173,18 @@ const drivers = {
 			await c.press(page.locator('.hp-toaster').getByRole('button', { name: 'Undo' }));
 			await wait(600);
 		});
+		await c.step('--toast-bottom lifts the toast by that much, from the root element', async () => {
+			const bottom = () => page.locator('.hp-toaster').evaluate((n) => parseFloat(getComputedStyle(n).bottom));
+			await c.press(page.getByRole('button', { name: 'Wide', exact: true }));
+			await page.locator('.hp-toaster').waitFor({ state: 'visible', timeout: 3000 });
+			const rest = await bottom();
+			await page.evaluate(() => document.documentElement.style.setProperty('--toast-bottom', '56px'));
+			const lifted = await bottom();
+			await page.evaluate(() => document.documentElement.style.removeProperty('--toast-bottom'));
+			if (lifted - rest !== 56) throw new Error(`bottom went from ${rest}px to ${lifted}px`);
+			await page.locator('.hp-toaster').getByRole('button', { name: /dismiss|close/i }).click();
+			await page.locator('.hp-toaster').waitFor({ state: 'hidden', timeout: 3000 });
+		});
 		await c.step('a mounted Toaster means no warning', async () => {
 			if (warnings.length) throw new Error('toast() warned although a Toaster is mounted: ' + warnings[0]);
 		});
@@ -2234,8 +2486,8 @@ const drivers = {
 			const [expanded, controls] = await attrs(button, ['aria-expanded', 'aria-controls']);
 			if (expanded !== 'true' || !controls) throw new Error(`open button: expanded=${expanded} controls=${controls}`);
 			const panel = page.locator(`[id="${controls}"]`);
-			// The nested Table stacks on the phone, so its <table> is there but hidden.
-			await panel.locator('table[aria-label="Members of quarterly-report.pdf"]').waitFor({ state: 'attached', timeout: 2000 });
+			// The nested Table is not wide, so on the phone it is a list and has no <table>.
+			await panel.getByRole(c.touch ? 'list' : 'table', { name: 'Members of quarterly-report.pdf', exact: true }).waitFor({ state: 'visible', timeout: 2000 });
 			await wait(1500);
 			if (!(await page.evaluate(() => window.__entrance))) throw new Error('the detail did not fade in');
 			if (!(await state('#wide-state')).endsWith('| A-1')) throw new Error('bind:expanded: ' + (await state('#wide-state')));
@@ -2261,6 +2513,40 @@ const drivers = {
 			if (!(await dialog.textContent()).includes('Size on disk in kilobytes')) throw new Error('the description is missing');
 			await page.keyboard.press('Escape');
 			await dialog.waitFor({ state: 'hidden', timeout: 3000 });
+		});
+
+		// What is in the DOM of the table that stacks, hidden parts included: `form` is
+		// 'grid' or 'list', or both names when both are mounted.
+		const mounted = () =>
+			page.evaluate(() => {
+				const root = [...document.querySelectorAll('.hp-table')].find((n) => n.querySelector(':scope > [aria-label="Stacked assets"]'));
+				const grids = [...root.querySelectorAll(':scope > table')];
+				const lists = [...root.querySelectorAll(':scope > ul')];
+				const rows = [...root.querySelectorAll(':scope > table > tbody > tr:not(.detail), :scope > ul > li')];
+				const count = (sel) => root.querySelectorAll(sel).length;
+				return {
+					form: [...grids.map(() => 'grid'), ...lists.map(() => 'list')].join(' '),
+					shows: [...grids, ...lists].every((n) => n.getClientRects().length > 0),
+					sortSelects: count(':scope > .tools select'),
+					rows: rows.length,
+					cells: count('[data-cell="A-1 name"]'),
+					order: rows.map((n) => n.querySelector('[data-cell$=" name"]').dataset.cell.split(' ')[0]).join(' '),
+					details: [...root.querySelectorAll('.detail-body')].map((n) => n.textContent.trim()).join(' | '),
+					open: [...root.querySelectorAll('[aria-expanded="true"]')].map((n) => n.closest('tr, li').querySelector('[data-cell]').dataset.cell.split(' ')[0]).join(' ')
+				};
+			});
+		const wantForm = (got, compact) => {
+			const want = compact ? { form: 'list', sortSelects: 1 } : { form: 'grid', sortSelects: 0 };
+			if (got.form !== want.form || !got.shows || got.sortSelects !== want.sortSelects) throw new Error(`want only the ${want.form}: ` + JSON.stringify(got));
+			if (got.rows !== 6 || got.cells !== 1) throw new Error('want 6 rows and each cell once: ' + JSON.stringify(got));
+		};
+
+		await c.step('one form is mounted: the grid from 600px or the stacked list below it, each cell once', async () => {
+			const got = await mounted();
+			c.info('mounted form: ' + JSON.stringify(got));
+			wantForm(got, c.touch);
+			const chips = await page.locator('#jobs .hp-chip').count();
+			if (chips !== 3) throw new Error('Chips in the Jobs cells, hidden ones included: ' + chips);
 		});
 
 		if (c.touch) {
@@ -2292,6 +2578,46 @@ const drivers = {
 				await wait(100);
 				if (await page.locator(`[id="${controls}"]`).count()) throw new Error('the item detail stayed');
 			});
+		}
+
+		await c.step('crossing 600px swaps the form at once and keeps the sort, the open detail and its focus', async () => {
+			const own = page.viewportSize();
+			const other = c.touch ? { width: 1440, height: 900 } : { width: 390, height: 844 };
+			const table = page.locator('.hp-table', { has: page.locator(':scope > [aria-label="Stacked assets"]') });
+			const select = page.getByLabel('Order', { exact: true });
+			if (c.touch) await select.selectOption({ label: 'Size, descending' });
+			else await c.press(table.getByRole('button', { name: 'Size', exact: true }));
+			const button = table.getByRole('button', { name: /^Details / }).first();
+			await c.press(button);
+			await button.focus();
+			await wait(500);
+			const start = await mounted();
+			wantForm(start, c.touch);
+			if (!start.details.startsWith('Stored at') || !start.open || start.open !== start.order.split(' ')[0]) throw new Error('the first row is not open: ' + JSON.stringify(start));
+			try {
+				for (const [size, compact] of [[other, !c.touch], [own, c.touch]]) {
+					await recordEntrance(page, '.hp-table:has(> [aria-label="Stacked assets"])');
+					await page.setViewportSize(size);
+					await wait(400);
+					const got = await mounted();
+					c.info(`at ${size.width}px: ` + JSON.stringify(got));
+					wantForm(got, compact);
+					for (const part of ['order', 'details', 'open']) {
+						if (got[part] !== start[part]) throw new Error(`${part} at ${size.width}px: ${got[part]}, was ${start[part]}`);
+					}
+					const sort = compact
+						? await select.evaluate((n) => n.selectedOptions[0].textContent.trim())
+						: await table.locator('th[aria-sort]').evaluate((n) => `${n.textContent.trim()}, ${n.getAttribute('aria-sort')}`);
+					if (sort !== 'Size, descending') throw new Error(`sort shown at ${size.width}px: ${sort}`);
+					if (await page.evaluate(() => window.__entrance)) throw new Error(`the form animated in at ${size.width}px`);
+					if (!(await button.evaluate((n) => n === document.activeElement))) throw new Error(`the open row's button lost focus at ${size.width}px`);
+				}
+			} finally {
+				await page.setViewportSize(own);
+			}
+		});
+
+		if (c.touch) {
 			// Last: after an emulated swipe, Chromium drops the click of the next tap.
 			await c.step('wide: a swipe scrolls the region', async () => {
 				await region.evaluate((n) => (n.scrollLeft = 0));
@@ -2562,6 +2888,15 @@ const drivers = {
 			const regions = await page.getByRole('region', { name: 'Wide files', exact: true }).count();
 			const groups = await page.getByRole('group', { name: 'Wide files', exact: true }).count();
 			if (regions !== 1 || groups !== 1) throw new Error(`regions ${regions}, groups ${groups}`);
+		});
+		await c.step('--section-gap on the container spaces every section and LoadRegion in it', async () => {
+			const margins = await page.locator('#loading').evaluate((n) => {
+				n.style.setProperty('--section-gap', '0px');
+				const values = [...n.querySelectorAll(':scope > .hp-section, :scope > .hp-load-region')].map((e) => getComputedStyle(e).marginTop);
+				n.style.removeProperty('--section-gap');
+				return values;
+			});
+			if (margins.length !== 4 || margins.some((m) => m !== '0px')) throw new Error('margins with --section-gap: 0px: ' + JSON.stringify(margins));
 		});
 		await c.step('a LoadRegion right before or after a section sits 48px from it, loading or loaded', async () => {
 			const g = await page.evaluate(() => {
@@ -2846,6 +3181,15 @@ const drivers = {
 			});
 			if (g.gap !== 12 || g.last !== '0px') throw new Error('notice spacing: ' + JSON.stringify(g));
 		});
+		await c.step('--notice-gap on the container spaces every notice in it', async () => {
+			const margin = await page.locator('#over').evaluate((n) => {
+				n.style.setProperty('--notice-gap', '0px');
+				const value = getComputedStyle(n.querySelector('.hp-notice')).marginBottom;
+				n.style.removeProperty('--notice-gap');
+				return value;
+			});
+			if (margin !== '0px') throw new Error('margin with --notice-gap: 0px is ' + margin);
+		});
 	},
 
 	async textarea(c) {
@@ -2957,7 +3301,18 @@ const drivers = {
 			if (await narrow.locator('[aria-current]').count()) throw new Error('a row is current while stacked');
 			if (await narrow.locator('section').count()) throw new Error('a page shows while no category is open');
 		});
-		await c.step('narrow: a row opens its page with focus on its heading; Back returns to the list with focus on that row', async () => {
+		await c.step('narrow: a row opens its page with focus on its heading; Back returns to the list with focus on that row; both move', async () => {
+			// The entrances of a switch: which part, and where it starts.
+			const moves = () =>
+				page.evaluate(() => {
+					window.__moves = [];
+					const animate = Element.prototype.animate;
+					Element.prototype.animate = function (frames, options) {
+						if (this.closest('.settings-narrow, .settings-wide')) window.__moves.push(`${this.tagName} ${frames[0].transform}`);
+						return animate.call(this, frames, options);
+					};
+				});
+			await moves();
 			await c.press(narrow.getByRole('button', { name: 'Devices' }));
 			const heading = narrow.getByRole('heading', { name: 'Devices' });
 			await heading.waitFor({ state: 'visible', timeout: 3000 });
@@ -2971,6 +3326,8 @@ const drivers = {
 			await wait(200);
 			if (await narrow.locator('section').count()) throw new Error('the page stayed mounted');
 			if (!(await focused(row))) throw new Error('focus after Back: ' + (await active()));
+			const played = await page.evaluate(() => window.__moves);
+			if (!same(played, ['SECTION translateX(16px)', 'NAV translateX(-16px)'])) throw new Error('entrances: ' + JSON.stringify(played));
 		});
 		await c.step('wide: the list beside the first page, its row current; a row keeps focus and swaps the page', async () => {
 			if (await stacked(wide)) throw new Error('the 720px layout is stacked');
@@ -2988,6 +3345,8 @@ const drivers = {
 			if (!(await focused(row))) throw new Error('focus after choosing a row: ' + (await active()));
 			if ((await row.getAttribute('aria-current')) !== 'page') throw new Error('the chosen row is not current');
 			if (await wide.getByRole('heading', { name: 'Account' }).count()) throw new Error('the old page stayed');
+			const extra = (await page.evaluate(() => window.__moves)).slice(2);
+			if (extra.length) throw new Error('side by side a page moved: ' + JSON.stringify(extra));
 			const look = await row.evaluate((n) => [getComputedStyle(n).boxShadow, getComputedStyle(n, '::after').content]);
 			if (!/3px 0px 0px 0px inset/.test(look[0]) || look[1] !== 'none') throw new Error('current row look: ' + JSON.stringify(look));
 		});

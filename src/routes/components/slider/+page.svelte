@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Slider from '#lib/components/Slider.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let opacity = $state(60);
 	let threshold = $state(0.4);
@@ -32,61 +35,7 @@
 		<a href="/components/text-field">number field</a>.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label and value.</strong> <code>label</code> is required: a caps label above the track, and the
-				slider’s accessible name. The value sits at the other end of that line in tabular figures.
-				<code>format</code> turns the number into the text shown, such as <code>(n) =&gt; n + '%'</code>;
-				without it the number is shown as it is.
-			</li>
-			<li>
-				<strong>Label beside or hidden.</strong> <code>labelBeside</code> puts the label, the track and the
-				value on one row: <code>true</code> at every width, or <code>'medium'</code>, <code>'expanded'</code> or
-				<code>'large'</code> from 600px, 900px or 1200px up, as on text fields and selects. The row is at least
-				one control high, so it lines up with fields whose label sits beside their well, and the value keeps
-				the width of its longest end, so the track does not change length while the value moves.
-				<code>labelHidden</code> hides the label from sight and keeps it as the accessible name; the track and
-				the value share the row. It overrides <code>labelBeside</code>.
-			</li>
-			<li>
-				<strong>Value.</strong> <code>bind:value</code> holds the number. <code>min</code> (default 0),
-				<code>max</code> (default 100) and <code>step</code> (default 1) set the range; the value stays inside
-				it and on a step.
-			</li>
-			<li>
-				<strong>Assistive technology.</strong> The thumb has <code>role="slider"</code> with the range and the
-				value. <code>valueText</code> gives the value in words for <code>aria-valuetext</code>, such as
-				“Level 3 of 10”; without it the formatted value is read. <code>hint</code> shows guidance under the
-				track and is linked by <code>aria-describedby</code>. An <code>aria-describedby</code> the app passes
-				goes to the thumb after the hint, so one help line under a toolbar can describe every control in it.
-			</li>
-			<li>
-				<strong>Pointer and touch.</strong> A press anywhere on the track moves the thumb there, and a drag
-				follows. The track area is 24px high with a mouse and 44px on touch, and the thumb’s own hit area is at
-				least 24px square (44px on touch). A touch that starts on the track and moves sideways drags the thumb;
-				one that moves up or down scrolls the page.
-			</li>
-			<li>
-				<strong>Keys.</strong> Tab moves to the thumb. The arrow keys move it by one <code>step</code>,
-				<kbd>Home</kbd> and <kbd>End</kbd> to the ends.
-			</li>
-			<li>
-				<strong>Events.</strong> <code>onValueChange</code> runs on every change while the thumb moves.
-				<code>onValueCommit</code> runs once when a drag or a key press ends: use it to run work that is too
-				heavy for every step.
-			</li>
-			<li>
-				<strong>Motion.</strong> Nothing animates. The thumb and the filled part of the track follow the value
-				at once, because a drag is frequent and continuous.
-			</li>
-			<li>
-				<strong>Width.</strong> The slider fills the width it is given; <code>class</code> goes to the outer
-				element so an app can set a width or a margin. Other attributes go to the track area.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="default">
 		<h2 id="default" class="hp-section-title">Default</h2>
@@ -198,6 +147,62 @@
 		<div class="stack">
 			<Slider label="Zoom" min={50} max={200} step={10} format={percent} labelHidden bind:value={zoom} />
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label and value.</strong> <code>label</code> is required: a caps label above the track, and the
+				slider’s accessible name. The value sits at the other end of that line in tabular figures.
+				<code>format</code> turns the number into the text shown, such as <code>(n) =&gt; n + '%'</code>;
+				without it the number is shown as it is.
+			</li>
+			<li>
+				<strong>Label beside or hidden.</strong> <code>labelBeside</code> puts the label, the track and the
+				value on one row: <code>true</code> at every width, or <code>'medium'</code>, <code>'expanded'</code> or
+				<code>'large'</code> from 600px, 900px or 1200px up, as on text fields and selects. The row is at least
+				one control high, so it lines up with fields whose label sits beside their well, and the value keeps
+				the width of its longest end, so the track does not change length while the value moves.
+				<code>labelHidden</code> hides the label from sight and keeps it as the accessible name; the track and
+				the value share the row. It overrides <code>labelBeside</code>.
+			</li>
+			<li>
+				<strong>Value.</strong> <code>bind:value</code> holds the number. <code>min</code> (default 0),
+				<code>max</code> (default 100) and <code>step</code> (default 1) set the range; the value stays inside
+				it and on a step.
+			</li>
+			<li>
+				<strong>Assistive technology.</strong> The thumb has <code>role="slider"</code> with the range and the
+				value. <code>valueText</code> gives the value in words for <code>aria-valuetext</code>, such as
+				“Level 3 of 10”; without it the formatted value is read. <code>hint</code> shows guidance under the
+				track and is linked by <code>aria-describedby</code>. An <code>aria-describedby</code> the app passes
+				goes to the thumb after the hint, so one help line under a toolbar can describe every control in it.
+			</li>
+			<li>
+				<strong>Pointer and touch.</strong> A press anywhere on the track moves the thumb there, and a drag
+				follows. The track area is 24px high with a mouse and 44px on touch, and the thumb’s own hit area is at
+				least 24px square (44px on touch). A touch that starts on the track and moves sideways drags the thumb;
+				one that moves up or down scrolls the page and leaves the value as it was.
+			</li>
+			<li>
+				<strong>Keys.</strong> Tab moves to the thumb. The arrow keys move it by one <code>step</code>,
+				<kbd>Home</kbd> and <kbd>End</kbd> to the ends.
+			</li>
+			<li>
+				<strong>Events.</strong> <code>onValueChange</code> runs on every change while the thumb moves.
+				<code>onValueCommit</code> runs once when a drag or a key press ends: use it to run work that is too
+				heavy for every step.
+			</li>
+			<li>
+				<strong>Motion.</strong> Nothing animates. The thumb and the filled part of the track follow the value
+				at once, because a drag is frequent and continuous.
+			</li>
+			<li>
+				<strong>Width.</strong> The slider fills the width it is given; <code>class</code> goes to the outer
+				element so an app can set a width or a margin. Other attributes go to the track area.
+			</li>
+		</ul>
 	</section>
 </main>
 

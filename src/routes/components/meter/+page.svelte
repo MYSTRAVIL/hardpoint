@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Meter, { type MeterTone } from '#lib/components/Meter.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// A live figure: storage used, moved by hand across the thresholds.
 	const capacity = 50;
@@ -42,67 +45,7 @@
 		not task progress: work that is getting done shows a Progress.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Value.</strong> <code>value</code> runs from <code>min</code> (default 0) to
-				<code>max</code> (default 100). Values outside the range are held at its ends for the bar and
-				for <code>aria-valuenow</code>.
-			</li>
-			<li>
-				<strong>Thresholds.</strong> The bar is titanium until <code>warnAt</code>, shows warn from
-				there and danger from <code>dangerAt</code>. The defaults are 80 percent of the range and
-				<code>max</code>. A value on a line counts as past it. <code>null</code> turns a step off.
-			</li>
-			<li>
-				<strong>Tone.</strong> <code>tone</code> (<code>ok</code>, <code>warn</code> or
-				<code>danger</code>) replaces the thresholds. Use it where lower is worse, or for a state the
-				value cannot show, such as a limit that is reported as reached.
-			</li>
-			<li>
-				<strong>Words, not colour alone.</strong> Colour never carries the meaning by itself. The
-				value text always shows beside the label and takes the tone’s hue. When the app sets
-				<code>tone</code>, say why in <code>valueText</code> or <code>detail</code>.
-			</li>
-			<li>
-				<strong>Name.</strong> A meter needs an accessible name, and the types require exactly one of
-				<code>label</code>, <code>aria-label</code> and <code>aria-labelledby</code>. <code>label</code> is
-				a line above the bar, as written, never in caps. With <code>aria-label</code> or
-				<code>aria-labelledby</code>, show the value in the app’s own text.
-			</li>
-			<li>
-				<strong>Value in words.</strong> <code>valueText</code>, such as <code>32 of 50 GB</code>,
-				ends the label line and is read as <code>aria-valuetext</code>. Without it both give the
-				share of the range, rounded down.
-			</li>
-			<li>
-				<strong>Marker.</strong> <code>marker</code> draws a thin mark across the bar at a reference
-				value: a target, an expected level, an earlier reading. It is visual only and hidden from
-				assistive technology, so state what it means in <code>detail</code>. It runs 4px past the bar
-				above and below, so leave room for it.
-			</li>
-			<li>
-				<strong>Detail.</strong> <code>detail</code> is a muted line under the bar, as written. It is
-				the meter’s description (<code>aria-describedby</code>); ids the app passes follow it.
-			</li>
-			<li>
-				<strong>Semantics.</strong> Bits UI Meter gives the root <code>role="meter"</code> with
-				<code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>. The
-				root carries <code>data-tone</code> (<code>ok</code>, <code>warn</code> or
-				<code>danger</code>, absent with none), <code>data-lit</code> and
-				<code>data-segments</code>; each segment has <code>data-lit</code> once lit. Parts are
-				<code>.hp-meter-bar</code>, <code>.hp-meter-segment</code>, <code>.hp-meter-marker</code> and
-				<code>.hp-meter-detail</code>. <code>id</code>, extra attributes and <code>class</code> go to
-				the root.
-			</li>
-			<li>
-				<strong>Motion.</strong> A segment fades its colour over <code>--dur-segment</code> as it
-				lights, goes out or changes tone. The marker moves at once. Nothing fades on the first
-				render. Reduced motion keeps the fade, because it changes only colour.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="live">
 		<h2 id="live" class="hp-section-title">Moving across the thresholds</h2>
@@ -310,6 +253,68 @@
 			lands on the meter element, so other elements can point at it.
 		</p>
 		<Meter id="storage-meter" label="Storage used" value={32} max={50} valueText="32 of 50 GB" />
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Value.</strong> <code>value</code> runs from <code>min</code> (default 0) to
+				<code>max</code> (default 100). Values outside the range are held at its ends for the bar and
+				for <code>aria-valuenow</code>.
+			</li>
+			<li>
+				<strong>Thresholds.</strong> The bar is titanium until <code>warnAt</code>, shows warn from
+				there and danger from <code>dangerAt</code>. The defaults are 80 percent of the range and
+				<code>max</code>. A value on a line counts as past it. <code>null</code> turns a step off.
+			</li>
+			<li>
+				<strong>Tone.</strong> <code>tone</code> (<code>ok</code>, <code>warn</code> or
+				<code>danger</code>) replaces the thresholds. Use it where lower is worse, or for a state the
+				value cannot show, such as a limit that is reported as reached.
+			</li>
+			<li>
+				<strong>Words, not colour alone.</strong> Colour never carries the meaning by itself. The
+				value text always shows beside the label and takes the tone’s hue. When the app sets
+				<code>tone</code>, say why in <code>valueText</code> or <code>detail</code>.
+			</li>
+			<li>
+				<strong>Name.</strong> A meter needs an accessible name, and the types require exactly one of
+				<code>label</code>, <code>aria-label</code> and <code>aria-labelledby</code>. <code>label</code> is
+				a line above the bar, as written, never in caps. With <code>aria-label</code> or
+				<code>aria-labelledby</code>, show the value in the app’s own text.
+			</li>
+			<li>
+				<strong>Value in words.</strong> <code>valueText</code>, such as <code>32 of 50 GB</code>,
+				ends the label line and is read as <code>aria-valuetext</code>. Without it both give the
+				share of the range, rounded down.
+			</li>
+			<li>
+				<strong>Marker.</strong> <code>marker</code> draws a thin mark across the bar at a reference
+				value: a target, an expected level, an earlier reading. It is visual only and hidden from
+				assistive technology, so state what it means in <code>detail</code>. It runs 4px past the bar
+				above and below, so leave room for it.
+			</li>
+			<li>
+				<strong>Detail.</strong> <code>detail</code> is a muted line under the bar, as written. It is
+				the meter’s description (<code>aria-describedby</code>); ids the app passes follow it.
+			</li>
+			<li>
+				<strong>Semantics.</strong> Bits UI Meter gives the root <code>role="meter"</code> with
+				<code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>. The
+				root carries <code>data-tone</code> (<code>ok</code>, <code>warn</code> or
+				<code>danger</code>, absent with none), <code>data-lit</code> and
+				<code>data-segments</code>; each segment has <code>data-lit</code> once lit. Parts are
+				<code>.hp-meter-bar</code>, <code>.hp-meter-segment</code>, <code>.hp-meter-marker</code> and
+				<code>.hp-meter-detail</code>. <code>id</code>, extra attributes and <code>class</code> go to
+				the root.
+			</li>
+			<li>
+				<strong>Motion.</strong> A segment fades its colour over <code>--dur-segment</code> as it
+				lights, goes out or changes tone. The marker moves at once. Nothing fades on the first
+				render. Reduced motion keeps the fade, because it changes only colour.
+			</li>
+		</ul>
 	</section>
 </main>
 

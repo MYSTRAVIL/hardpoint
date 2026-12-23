@@ -51,7 +51,8 @@
 	A block of a page: a head row, a body and an optional foot, with no frame,
 	no fill and no rule. It groups by space: sections sit 48px apart, four
 	times the 12px inside one (style rule 9: at least twice), and so does a
-	LoadRegion before or after a section.
+	LoadRegion before or after a section. A container that spaces its sections
+	itself, such as a grid with a gap, sets `--section-gap: 0px`.
 
 	The head is the title (a heading in the section-title role), then the meta
 	in --muted, then the actions at the end. When the row is too narrow the
@@ -89,9 +90,11 @@
 
 <style>
 	/* Sections stack 48px apart: four times the 12px between a head and its
-	   body. An app that places them differently sets its own margin. */
+	   body. A container that places them itself (a grid with a gap, columns)
+	   sets --section-gap, 0px for none, once for all the sections in it; the
+	   sections inside those inherit it. */
 	:global(.hp-section + .hp-section) {
-		margin-top: var(--space-12);
+		margin-top: var(--section-gap, var(--space-12));
 	}
 	/* A LoadRegion that follows a section, or that a section follows, is
 	   spaced as a section: it usually holds the next sections of the page.
@@ -99,7 +102,7 @@
 	   it is visually hidden and out of the flow. */
 	:global(.hp-section + :where(.hp-load-region-status) + .hp-load-region),
 	:global(.hp-load-region + .hp-section) {
-		margin-top: var(--space-12);
+		margin-top: var(--section-gap, var(--space-12));
 	}
 
 	.hp-section {

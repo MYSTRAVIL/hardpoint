@@ -2,6 +2,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import ChipField from '#lib/components/ChipField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let labels = $state(['Design', 'Research']);
 	const labelSuggestions = ['Accessibility', 'Design', 'Engineering', 'Marketing', 'Operations', 'Research', 'Web app'];
@@ -63,55 +66,7 @@
 		list, and any other text can be added too.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Value.</strong> <code>bind:value</code> holds the values as a <code>string[]</code>, in the
-				order they were added. A function binding, a getter and a setter, lets an app keep them in its own
-				store.
-			</li>
-			<li>
-				<strong>Adding.</strong> <kbd>Enter</kbd> adds the trimmed text and empties the field; focus stays
-				in it. A comma is part of a value, so “Berlin, Germany” stays whole. A value already in the list is
-				not added again. In an empty field, <kbd>Enter</kbd> does what it does in any field, such as sending
-				the form. Text left in the field is not a value until <kbd>Enter</kbd> adds it.
-			</li>
-			<li>
-				<strong>Suggestions.</strong> <code>suggestions</code> fills a native <code>&lt;datalist&gt;</code>
-				without the values already chosen. The browser shows matches as you type, in its own list, and
-				<kbd>↓</kbd> shows them all; picking one adds it at once. It needs no layer, script or style of its
-				own. The triangle Chromium draws at the end of the well is hidden, so the well stays a text well.
-			</li>
-			<li>
-				<strong>Removing.</strong> Each chip has a remove button named “Remove” and its text
-				(<code>removeLabel</code>). When a removed chip held focus, focus moves to the next chip, or the
-				previous one, and back to the field after the last.
-			</li>
-			<li>
-				<strong>Motion.</strong> A chip that joins after the first render fades in where it lands. A chip
-				removed with a press or a tap fades out in place. A chip removed by a key goes at once.
-			</li>
-			<li>
-				<strong>Text.</strong> <code>format</code> turns a value into the text its chip and its suggestion
-				show, for example a code into a name. The value keeps the code.
-			</li>
-			<li>
-				<strong>Forms.</strong> With <code>name</code>, each value posts as a hidden input with that name;
-				the text being typed never posts. <code>required</code> sets <code>aria-required</code> only: the
-				app validates and shows <code>error</code>.
-			</li>
-			<li>
-				<strong>Screen readers.</strong> A hidden status line says what changed: “Added Design”, “Removed
-				Design”, or that a value is already there.
-			</li>
-			<li>
-				<strong>Attributes.</strong> Other attributes and handlers go to the <code>&lt;input&gt;</code>,
-				and <code>class</code> to the root. <code>autocomplete</code> is <code>off</code> and
-				<code>enterkeyhint</code> is <code>enter</code> unless set.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="basics">
 		<h2 id="basics" class="hp-section-title">Basics</h2>
@@ -220,10 +175,63 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Value.</strong> <code>bind:value</code> holds the values as a <code>string[]</code>, in the
+				order they were added. A function binding, a getter and a setter, lets an app keep them in its own
+				store.
+			</li>
+			<li>
+				<strong>Adding.</strong> <kbd>Enter</kbd> adds the trimmed text and empties the field; focus stays
+				in it. A comma is part of a value, so “Berlin, Germany” stays whole. A value already in the list is
+				not added again. In an empty field, <kbd>Enter</kbd> does what it does in any field, such as sending
+				the form. Text left in the field becomes a value when the field loses focus, so nothing typed
+				is lost. A press on the field’s own label and a switch to another window leave it.
+			</li>
+			<li>
+				<strong>Suggestions.</strong> <code>suggestions</code> fills a native <code>&lt;datalist&gt;</code>
+				without the values already chosen. The browser shows matches as you type, in its own list, and
+				<kbd>↓</kbd> shows them all; picking one adds it at once. It needs no layer, script or style of its
+				own. The triangle Chromium draws at the end of the well is hidden, so the well stays a text well.
+			</li>
+			<li>
+				<strong>Removing.</strong> Each chip has a remove button named “Remove” and its text
+				(<code>removeLabel</code>). When a removed chip held focus, focus moves to the next chip, or the
+				previous one, and back to the field after the last.
+			</li>
+			<li>
+				<strong>Motion.</strong> A chip that joins after the first render fades in where it lands. A chip
+				removed with a press or a tap fades out in place. A chip removed by a key goes at once.
+			</li>
+			<li>
+				<strong>Text.</strong> <code>format</code> turns a value into the text its chip and its suggestion
+				show, for example a code into a name. The value keeps the code, and typing the name, in any case, adds
+				that code.
+			</li>
+			<li>
+				<strong>Forms.</strong> With <code>name</code>, each value posts as a hidden input with that name;
+				text still in the field posts too, because a press on the send button takes the field’s focus.
+				<code>required</code> sets <code>aria-required</code> only: the
+				app validates and shows <code>error</code>.
+			</li>
+			<li>
+				<strong>Screen readers.</strong> A hidden status line says what changed: “Added Design”, “Removed
+				Design”, or that a value is already there.
+			</li>
+			<li>
+				<strong>Attributes.</strong> Other attributes and handlers go to the <code>&lt;input&gt;</code>,
+				and <code>class</code> to the root. <code>autocomplete</code> is <code>off</code> and
+				<code>enterkeyhint</code> is <code>enter</code> unless set.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="keys">
 		<h2 id="keys" class="hp-section-title">Keyboard</h2>
 		<ul class="notes">
-			<li><kbd>Enter</kbd> in the field adds the text; in an empty field it keeps its own job.</li>
+			<li><kbd>Enter</kbd> in the field adds the text, and so does leaving the field; in an empty field it keeps its own job.</li>
 			<li><kbd>Backspace</kbd> in an empty field moves to the last chip’s remove button. Holding it does not.</li>
 			<li><kbd>Tab</kbd> and <kbd>Shift</kbd> <kbd>Tab</kbd> move between the field and the remove buttons.</li>
 			<li>
@@ -239,9 +247,9 @@
 		<LabelsTable
 			rows={[
 				{ prop: 'removeLabel', value: 'Remove <text>', shows: 'The accessible name of each chip’s remove button. A function of the chip’s text.' },
-				{ prop: 'addedText', value: 'Added <text>', shows: 'The status line after Enter or a suggestion adds a value.' },
+				{ prop: 'addedText', value: 'Added <text>', shows: 'The status line after a value is added.' },
 				{ prop: 'removedText', value: 'Removed <text>', shows: 'The status line after a chip is removed.' },
-				{ prop: 'duplicateText', value: '<text> is already added', shows: 'The status line when Enter repeats a value in the list.' }
+				{ prop: 'duplicateText', value: '<text> is already added', shows: 'The status line when the text repeats a value in the list.' }
 			]}
 		/>
 	</section>

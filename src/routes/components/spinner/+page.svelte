@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Spinner from '#lib/components/Spinner.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Waiting for work of unknown length. A load that ends before the delay
 	// never shows the spinner.
@@ -42,40 +45,7 @@
 		shows <a href="/components/progress">progress</a> instead.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> says what the app is waiting for, such as
-				<code>Loading projects</code>. It is shown beside the glyph in the muted ink.
-			</li>
-			<li>
-				<strong>Delay.</strong> Mount the spinner when the wait starts and remove it when the work ends.
-				Nothing shows for the first 300 ms (<code>--spinner-delay</code>); the row keeps its 32px
-				height meanwhile, so nothing moves when it appears. Root <code>data-state</code> is
-				<code>waiting</code>, then <code>visible</code>.
-			</li>
-			<li>
-				<strong>Steps.</strong> A timer moves the glyph every 167 ms (<code>--spinner-step</code>, six
-				steps a second), reading both tokens from the element, so an app can retune them. It is not a
-				CSS animation.
-			</li>
-			<li>
-				<strong>Placement.</strong> Start-align the spinner, at the text edge where the content will
-				appear. Centring it in a wider box can put the glyph between pixels and blur its edges.
-			</li>
-			<li>
-				<strong>Screen readers.</strong> The glyph is <code>aria-hidden</code> and sits outside the live
-				region. The label is a <code>role="status"</code> region that stays empty until the spinner
-				appears, so it is announced once, politely.
-			</li>
-			<li>
-				<strong>Reduced motion.</strong> The spinner keeps stepping: it shows that work is still going,
-				and a still glyph would look stuck.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the root <code>span.hp-spinner</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="waiting">
 		<h2 id="waiting" class="hp-section-title">Waiting</h2>
@@ -131,6 +101,41 @@
 				<Spinner label="Loading tasks" />
 			</div>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> says what the app is waiting for, such as
+				<code>Loading projects</code>. It is shown beside the glyph in the muted ink.
+			</li>
+			<li>
+				<strong>Delay.</strong> Mount the spinner when the wait starts and remove it when the work ends.
+				Nothing shows for the first 300 ms (<code>--spinner-delay</code>); the row keeps its 32px
+				height meanwhile, so nothing moves when it appears. Root <code>data-state</code> is
+				<code>waiting</code>, then <code>visible</code>.
+			</li>
+			<li>
+				<strong>Steps.</strong> A timer moves the glyph every 167 ms (<code>--spinner-step</code>, six
+				steps a second), reading both tokens from the element, so an app can retune them. It is not a
+				CSS animation.
+			</li>
+			<li>
+				<strong>Placement.</strong> Start-align the spinner, at the text edge where the content will
+				appear. Centring it in a wider box can put the glyph between pixels and blur its edges.
+			</li>
+			<li>
+				<strong>Screen readers.</strong> The glyph is <code>aria-hidden</code> and sits outside the live
+				region. The label is a <code>role="status"</code> region that stays empty until the spinner
+				appears, so it is announced once, politely.
+			</li>
+			<li>
+				<strong>Reduced motion.</strong> The spinner keeps stepping: it shows that work is still going,
+				and a still glyph would look stuck.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the root <code>span.hp-spinner</code>.</li>
+		</ul>
 	</section>
 </main>
 

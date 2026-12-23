@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { Button, CodeBlock } from '#lib';
 	import { staircase } from '../../staircase';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
+	import Code from '../../Code.svelte';
 
 	// Long text for the samples is a constant: braces in the markup below would
 	// read as Svelte expressions.
@@ -93,79 +97,15 @@ server:
 		markdown renderer or sanitised HTML.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>base.css</code> defines <code>.hp-prose</code>. Every rule in it is
-				<code>:where(.hp-prose) …</code>, so it adds no specificity: a rule an app writes for its own
-				container or for one element inside it wins without <code>!important</code>.
-			</li>
-			<li>
-				Blocks do not stop at the reading measure that a lone <code>p</code> gets outside the class.
-				The container's width decides, so give it a readable one. The samples below use
-				<code>var(--measure)</code>, which is 32em.
-			</li>
-			<li>
-				The text is 16px on 24px lines. Set another <code>font-size</code> on the container and the
-				gaps, list indents, code and line heights follow it, because they are in <code>em</code>. The
-				two heading sizes are the type tokens, so <code>h1</code> is the page-title size and
-				<code>h2</code> the section-title size, and neither follows the container.
-			</li>
-			<li>
-				Headings are as written, never caps. <code>h3</code> to <code>h6</code> stay at body size:
-				<code>h3</code> is heavier, <code>h4</code> is medium, and <code>h5</code> and <code>h6</code>
-				are medium in the muted ink. A heading has more space above than below, so it groups with what
-				follows.
-			</li>
-			<li>
-				Gaps are 1em between blocks and tighter inside them: 0.5em under a heading and between the
-				blocks of a list item, 0.25em between list items. The first and last child of the container
-				and of every box inside it touch its edges.
-			</li>
-			<li>
-				Lists use square markers for bullets and tabular figures for numbers, in the muted ink. A
-				numbered list keeps the <code>start</code> it was given. A checkbox in a list item draws as the
-				Checkbox box in its disabled form; the renderer writes it with <code>disabled</code>.
-			</li>
-			<li>
-				A code block is Geist Mono at 0.875em on 20px lines. It never wraps: it scrolls sideways
-				inside its own box, with a thin scrollbar on a mouse. The box is a 1px <code>--border</code>
-				line rather than a fill, because the hover tint cannot be seen on black and the band tint is
-				too heavy under a long listing. Add <code>tabindex="0"</code> to a block that scrolls, so a
-				keyboard user can scroll it.
-			</li>
-			<li>
-				A copy button goes in <code>.hp-prose-code</code>, a wrapper around the
-				<code>pre</code> and the app's Button with the class <code>hp-prose-copy</code>. The button sits
-				at the top end of the box and the <code>pre</code> leaves room for it, so text never runs under
-				it. It is outside the code, so a renderer that replaces the <code>pre</code> keeps it. Use the
-				tertiary icon Button.
-			</li>
-			<li>
-				A table in <code>.hp-prose-scroll</code> that is wider than the column scrolls sideways inside
-				it, and the page stays its width. The table keeps its own <code>display</code>. Headers are as
-				written in <code>--surface-band</code>, cells are Geist, and every row has a 1px line between
-				it and the next, because cells that wrap into several lines need one. A cell's
-				<code>align</code> attribute sets its alignment.
-			</li>
-			<li>
-				A quote has a 3px <code>--border</code> edge and muted text. Titanium stays for selection. A
-				rule is a 1px <code>--border</code> line. An image is a block as wide as itself, at most the
-				container. An app that shows alt text instead of images renders the text and needs no rule.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="markup">
 		<h2 id="markup" class="hp-section-title">Markup the app adds</h2>
 		<p class="lede">
 			Only two wrappers need the app's help; every other element is styled where it stands.
 		</p>
-		<div class="hp-prose listing">
-			<pre><code>{wrapperMarkup}</code></pre>
-			<pre><code>{tableMarkup}</code></pre>
-		</div>
+		<Code code={wrapperMarkup} lang="svelte" />
+		<Code code={tableMarkup} lang="svelte" />
 	</section>
 
 	<section aria-labelledby="codeblock">
@@ -380,6 +320,70 @@ server:
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<pre tabindex="0"><code>{listing}</code></pre>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>base.css</code> defines <code>.hp-prose</code>. Every rule in it is
+				<code>:where(.hp-prose) …</code>, so it adds no specificity: a rule an app writes for its own
+				container or for one element inside it wins without <code>!important</code>.
+			</li>
+			<li>
+				Blocks do not stop at the reading measure that a lone <code>p</code> gets outside the class.
+				The container's width decides, so give it a readable one. The samples above use
+				<code>var(--measure)</code>, which is 32em.
+			</li>
+			<li>
+				The text is 16px on 24px lines. Set another <code>font-size</code> on the container and the
+				gaps, list indents, code and line heights follow it, because they are in <code>em</code>. The
+				two heading sizes are the type tokens, so <code>h1</code> is the page-title size and
+				<code>h2</code> the section-title size, and neither follows the container.
+			</li>
+			<li>
+				Headings are as written, never caps. <code>h3</code> to <code>h6</code> stay at body size:
+				<code>h3</code> is heavier, <code>h4</code> is medium, and <code>h5</code> and <code>h6</code>
+				are medium in the muted ink. A heading has more space above than below, so it groups with what
+				follows.
+			</li>
+			<li>
+				Gaps are 1em between blocks and tighter inside them: 0.5em under a heading and between the
+				blocks of a list item, 0.25em between list items. The first and last child of the container
+				and of every box inside it touch its edges.
+			</li>
+			<li>
+				Lists use square markers for bullets and tabular figures for numbers, in the muted ink. A
+				numbered list keeps the <code>start</code> it was given. A checkbox in a list item draws as the
+				Checkbox box in its disabled form; the renderer writes it with <code>disabled</code>.
+			</li>
+			<li>
+				A code block is Geist Mono at 0.875em on 20px lines. It never wraps: it scrolls sideways
+				inside its own box, with a thin scrollbar on a mouse. The box is a 1px <code>--border</code>
+				line rather than a fill, because the hover tint cannot be seen on black and the band tint is
+				too heavy under a long listing. Add <code>tabindex="0"</code> to a block that scrolls, so a
+				keyboard user can scroll it.
+			</li>
+			<li>
+				A copy button goes in <code>.hp-prose-code</code>, a wrapper around the
+				<code>pre</code> and the app's Button with the class <code>hp-prose-copy</code>. The button sits
+				at the top end of the box and the <code>pre</code> leaves room for it, so text never runs under
+				it. It is outside the code, so a renderer that replaces the <code>pre</code> keeps it. Use the
+				tertiary icon Button.
+			</li>
+			<li>
+				A table in <code>.hp-prose-scroll</code> that is wider than the column scrolls sideways inside
+				it, and the page stays its width. The table keeps its own <code>display</code>. Headers are as
+				written in <code>--surface-band</code>, cells are Geist, and every row has a 1px line between
+				it and the next, because cells that wrap into several lines need one. A cell's
+				<code>align</code> attribute sets its alignment.
+			</li>
+			<li>
+				A quote has a 3px <code>--border</code> edge and muted text. Titanium stays for selection. A
+				rule is a 1px <code>--border</code> line. An image is a block as wide as itself, at most the
+				container. An app that shows alt text instead of images renders the text and needs no rule.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

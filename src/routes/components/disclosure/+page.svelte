@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Disclosure from '#lib/components/Disclosure.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Stacked
 	let shippingOpen = $state(true);
@@ -36,38 +39,7 @@
 		each one opens and closes on its own.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>title</code> is required: the trigger’s text, as written. It never takes caps, because it is
-				often a sentence. A long title wraps and never truncates.
-			</li>
-			<li>
-				<code>bind:open</code> reads and sets the state. It starts closed; <code>open</code> in the markup
-				starts it open. Pass <code>disabled</code> to lock it in its current state.
-			</li>
-			<li>
-				The children are the content: any markup, including form fields and links. Their padding is the
-				disclosure’s; the content starts 4px under the row and ends 12px above whatever follows.
-			</li>
-			<li>
-				<code>titleAs</code> (<code>h2</code> to <code>h6</code>) wraps the trigger in a heading, so the
-				section shows in a screen reader’s heading list. Pick the level the page’s outline needs. Leave it out
-				when the title is not a heading, such as a row inside a form.
-			</li>
-			<li>
-				Stacked disclosures sit 8px apart with no lines between them; the rows and their text edge give the
-				structure. <code>class</code>, <code>id</code>, <code>aria-*</code>, <code>data-*</code> and
-				<code>onOpenChange</code> go to the root; <code>ref</code> binds it.
-			</li>
-			<li>
-				The row’s hover tint and focus contour reach 16px (8px on phones) past the text edge, as table bands
-				do, so the title keeps the page edge. Inside a container with no side padding, set
-				<code class="nowrap">--bleed: 0px</code> on the container.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="stack">
 		<h2 id="stack" class="hp-section-title">Stacked</h2>
@@ -171,6 +143,39 @@
 			“refund” with the section above closed. A browser without it treats the content as plainly hidden: find
 			skips it, and the row is the only way in.
 		</p>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>title</code> is required: the trigger’s text, as written. It never takes caps, because it is
+				often a sentence. A long title wraps and never truncates.
+			</li>
+			<li>
+				<code>bind:open</code> reads and sets the state. It starts closed; <code>open</code> in the markup
+				starts it open. Pass <code>disabled</code> to lock it in its current state.
+			</li>
+			<li>
+				The children are the content: any markup, including form fields and links. Their padding is the
+				disclosure’s; the content starts 4px under the row and ends 12px above whatever follows.
+			</li>
+			<li>
+				<code>titleAs</code> (<code>h2</code> to <code>h6</code>) wraps the trigger in a heading, so the
+				section shows in a screen reader’s heading list. Pick the level the page’s outline needs. Leave it out
+				when the title is not a heading, such as a row inside a form.
+			</li>
+			<li>
+				Stacked disclosures sit 8px apart with no lines between them; the rows and their text edge give the
+				structure. <code>class</code>, <code>id</code>, <code>aria-*</code>, <code>data-*</code> and
+				<code>onOpenChange</code> go to the root; <code>ref</code> binds it.
+			</li>
+			<li>
+				The row’s hover tint and focus contour reach 16px (8px on phones) past the text edge, as table bands
+				do, so the title keeps the page edge. Inside a container with no side padding, set
+				<code class="nowrap">--bleed: 0px</code> on the container.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

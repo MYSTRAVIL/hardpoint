@@ -9,6 +9,9 @@
 	import Switch from '#lib/components/Switch.svelte';
 	import CategoryPage from './CategoryPage.svelte';
 	import { categories, groupedCategories } from './categories.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// ---- Try it: leaving a category out, and the back gesture ---------------
 
@@ -86,9 +89,11 @@
 		An app’s settings in categories, one page per category. <code>SettingsLayout</code> picks its form by
 		its own width, not the window’s. From 600px the category list is a column at the start that stays in
 		view, and the open category’s page fills the rest. Narrower, the list opens one category at a time, and a
-		back control at the top of the page returns to the list. Pages change at once, as pages do (motion rule
-		1).
+		back control at the top of the page returns to the list. There the page and the list each come in
+		with a short move; side by side pages change at once.
 	</p>
+
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="try">
 		<h2 id="try" class="hp-section-title">Try it</h2>

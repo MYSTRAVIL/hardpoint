@@ -10,6 +10,15 @@
 		src?: string;
 		/** The text alternative, required. `""` for a decorative image. */
 		alt: string;
+		/**
+		 * `cover` (default): the image fills a frame that has a size of its own,
+		 * and crops. `natural`: the image shows whole at its own size, never
+		 * wider than the room it has, and gives a frame without a `ratio` its
+		 * height. Pass `width` and `height` when the app knows them: they hold
+		 * the image's box until it arrives. Without them a 4:3 box up to
+		 * `--media-image-width` (360px) wide holds the place.
+		 */
+		fit?: 'cover' | 'natural';
 		/** The `<img>` element, while there is a `src`. Bindable, read-only. */
 		ref?: HTMLImageElement | null;
 	};
@@ -22,7 +31,14 @@
 	import Skeleton from './Skeleton.svelte';
 	import { resolveImage } from './internal/resolve.js';
 
-	let { src, alt, ref = $bindable(null), class: className, ...rest }: MediaImageProps = $props();
+	let { src, alt, fit = 'cover', ref = $bindable(null), class: className, ...rest }: MediaImageProps = $props();
+
+	/** The size the app knows before the image loads, for the box that holds its place. */
+	const size = $derived.by(() => {
+		const width = Number(rest.width);
+		const height = Number(rest.height);
+		return width > 0 && height > 0 ? { width, height } : undefined;
+	});
 
 	const motion = useMotion();
 
@@ -172,11 +188,18 @@
 
 	  <MediaFrame ratio="3 / 2"><MediaImage src={url} alt="…" /></MediaFrame>
 
-	It lies over the frame's whole inner box (absolute, inset 0) and covers
-	it (`object-fit: cover`, the only fit for now: a frame crops, it never
-	letterboxes). So the frame needs a size of its own: a `ratio`, or
+	By default it lies over the frame's whole inner box (absolute, inset 0)
+	and covers it (`object-fit: cover`: a frame crops, it never letterboxes).
+	So the frame needs a size of its own: a `ratio`, or
 	`--media-frame-ratio`. A frame without one takes its content's height,
 	and this has none, so the frame shrinks to its two border lines.
+
+	With `fit="natural"` the image keeps its own size, at most the width there
+	is, and stands in the flow, so a frame without a ratio takes its height;
+	an app that wants the frame as narrow as the image gives the frame
+	`width: fit-content; max-width: 100%`. Until the image shows, a box holds
+	its place: `width` by `height` when the app passes them, so nothing moves
+	when it arrives, or else 4:3 up to `--media-image-width` (360px).
 
 	While there is no `src` or the image has not loaded, a block Skeleton
 	fills the frame; it appears after `--skeleton-delay`, as everywhere else,
@@ -206,9 +229,16 @@
 	never takes focus. `class` and other attributes go to the <img>
 	(`srcset`, `sizes`, `loading`, `width`, `height`, handlers). The root
 	`div.hp-media-image` carries `data-state` waiting | fade | resolve |
-	shown | error.
+	shown | error, and `data-fit`.
 -->
-<div class="hp-media-image" data-state={phase} bind:this={root}>
+<div class="hp-media-image" data-state={phase} data-fit={fit} bind:this={root}>
+	{#if fit === 'natural' && (phase === 'waiting' || phase === 'error')}
+		<span
+			class="box"
+			style:width={size && `${size.width}px`}
+			style:aspect-ratio={size && `${size.width} / ${size.height}`}
+		></span>
+	{/if}
 	{#if phase === 'waiting' || phase === 'fade' || phase === 'resolve'}
 		<Skeleton variant="block" height="100%" {@attach blockMounted} />
 	{/if}
@@ -232,6 +262,19 @@
 		inset: 0;
 		overflow: hidden;
 	}
+	/* At its own size, in the flow, no wider than the room it has. */
+	.hp-media-image[data-fit='natural'] {
+		position: relative;
+		inset: auto;
+		width: fit-content;
+		max-width: 100%;
+	}
+	.box {
+		display: block;
+		width: var(--media-image-width, 360px);
+		max-width: 100%;
+		aspect-ratio: 4 / 3;
+	}
 	.hp-media-image > :global(.hp-skeleton),
 	canvas {
 		pointer-events: none;
@@ -241,11 +284,26 @@
 		position: absolute;
 		inset: 0;
 		display: block;
+	}
+	[data-fit='cover'] > img,
+	canvas {
 		width: 100%;
 		height: 100%;
 	}
 	img {
 		object-fit: cover;
+	}
+	/* While the box holds its place the image stays out of the flow, so an
+	   image that takes its size before it is decoded never stacks under it.
+	   The block lies under it, over the whole box. */
+	[data-fit='natural'] > :global(.hp-skeleton) {
+		position: absolute;
+		inset: 0;
+	}
+	[data-fit='natural']:not([data-state='waiting'], [data-state='error']) > img {
+		position: relative;
+		max-width: 100%;
+		height: auto;
 	}
 	/* Hidden by opacity only, so the image stays in the accessibility tree.
 	   A broken image would draw the browser's glyph and its alt. */

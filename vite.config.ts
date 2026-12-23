@@ -3,6 +3,14 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+	resolve: {
+		// The docs examples import the package by its name, as an app does, and
+		// get the sources (tsconfig.json has the same two paths).
+		alias: [
+			{ find: /^@mystravil\/hardpoint$/, replacement: '/src/lib/index.ts' },
+			{ find: /^@mystravil\/hardpoint\/motion$/, replacement: '/src/lib/motion/index.ts' }
+		]
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

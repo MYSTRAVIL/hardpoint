@@ -3,6 +3,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import MultiSelect, { type MultiSelectItem } from '#lib/components/MultiSelect.svelte';
 	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const fileTypes: MultiSelectItem[] = [
 		{ value: 'pdf', label: 'PDF', count: 124 },
@@ -136,83 +139,7 @@
 		above it. From 600px the options open in a list under the trigger; below 600px they open in a bottom sheet.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Use it for several values from a list,</strong> such as the values of a filter. A few choices in a
-				form that read best side by side are a <code>CheckboxGroup</code>. One value is a <code>Select</code> or a
-				<code>NativeSelect</code>.
-			</li>
-			<li>
-				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. The trigger
-				shows the <code>placeholder</code> while nothing is chosen, the label of the one chosen option, or a count
-				from <code>selectedText</code> (“3 selected”).
-			</li>
-			<li>
-				<code>value</code> is an array of the chosen values, in the order they were chosen. Bind it, or set it from
-				the app to change the choice.
-			</li>
-			<li>
-				<code>count</code> sets a number at the end of the option’s row in the supporting ink, with tabular
-				figures. It is shown as given, so the app formats it. A screen reader reads it with the option: “Lisbon,
-				42”.
-			</li>
-			<li>
-				<strong>Search.</strong> With more than <code>searchThreshold</code> options (8 by default) a search box
-				sits above them. It matches the label or the group, ignoring case and accents; a group with no match drops
-				its heading. Filtering never animates. Opened by keys or a mouse, the search box takes focus. Opened by a
-				touch, it waits for a tap, so the on-screen keyboard stays down while you tick options; once it is up, the
-				sheet sits above it.
-			</li>
-			<li>
-				Keys: <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd> or <kbd>↑</kbd> opens; with a search box, a
-				typed character opens the list and starts the search with it. In the list, <kbd>↑</kbd> <kbd>↓</kbd>
-				move, <kbd>Space</kbd> or <kbd>Enter</kbd> ticks or clears the option, and <kbd>Escape</kbd> closes it and
-				puts focus back on the trigger. In the search box, <kbd>Space</kbd> ticks while the box is empty or after
-				an arrow key; otherwise it types. Without a search box, <kbd>Home</kbd> and <kbd>End</kbd> move to the
-				ends and typing jumps to a label. <kbd>Tab</kbd> closes the list and moves on; from the search box,
-				<kbd>Shift</kbd>+<kbd>Tab</kbd> closes it and goes back to the trigger.
-			</li>
-			<li>
-				<strong>Clear.</strong> While something is chosen, a cross at the end of the well removes every value and
-				puts focus on the trigger. Its name is <code>clearLabel</code> and the field label: “Clear Languages”.
-			</li>
-			<li>
-				A chosen value that is not among <code>items</code>, such as one from a shared link, stays listed at the
-				top under its value, so it can be cleared. Cleared while the list is open, it stays there until the list
-				closes.
-			</li>
-			<li>
-				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen labels, are not
-				known yet, such as options that arrive from a server. The well then shows neither the placeholder nor a
-				label or count, because any of them could be wrong: a chosen value would show as its raw value. It stays
-				blank, and after 300ms (<code>--skeleton-delay</code>) it shows <code>pendingText</code> in the muted ink.
-				Once shown, that text stays at least 400ms (<code>--skeleton-hold</code>), so it never flashes. Nothing
-				opens the list, and the clear button hides. The trigger keeps focus and its place in the tab order, with
-				<code>aria-busy</code> and <code>aria-disabled</code>. When the wait ends, the trigger’s text shows at
-				once. The value stays and still submits with a form.
-			</li>
-			<li>
-				The chosen options have a titanium box with a check, as a checkbox. The option under the pointer or the
-				keys gets the hover tint; the one moved by keys also draws the focus contour.
-			</li>
-			<li>
-				<code>group</code>, <code>description</code> and <code>disabled</code> work as on <code>Select</code>.
-				<code>hint</code>, <code>error</code> and <code>labelBeside</code> too.
-			</li>
-			<li>
-				<code>name</code> submits each chosen value through its own hidden input. <code>required</code> sets
-				<code>aria-required</code> on the trigger and stops a native submit while nothing is chosen. Extra
-				attributes, event handlers and <code>ref</code> go to the trigger button; <code>class</code> goes to the
-				field.
-			</li>
-			<li>
-				A field that was never opened mounts only its trigger, so a filter bar can hold many. The list mounts on
-				the first open and stays mounted after it.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="basic">
 		<h2 id="basic" class="hp-section-title">Basics</h2>
@@ -427,6 +354,85 @@
 				{#if submitted}submitted: <code>{submitted}</code>{:else}Nothing submitted yet.{/if}
 			</p>
 		</form>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Use it for several values from a list,</strong> such as the values of a filter. A few choices in a
+				form that read best side by side are a <code>CheckboxGroup</code>. One value is a <code>Select</code> or a
+				<code>NativeSelect</code>.
+			</li>
+			<li>
+				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. The trigger
+				shows the <code>placeholder</code> while nothing is chosen, the label of the one chosen option, or a count
+				from <code>selectedText</code> (“3 selected”). <code>labelHidden</code> hides the label from sight; it
+				stays the accessible name and the sheet’s title.
+			</li>
+			<li>
+				<code>value</code> is an array of the chosen values, in the order they were chosen. Bind it, or set it from
+				the app to change the choice.
+			</li>
+			<li>
+				<code>count</code> sets a number at the end of the option’s row in the supporting ink, with tabular
+				figures. It is shown as given, so the app formats it. A screen reader reads it with the option: “Lisbon,
+				42”.
+			</li>
+			<li>
+				<strong>Search.</strong> With more than <code>searchThreshold</code> options (8 by default) a search box
+				sits above them. It matches the label or the group, ignoring case and accents; a group with no match drops
+				its heading. Filtering never animates. Opened by keys or a mouse, the search box takes focus. Opened by a
+				touch, it waits for a tap, so the on-screen keyboard stays down while you tick options; once it is up, the
+				sheet sits above it.
+			</li>
+			<li>
+				Keys: <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↓</kbd> or <kbd>↑</kbd> opens; with a search box, a
+				typed character opens the list and starts the search with it. In the list, <kbd>↑</kbd> <kbd>↓</kbd>
+				move, <kbd>Space</kbd> or <kbd>Enter</kbd> ticks or clears the option, and <kbd>Escape</kbd> closes it and
+				puts focus back on the trigger. In the search box, <kbd>Space</kbd> ticks while the box is empty or after
+				an arrow key; otherwise it types. Without a search box, <kbd>Home</kbd> and <kbd>End</kbd> move to the
+				ends and typing jumps to a label. <kbd>Tab</kbd> closes the list and moves on; from the search box,
+				<kbd>Shift</kbd>+<kbd>Tab</kbd> closes it and goes back to the trigger.
+			</li>
+			<li>
+				<strong>Clear.</strong> While something is chosen, a cross at the end of the well removes every value and
+				puts focus on the trigger. Its name is <code>clearLabel</code> and the field label: “Clear Languages”.
+			</li>
+			<li>
+				A chosen value that is not among <code>items</code>, such as one from a shared link, stays listed at the
+				top under its value, so it can be cleared. Cleared while the list is open, it stays there until the list
+				closes.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen labels, are not
+				known yet, such as options that arrive from a server. The well then shows neither the placeholder nor a
+				label or count, because any of them could be wrong: a chosen value would show as its raw value. It stays
+				blank, and after 300ms (<code>--skeleton-delay</code>) it shows <code>pendingText</code> in the muted ink.
+				Once shown, that text stays at least 400ms (<code>--skeleton-hold</code>), so it never flashes. Nothing
+				opens the list, and the clear button hides. The trigger keeps focus and its place in the tab order, with
+				<code>aria-busy</code> and <code>aria-disabled</code>. When the wait ends, the trigger’s text shows at
+				once. The value stays and still submits with a form.
+			</li>
+			<li>
+				The chosen options have a titanium box with a check, as a checkbox. The option under the pointer or the
+				keys gets the hover tint; the one moved by keys also draws the focus contour.
+			</li>
+			<li>
+				<code>group</code>, <code>description</code> and <code>disabled</code> work as on <code>Select</code>.
+				<code>hint</code>, <code>error</code> and <code>labelBeside</code> too.
+			</li>
+			<li>
+				<code>name</code> submits each chosen value through its own hidden input. <code>required</code> sets
+				<code>aria-required</code> on the trigger and stops a native submit while nothing is chosen. Extra
+				attributes, event handlers and <code>ref</code> go to the trigger button; <code>class</code> goes to the
+				field.
+			</li>
+			<li>
+				A field that was never opened mounts only its trigger, so a filter bar can hold many. The list mounts on
+				the first open and stays mounted after it.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

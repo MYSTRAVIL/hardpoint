@@ -32,4 +32,5 @@
 	<p id="toolbar-help">Rows below both limits are hidden.</p>
 	<Slider label="Hinted" hint="A hint of its own." aria-describedby="toolbar-help" bind:value={hinted} />
 	<Slider label="Zoom" min={50} max={200} step={10} format={(n) => `${n}%`} labelHidden bind:value={zoom} />
+	<div class="tall"></div>
 </main>

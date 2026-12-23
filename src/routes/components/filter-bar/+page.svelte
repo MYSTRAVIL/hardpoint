@@ -15,6 +15,9 @@
 		type MultiSelectItem,
 		type NativeSelectItem
 	} from '#lib';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	type TaskRow = { id: string; title: string; state: string; owner: string; due: string };
 
@@ -97,50 +100,7 @@
 		beside them.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				Put the controls in the bar as its children: NativeSelect, Select, Combobox, MultiSelect,
-				TextField, ChipField, Slider, Checkbox, Switch, and Buttons such as “Clear filters”. They sit
-				24px apart, rows of them 12px apart, and the block after the bar starts 24px under it.
-			</li>
-			<li>
-				Every control lines up on the box of a field. A field whose label is above its box starts at the
-				top of the row; a field with its label beside the box or hidden, a Button and a wrapper start one
-				label line lower. A Checkbox or a Switch that is a direct child of the bar sits centred on the
-				box, and a Slider’s track does too.
-			</li>
-			<li>
-				Give the fields of one bar the same <code>labelBeside</code>, such as <code>"medium"</code>: the
-				labels sit above the boxes on phones and beside them from 600px, and the bar keeps one line in
-				both. While any field shows its label above, every control without one starts a label line
-				lower, on every row of the bar.
-			</li>
-			<li>
-				A hint, an error or a ChipField’s chips hang under their own box and move nothing else. Keep
-				hints out of a filter bar; put a line of help under it instead.
-			</li>
-			<li>
-				The bar sets no widths. Size a control with a class of the app’s on it, or a wrapper around it,
-				such as <code>flex: 1 1 200px; max-width: 360px</code> for a search box. A long label wraps and
-				moves its own box down. Filters in a drawer or a panel go in a grid instead (below).
-			</li>
-			<li>
-				RadioGroup and CheckboxGroup are lists, not bar controls; a NativeSelect or a MultiSelect takes
-				their place in a bar.
-			</li>
-			<li>
-				The bar is not a form. Filters usually apply as they change; a bar whose search waits for a
-				Search button goes inside the app’s own <code>form</code>.
-			</li>
-			<li>
-				<code>label</code> names the controls as a group, such as “Filters”. <code>ref</code> binds
-				the root <code>div</code>; <code>id</code>, <code>class</code> and other attributes go to it.
-				The 24px under the bar has no specificity, so any margin the app sets wins.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="beside">
 		<h2 id="beside" class="hp-section-title">Labels beside from 600px</h2>
@@ -213,6 +173,51 @@
 			<MultiSelect label="Team" items={teams} placeholder="Any" bind:value={drawerTeam} />
 			<TextField label="Owner" placeholder="Name" bind:value={drawerOwner} />
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				Put the controls in the bar as its children: NativeSelect, Select, Combobox, MultiSelect,
+				TextField, ChipField, Slider, Checkbox, Switch, and Buttons such as “Clear filters”. They sit
+				24px apart, rows of them 12px apart, and the block after the bar starts 24px under it.
+			</li>
+			<li>
+				Every control lines up on the box of a field. A field whose label is above its box starts at the
+				top of the row; a field with its label beside the box or hidden, a Button and a wrapper start one
+				label line lower. A Checkbox or a Switch that is a direct child of the bar sits centred on the
+				box, and a Slider’s track does too.
+			</li>
+			<li>
+				Give the fields of one bar the same <code>labelBeside</code>, such as <code>"medium"</code>: the
+				labels sit above the boxes on phones and beside them from 600px, and the bar keeps one line in
+				both. While any field shows its label above, every control without one starts a label line
+				lower, on every row of the bar.
+			</li>
+			<li>
+				A hint, an error or a ChipField’s chips hang under their own box and move nothing else. Keep
+				hints out of a filter bar; put a line of help under it instead.
+			</li>
+			<li>
+				The bar sets no widths. Size a control with a class of the app’s on it, or a wrapper around it,
+				such as <code>flex: 1 1 200px; max-width: 360px</code> for a search box. A long label wraps and
+				moves its own box down. Filters in a drawer or a panel go in a grid instead (above).
+			</li>
+			<li>
+				RadioGroup and CheckboxGroup are lists, not bar controls; a NativeSelect or a MultiSelect takes
+				their place in a bar.
+			</li>
+			<li>
+				The bar is not a form. Filters usually apply as they change; a bar whose search waits for a
+				Search button goes inside the app’s own <code>form</code>.
+			</li>
+			<li>
+				<code>label</code> names the controls as a group, such as “Filters”. <code>ref</code> binds
+				the root <code>div</code>; <code>id</code>, <code>class</code> and other attributes go to it.
+				The 24px under the bar has no specificity, so any margin the app sets wins.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

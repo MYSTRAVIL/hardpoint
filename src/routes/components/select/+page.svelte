@@ -3,6 +3,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
 	import Select, { type SelectItem } from '#lib/components/Select.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const languages: SelectItem[] = [
 		{ value: 'da', label: 'Dansk' },
@@ -208,73 +211,7 @@
 		close.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Prefer <code>NativeSelect</code> for a short fixed list.</strong> A handful of plain
-				choices, such as a status filter, belongs in a native <code>&lt;select&gt;</code>, so phones keep
-				their own picker. Use <code>Select</code> when an option needs a second line or custom content,
-				or when the list is long enough that typeahead and a scrolling list help.
-			</li>
-			<li>
-				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. A
-				placeholder never stands in for it.
-			</li>
-			<li>
-				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the trigger in the muted
-				ink. <code>error</code> shows a message under it with an icon, sets
-				<code>aria-invalid</code> on the trigger and turns its boundary red. Both are linked by
-				<code>aria-describedby</code>, the error first, then the hint, then your own. Say how to fix the
-				problem. An error that appears after the first render fades in with the red boundary over
-				<code>--dur-message</code> (120ms); one that clears goes at once. They work the same with the
-				list and with the sheet, and with <code>labelBeside</code> they stay under the trigger. The app
-				validates; on submit it focuses the first field with an error through <code>bind:ref</code>.
-			</li>
-			<li>
-				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen label, are not
-				known yet, such as options that arrive from a server. The well then shows neither the placeholder nor a
-				label, because either could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it
-				shows <code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
-				(<code>--skeleton-hold</code>), so it never flashes. Nothing opens the list, and typing on the trigger
-				chooses nothing. The trigger keeps focus and its place in the tab order, with <code>aria-busy</code> and
-				<code>aria-disabled</code>. When the wait ends, the label shows at once. The value stays and still submits
-				with a form.
-			</li>
-			<li>
-				The chosen option has a 3px titanium edge and the selected tint. The option under the pointer or
-				the keys gets the hover tint; the one moved by keys also draws the focus contour, because focus
-				stays on the trigger.
-			</li>
-			<li>
-				Keys: <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> opens. <kbd>↑</kbd> <kbd>↓</kbd>,
-				<kbd>Home</kbd> and <kbd>End</kbd> move, typing jumps to a label, <kbd>Enter</kbd> chooses,
-				<kbd>Escape</kbd> or <kbd>Tab</kbd> closes.
-			</li>
-			<li>
-				A select that was never opened mounts only its field, so a view can hold many. The list mounts on the
-				first open and stays mounted after it. Typing on the closed trigger chooses an option before that too.
-			</li>
-			<li>
-				<code>group</code> puts an option under a heading with that name, as written. Options without a
-				group come first; then each group, in the order its first option appears, with its options in
-				their order. Each group is a <code>role="group"</code> named by its heading. The heading is not an
-				option: the keys and typing skip it.
-			</li>
-			<li>
-				Groups do not fold or expand. A listbox has no groups that open and close; a list that does is a
-				tree, a different control.
-			</li>
-			<li>
-				<code>name</code> submits the value with a form. Extra attributes, event handlers and
-				<code>ref</code> go to the trigger button; <code>class</code> goes to the field.
-			</li>
-			<li>
-				<code>closeLabel</code> names the sheet’s close button on compact widths. It defaults to
-				<code>Close</code>; pass the app’s own words to translate it.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="basic">
 		<h2 id="basic" class="hp-section-title">Basics</h2>
@@ -500,6 +437,75 @@
 				{#if submitted}submitted: <code>{submitted}</code>{:else}Nothing submitted yet.{/if}
 			</p>
 		</form>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Prefer <code>NativeSelect</code> for a short fixed list.</strong> A handful of plain
+				choices, such as a status filter, belongs in a native <code>&lt;select&gt;</code>, so phones keep
+				their own picker. Use <code>Select</code> when an option needs a second line or custom content,
+				or when the list is long enough that typeahead and a scrolling list help.
+			</li>
+			<li>
+				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. A
+				placeholder never stands in for it. <code>labelHidden</code> hides it from sight where the place makes
+				the purpose plain; it stays the accessible name and the sheet’s title.
+			</li>
+			<li>
+				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the trigger in the muted
+				ink. <code>error</code> shows a message under it with an icon, sets
+				<code>aria-invalid</code> on the trigger and turns its boundary red. Both are linked by
+				<code>aria-describedby</code>, the error first, then the hint, then your own. Say how to fix the
+				problem. An error that appears after the first render fades in with the red boundary over
+				<code>--dur-message</code> (120ms); one that clears goes at once. They work the same with the
+				list and with the sheet, and with <code>labelBeside</code> they stay under the trigger. The app
+				validates; on submit it focuses the first field with an error through <code>bind:ref</code>.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen label, are not
+				known yet, such as options that arrive from a server. The well then shows neither the placeholder nor a
+				label, because either could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it
+				shows <code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
+				(<code>--skeleton-hold</code>), so it never flashes. Nothing opens the list, and typing on the trigger
+				chooses nothing. The trigger keeps focus and its place in the tab order, with <code>aria-busy</code> and
+				<code>aria-disabled</code>. When the wait ends, the label shows at once. The value stays and still submits
+				with a form.
+			</li>
+			<li>
+				The chosen option has a 3px titanium edge and the selected tint. The option under the pointer or
+				the keys gets the hover tint; the one moved by keys also draws the focus contour, because focus
+				stays on the trigger.
+			</li>
+			<li>
+				Keys: <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> opens. <kbd>↑</kbd> <kbd>↓</kbd>,
+				<kbd>Home</kbd> and <kbd>End</kbd> move, typing jumps to a label, <kbd>Enter</kbd> chooses,
+				<kbd>Escape</kbd> or <kbd>Tab</kbd> closes.
+			</li>
+			<li>
+				A select that was never opened mounts only its field, so a view can hold many. The list mounts on the
+				first open and stays mounted after it. Typing on the closed trigger chooses an option before that too.
+			</li>
+			<li>
+				<code>group</code> puts an option under a heading with that name, as written. Options without a
+				group come first; then each group, in the order its first option appears, with its options in
+				their order. Each group is a <code>role="group"</code> named by its heading. The heading is not an
+				option: the keys and typing skip it.
+			</li>
+			<li>
+				Groups do not fold or expand. A listbox has no groups that open and close; a list that does is a
+				tree, a different control.
+			</li>
+			<li>
+				<code>name</code> submits the value with a form. Extra attributes, event handlers and
+				<code>ref</code> go to the trigger button; <code>class</code> goes to the field.
+			</li>
+			<li>
+				<code>closeLabel</code> names the sheet’s close button on compact widths. It defaults to
+				<code>Close</code>; pass the app’s own words to translate it.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

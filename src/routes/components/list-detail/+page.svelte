@@ -3,6 +3,9 @@
 	import type { ListDetailBreakpoint } from '#lib/components/ListDetail.svelte';
 	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import DocumentsDemo from './DocumentsDemo.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let splitFrom = $state<ListDetailBreakpoint>('expanded');
 </script>
@@ -21,6 +24,8 @@
 		page change does (motion rule 1): the detail comes in from the right, one level deeper, and the list
 		comes back from the left.
 	</p>
+
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="try">
 		<h2 id="try" class="hp-section-title">Try it</h2>
@@ -116,7 +121,9 @@
 				<strong>Edges.</strong> The layout is built to reach the window’s edges. Each pane pads its content by
 				<code>--gutter</code> and 16px at the top and bottom; the root keeps the side safe areas and each pane
 				the bottom one. The app’s header keeps the top one. No frame and no divider: the gutters between the
-				panes keep them apart.
+				panes keep them apart. An app whose panes pad themselves sets
+				<code>--list-detail-padding: 0px</code> for both panes and <code>--list-detail-inset: 0px</code> for
+				the root’s safe areas.
 			</li>
 			<li>
 				<strong>Width.</strong> <code>--list-detail-width</code> sets the list column. Set it on the

@@ -30,6 +30,12 @@
 		rel?: string;
 		/** As the attribute on `<a>`: the link downloads. Only with `href`. */
 		download?: HTMLAnchorAttributes['download'];
+		/**
+		 * Keeps the label on one line: one too long for the menu ends in an
+		 * ellipsis, for text a person wrote, such as a recent search. Put the
+		 * whole text in `title`. By default a long label wraps.
+		 */
+		oneLine?: boolean;
 		/** The label, as written (never caps). */
 		children: Snippet;
 	};
@@ -45,6 +51,7 @@
 		rel,
 		download,
 		disabled,
+		oneLine = false,
 		ref = $bindable(null),
 		class: className,
 		children,
@@ -68,11 +75,11 @@
 	{#snippet child({ props })}
 		{#if link}
 			<a {...props} href={link} {target} {rel} {download} class={['hp-menu-item', className]} data-tone={tone}>
-				<span class="hp-menu-item-label">{@render children()}</span>
+				<span class="hp-menu-item-label" data-one-line={oneLine ? '' : undefined}>{@render children()}</span>
 			</a>
 		{:else}
 			<div {...props} class={['hp-menu-item', className]} data-tone={tone}>
-				<span class="hp-menu-item-label">{@render children()}</span>
+				<span class="hp-menu-item-label" data-one-line={oneLine ? '' : undefined}>{@render children()}</span>
 			</div>
 		{/if}
 	{/snippet}
@@ -104,6 +111,11 @@
 	.hp-menu-item-label {
 		flex: 1 1 auto;
 		min-width: 0;
+	}
+	.hp-menu-item-label[data-one-line] {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	/* Highlighted, by keys or a pointer: the hover tint. A highlight the keys

@@ -65,6 +65,7 @@
 	import Button from './Button.svelte';
 	import Spinner from './Spinner.svelte';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
+	import { focusTrigger } from './internal/focus-trigger.js';
 	import { swipeDismiss } from './internal/swipe-dismiss.js';
 
 	/** The largest scale, of the size that fits the screen. */
@@ -574,7 +575,7 @@
 -->
 <BitsDialog.Root bind:open={() => layers.open, (value) => (open = value)}>
 	{#if trigger}
-		<BitsDialog.Trigger>
+		<BitsDialog.Trigger onclick={focusTrigger}>
 			{#snippet child({ props })}
 				{@render trigger({ props })}
 			{/snippet}

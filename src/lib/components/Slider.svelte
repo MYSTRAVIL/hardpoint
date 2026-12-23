@@ -103,6 +103,36 @@
 	// `min` and snaps a stray one to a step.
 	const shown = $derived(value ?? min);
 
+	// ---- A scroll that starts on the track ----------------------------------
+
+	// Bits UI moves the thumb as soon as a finger lands, and the finger may be
+	// starting a scroll. The browser says so with `pointercancel` when it takes
+	// the gesture; the value then goes back to what it was, as if the finger
+	// had passed by. `onValueChange` hears of that change too.
+	function undoOnScroll(node: HTMLElement) {
+		let before: number | undefined;
+		const down = (e: PointerEvent) => {
+			if (e.isPrimary) before = e.pointerType === 'mouse' ? undefined : shown;
+		};
+		const up = () => (before = undefined);
+		const cancel = () => {
+			const was = before;
+			before = undefined;
+			if (was === undefined || was === shown) return;
+			value = was;
+			rest.onValueChange?.(was);
+		};
+		// Capture: before Bits UI's own listener, which sits on the document.
+		node.addEventListener('pointerdown', down, true);
+		node.addEventListener('pointerup', up);
+		node.addEventListener('pointercancel', cancel);
+		return () => {
+			node.removeEventListener('pointerdown', down, true);
+			node.removeEventListener('pointerup', up);
+			node.removeEventListener('pointercancel', cancel);
+		};
+	}
+
 	// On one row the value reserves the width of both ends, drawn hidden in
 	// the same grid cell, so the track keeps its length while the value moves.
 	const row = $derived(labelHidden || labelBeside !== false);
@@ -113,7 +143,8 @@
 	element is this component's markup and its styles stay scoped. The thumb
 	is the `role="slider"`; Bits UI sets its value attributes and handles the
 	keys (arrows by one step, Home and End to the ends) and the pointer (a
-	press anywhere on the track moves the thumb there and a drag follows).
+	press anywhere on the track moves the thumb there and a drag follows). A
+	touch that turns into a scroll of the page puts the value back.
 	The label line names the thumb through `aria-labelledby`. The track is the
 	root's `::before`, so a press on it is a press on the root.
 -->
@@ -141,7 +172,7 @@
 		{...rest}
 	>
 		{#snippet child({ props })}
-			<div {...props} class="hp-slider-control">
+			<div {...props} class="hp-slider-control" {@attach undoOnScroll}>
 				<BitsSlider.Range>
 					{#snippet child({ props })}
 						<span {...props} class="hp-slider-range"></span>

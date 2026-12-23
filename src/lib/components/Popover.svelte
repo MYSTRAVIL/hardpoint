@@ -17,7 +17,8 @@
 	 * `Popover.Content`), among them `side` (default `bottom`), `align`
 	 * (default `start`), `sideOffset`, `onOpenAutoFocus`, `onCloseAutoFocus`,
 	 * `onEscapeKeydown` and `onInteractOutside`. The placement props apply
-	 * from 600px only; below it the panel is a bottom sheet.
+	 * from 600px only; below it the panel is a bottom sheet. An open popover
+	 * keeps its form until it closes, also when the phone turns.
 	 */
 	export type PopoverProps = Omit<
 		BitsPopover.ContentProps,
@@ -43,6 +44,8 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { pop } from '../motion/index.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
+	import { focusTrigger } from './internal/focus-trigger.js';
+	import { scrollFocus } from './internal/scroll-focus.js';
 	import Sheet from './internal/Sheet.svelte';
 
 	const uid = $props.id();
@@ -62,13 +65,16 @@
 	const titleId = `${uid}-title`;
 
 	// The form follows the width (BRIEF, Apps and phones: Overlays): a panel
-	// anchored to the trigger from 600px, the shared bottom sheet below it.
+	// anchored to the trigger from 600px, the shared bottom sheet below it. An
+	// open one keeps the form it opened with, as Dialog does. Bits UI's portal
+	// and content mount on the first open, so a closed popover costs only its
+	// trigger.
 	const wide = new MediaQuery('min-width: 600px', true);
-	const form = $derived(wide.current ? 'popover' : 'sheet');
-
-	// Bits UI's portal and content mount on the first open, so a closed
-	// popover costs only its trigger.
-	const layers = mountOnFirstOpen(() => open);
+	const layers = mountOnFirstOpen(
+		() => open,
+		() => (wide.current ? 'popover' : 'sheet')
+	);
+	const form = $derived(layers.form);
 
 	function close() {
 		open = false;
@@ -84,7 +90,7 @@
 	close it.
 -->
 <BitsPopover.Root bind:open={() => layers.open, (value) => (open = value)}>
-	<BitsPopover.Trigger>
+	<BitsPopover.Trigger onclick={focusTrigger}>
 		{#snippet child({ props })}
 			{@render trigger({ props })}
 		{/snippet}
@@ -92,7 +98,7 @@
 
 	{#if layers.mounted}
 		<BitsPopover.Portal>
-			{#if wide.current}
+			{#if form === 'popover'}
 				<BitsPopover.Content
 					forceMount
 					bind:ref
@@ -131,6 +137,7 @@
 							{titleId}
 							{closeLabel}
 							onclose={close}
+							plain
 							footer={actions ? actionRow : undefined}
 						>
 							{@render body()}
@@ -143,7 +150,12 @@
 </BitsPopover.Root>
 
 {#snippet body()}
-	<div class="hp-popover-body" data-form={form} data-end={actions ? undefined : ''}>
+	<div
+		class="hp-popover-body hp-focus-inset"
+		data-form={form}
+		data-end={actions ? undefined : ''}
+		{@attach form === 'popover' && scrollFocus}
+	>
 		{@render children()}
 	</div>
 {/snippet}

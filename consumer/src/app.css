@@ -112,3 +112,21 @@ own-row {
 	--dialog-width: 880px;
 	--dialog-height: min(85dvh, 720px);
 }
+
+/* Panes that pad themselves: ListDetail's own padding goes through its two properties. */
+.bare-panes {
+	--list-detail-padding: 0px;
+	--list-detail-inset: 0px;
+	height: 120px;
+}
+
+/* A frame as narrow as the image in it (MediaImage fit="natural"). */
+.hug {
+	width: fit-content;
+	max-width: 100%;
+}
+
+/* Room to scroll, so a swipe that starts on a slider can move the page. */
+.tall {
+	height: 1200px;
+}

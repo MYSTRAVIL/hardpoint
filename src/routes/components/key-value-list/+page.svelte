@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import KeyValueList, { type KeyValueItem } from '#lib/components/KeyValueList.svelte';
 	import { Motion } from '#lib/motion/index.js';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const project: KeyValueItem[] = [
 		{ key: 'Owner', value: 'Mara Ilves' },
@@ -60,34 +63,7 @@
 		stacks over its value.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Items.</strong> <code>items</code> takes <code>{'{ key, value }'}</code> pairs in the
-				order shown. <code>key</code> is the caps label, a fixed string the app defines.
-				<code>value</code> is a string or a number, set in Geist Mono: 16px on touch, 14px on a fine
-				pointer. Items may carry extra fields, such as an <code>href</code> or a <code>tone</code>, that
-				the <code>value</code> snippet reads.
-			</li>
-			<li>
-				<strong>Label column.</strong> <code>keyWidth</code> sets the label column’s width from 600px up,
-				as any CSS width; the default is <code>9rem</code>. Below 600px the label stacks over its value
-				and the width does not apply.
-			</li>
-			<li>
-				<strong>Custom values.</strong> The <code>value</code> snippet receives each whole item, extra
-				fields included, and renders its value, for a link or a status. Without it a value shows as
-				text. Branch on the item’s fields, never on its label, and give a status a word as well as a
-				hue.
-			</li>
-			<li>
-				A long value with no spaces, such as a hash or a path, breaks anywhere rather than widen the
-				page.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the <code>&lt;dl&gt;</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="default">
 		<h2 id="default" class="hp-section-title">Default</h2>
@@ -156,6 +132,35 @@
 				{/key}
 			</Motion>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Items.</strong> <code>items</code> takes <code>{'{ key, value }'}</code> pairs in the
+				order shown. <code>key</code> is the caps label, a fixed string the app defines.
+				<code>value</code> is a string or a number, set in Geist Mono: 16px on touch, 14px on a fine
+				pointer. Items may carry extra fields, such as an <code>href</code> or a <code>tone</code>, that
+				the <code>value</code> snippet reads.
+			</li>
+			<li>
+				<strong>Label column.</strong> <code>keyWidth</code> sets the label column’s width from 600px up,
+				as any CSS width; the default is <code>9rem</code>. Below 600px the label stacks over its value
+				and the width does not apply.
+			</li>
+			<li>
+				<strong>Custom values.</strong> The <code>value</code> snippet receives each whole item, extra
+				fields included, and renders its value, for a link or a status. Without it a value shows as
+				text. Branch on the item’s fields, never on its label, and give a status a word as well as a
+				hue.
+			</li>
+			<li>
+				A long value with no spaces, such as a hash or a path, breaks anywhere rather than widen the
+				page.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the <code>&lt;dl&gt;</code>.</li>
+		</ul>
 	</section>
 </main>
 

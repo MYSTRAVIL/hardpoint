@@ -54,6 +54,12 @@
 		 * from a breakpoint up (`medium` 600px, `expanded` 900px, `large` 1200px).
 		 */
 		labelBeside?: SelectLabelBeside;
+		/**
+		 * Hides the label from sight; it stays the select's accessible name and
+		 * the sheet's title. For a select whose purpose its place makes plain.
+		 * It overrides `labelBeside`.
+		 */
+		labelHidden?: boolean;
 		/** The compact sheet's close button name. */
 		closeLabel?: string;
 		/**
@@ -101,6 +107,7 @@
 		disabled = false,
 		name,
 		labelBeside = false,
+		labelHidden = false,
 		pending = false,
 		pendingText = 'Loading',
 		closeLabel = 'Close',
@@ -189,6 +196,16 @@
 	// Bits UI's `items`, not the options, so it works before that.
 	const layers = mountOnFirstOpen(() => open && !waiting);
 
+	// Every open and close Bits UI asks for. A tap opens the list without
+	// focusing the trigger, and the list never takes focus itself, so the
+	// trigger takes it here, before the list opens: the keys then work, and
+	// focus is still on the trigger when the list goes. It is a button, so no
+	// on-screen keyboard comes up.
+	function setOpen(next: boolean) {
+		if (next && !waiting) ref?.focus({ preventScroll: true });
+		open = next && !waiting;
+	}
+
 	function close() {
 		open = false;
 		ref?.focus();
@@ -241,16 +258,16 @@
 	data-invalid={error ? '' : undefined}
 	data-placeholder={chosen || waiting ? undefined : ''}
 	data-pending={waiting ? '' : undefined}
-	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
+	data-label-beside={labelHidden ? undefined : labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={() => (keyboard = true)}
 	onpointerdowncapture={() => (keyboard = false)}
 >
-	<label class="hp-select-label hp-label" id={labelId} for={id}>{label}</label>
+	<label class={['hp-select-label', 'hp-label', labelHidden && 'hp-visually-hidden']} id={labelId} for={id}>{label}</label>
 
 	<BitsSelect.Root
 		type="single"
 		bind:value
-		bind:open={() => layers.open, (next) => (open = next && !waiting)}
+		bind:open={() => layers.open, setOpen}
 		items={waiting ? [] : grouped.ordered}
 		{disabled}
 		{name}

@@ -34,7 +34,8 @@
 		 * or complex forms. While the on-screen keyboard is up, it fills the
 		 * space above it. From 600px the dialog is centred either way. In
 		 * every form a press outside does not close it, so typed input is not
-		 * lost by accident; Escape and the close button still do.
+		 * lost by accident; Escape and the close button still do. An open
+		 * dialog keeps its form until it closes, also when the phone turns.
 		 */
 		fullscreen?: boolean;
 		/** The button that opens the dialog: spread `props` onto it. */
@@ -62,7 +63,9 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { fade, sheet } from '../motion/index.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
+	import { focusTrigger } from './internal/focus-trigger.js';
 	import Scrim from './internal/Scrim.svelte';
+	import { scrollFocus } from './internal/scroll-focus.js';
 	import Sheet from './internal/Sheet.svelte';
 	import { followVisualViewport } from './internal/visual-viewport.svelte.js';
 
@@ -89,9 +92,17 @@
 
 	// The form follows the width (BRIEF, Apps and phones: Overlays): a bottom
 	// sheet below 600px, or a full-screen dialog when asked; centred from
-	// 600px.
+	// 600px. An open dialog keeps the form it opened with, so a phone that
+	// turns never rebuilds the content and what was typed in it stays.
 	const wide = new MediaQuery('min-width: 600px', true);
-	const form = $derived(wide.current ? 'centred' : fullscreen ? 'fullscreen' : 'sheet');
+
+	// Bits UI's portal and content mount on the first open, so a closed
+	// dialog costs only its trigger.
+	const layers = mountOnFirstOpen(
+		() => open,
+		() => (wide.current ? 'centred' : fullscreen ? 'fullscreen' : 'sheet')
+	);
+	const form = $derived(layers.form);
 
 	let bodyNode = $state<HTMLElement | null>(null);
 
@@ -100,7 +111,7 @@
 	// while the on-screen keyboard shortens it, the panel's top sits on its
 	// top and the panel takes its height, so the title row, the body and the
 	// action row stay above the keyboard, and the focused field in the body
-	// stays in sight. A form that changes while open drops the keyboard line.
+	// stays in sight.
 	const viewport = followVisualViewport(
 		() => open && form === 'fullscreen',
 		() => (form === 'fullscreen' ? bodyNode : null)
@@ -111,10 +122,6 @@
 	// an app can override it through rest props. Bits UI also hands the
 	// option on in the content snippet's props; the snippet drops it there,
 	// because it is not an HTML attribute.
-
-	// Bits UI's portal and content mount on the first open, so a closed
-	// dialog costs only its trigger.
-	const layers = mountOnFirstOpen(() => open);
 
 	function close() {
 		open = false;
@@ -142,7 +149,7 @@
 
 <BitsDialog.Root bind:open={() => layers.open, (value) => (open = value)}>
 	{#if trigger}
-		<BitsDialog.Trigger>
+		<BitsDialog.Trigger onclick={focusTrigger}>
 			{#snippet child({ props })}
 				{@render trigger({ props })}
 			{/snippet}
@@ -173,6 +180,7 @@
 							titleTag="h2"
 							{closeLabel}
 							onclose={close}
+							plain
 							footer={actions ? actionRow : undefined}
 						>
 							{@render body()}
@@ -220,10 +228,11 @@
 
 {#snippet body()}
 	<div
-		class="hp-dialog-body"
+		class="hp-dialog-body hp-focus-inset"
 		data-form={form}
 		data-end={actions ? undefined : ''}
 		bind:this={bodyNode}
+		{@attach form !== 'sheet' && scrollFocus}
 	>
 		{#if description}
 			<p id={descriptionId} class="hp-dialog-description">{description}</p>

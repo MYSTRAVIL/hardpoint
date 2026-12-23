@@ -147,6 +147,9 @@
 	`--list-detail-height`; each pane scrolls inside itself. The panes pad
 	their content by `--gutter`, and the root keeps the side safe areas, so
 	the layout is built to reach the window's edges under the app's header.
+	An app whose panes pad themselves sets `--list-detail-padding: 0px` (both
+	panes) and `--list-detail-inset: 0px` (the root's safe areas); each takes
+	any `padding` value.
 	No frame and no divider: the gutters between the panes group them.
 
 	Extra attributes and `class` go to the root, `div.hp-list-detail`, which
@@ -179,7 +182,7 @@
 		box-sizing: border-box;
 		height: var(--list-detail-height, 100%);
 		min-height: 0;
-		padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+		padding: var(--list-detail-inset, 0 env(safe-area-inset-right) 0 env(safe-area-inset-left));
 	}
 
 	/* Each pane is a scroller of its own. The page edges come from
@@ -191,7 +194,7 @@
 		flex: 1 1 0;
 		min-width: 0;
 		box-sizing: border-box;
-		padding: var(--space-4) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom));
+		padding: var(--list-detail-padding, var(--space-4) var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom)));
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scrollbar-gutter: stable;

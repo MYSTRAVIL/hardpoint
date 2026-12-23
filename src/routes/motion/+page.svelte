@@ -421,7 +421,8 @@
 
 		<div class="changes">
 			<h3 class="sub">Changed tokens</h3>
-			<pre class="hp-dense" class:empty={!css} bind:this={pre}>{css ||
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<pre class="hp-dense" class:empty={!css} tabindex="0" bind:this={pre}>{css ||
 					'Nothing changed. Every token has its stylesheet value.'}</pre>
 			<div class="row-inline">
 				<Button aria-disabled={css ? undefined : 'true'} onclick={copyCss}>Copy</Button>
@@ -1012,8 +1013,10 @@
 		gap: var(--space-3);
 		margin-top: var(--space-8);
 	}
+	/* It takes focus so a keyboard can scroll it, so it is a target too. */
 	pre {
 		max-width: 100%;
+		min-height: var(--control-height);
 		margin: 0;
 		overflow-x: auto;
 	}

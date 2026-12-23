@@ -1,6 +1,9 @@
 <script lang="ts">
 	import LabelsTable from '../../LabelsTable.svelte';
 	import { Button, Dialog, Toaster, toast } from '#lib';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Confirmations. A failure that has no place on screen may toast too.
 	async function copy(text: string) {
@@ -45,38 +48,7 @@
 		on its own, or with its close button or a swipe. It may carry one action, such as Undo.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				Mount <code>&lt;Toaster /&gt;</code> once, in the app’s root component. Then call
-				<code class="nowrap">toast(message, options)</code> from any code. Both come from the package root. The toast
-				lives in module state, so it works in apps without SvelteKit. A second Toaster renders nothing while the first
-				one is mounted. This page mounts its own. Without a Toaster the message has nowhere to show: the first
-				<code>toast()</code> call logs one console warning per page load, naming the fix, and the returned handle
-				still works.
-			</li>
-			<li>
-				Toasts confirm what the user just did: Copied, Saved, Moved to archive. Errors stay inline, next to where
-				things broke, and stay until they are fixed. A failure with no place on screen, such as Could not copy, may
-				toast.
-			</li>
-			<li><code>message</code> is plain text, as written, never caps. Keep it to a few words.</li>
-			<li>
-				<code>action</code> adds one text button after the message: <code class="nowrap">{'{ label, onclick }'}</code>.
-				The label is a short verb, set in caps. Running it dismisses the toast. The action is a shortcut, so offer the
-				same step somewhere that stays, as the Restore button below does.
-			</li>
-			<li>
-				<code>toast()</code> returns <code class="nowrap">{'{ dismiss() }'}</code>, which removes that toast if it is
-				still on screen.
-			</li>
-			<li>
-				On the Toaster, <code>label</code> (default Notifications) names the toast’s region and
-				<code>closeLabel</code> (default Dismiss) names its close button.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="confirm">
 		<h2 id="confirm" class="hp-section-title">Confirmations</h2>
@@ -214,6 +186,45 @@
 			<li>
 				It is on <code class="nowrap">--layer-toast</code>: above dialogs, sheets, popovers and menus, below
 				tooltips. A press on it does not close the dialog or menu under it.
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				Mount <code>&lt;Toaster /&gt;</code> once, in the app’s root component. Then call
+				<code class="nowrap">toast(message, options)</code> from any code. Both come from the package root. The toast
+				lives in module state, so it works in apps without SvelteKit. A second Toaster renders nothing while the first
+				one is mounted. This page mounts its own. Without a Toaster the message has nowhere to show: the first
+				<code>toast()</code> call logs one console warning per page load, naming the fix, and the returned handle
+				still works.
+			</li>
+			<li>
+				Toasts confirm what the user just did: Copied, Saved, Moved to archive. Errors stay inline, next to where
+				things broke, and stay until they are fixed. A failure with no place on screen, such as Could not copy, may
+				toast.
+			</li>
+			<li><code>message</code> is plain text, as written, never caps. Keep it to a few words.</li>
+			<li>
+				<code>action</code> adds one text button after the message: <code class="nowrap">{'{ label, onclick }'}</code>.
+				The label is a short verb, set in caps. Running it dismisses the toast. The action is a shortcut, so offer the
+				same step somewhere that stays, as the Restore button above does.
+			</li>
+			<li>
+				<code>toast()</code> returns <code class="nowrap">{'{ dismiss() }'}</code>, which removes that toast if it is
+				still on screen.
+			</li>
+			<li>
+				The toast sits above AppShell’s bottom bar by itself. An app with a fixed bar of its own at the bottom sets
+				<code>--toast-bottom</code> to the bar’s height, without the bottom safe area, on <code>:root</code> or with a
+				class on the Toaster: <code class="nowrap">:root &#123; --toast-bottom: 56px; &#125;</code>. While the on-screen
+				keyboard is up, the toast sits on the keyboard instead.
+			</li>
+			<li>
+				On the Toaster, <code>label</code> (default Notifications) names the toast’s region and
+				<code>closeLabel</code> (default Dismiss) names its close button.
 			</li>
 		</ul>
 	</section>

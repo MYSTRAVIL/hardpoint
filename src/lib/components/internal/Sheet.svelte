@@ -32,12 +32,18 @@
 		children: Snippet;
 		/** A row pinned under the body, such as a dialog's actions. */
 		footer?: Snippet;
+		/**
+		 * The body holds plain content, not a list with keys of its own: it is a
+		 * tab stop while it scrolls and holds no control (scroll-focus.ts).
+		 */
+		plain?: boolean;
 	};
 </script>
 
 <script lang="ts">
 	import { sheet } from '../../motion/index.js';
 	import Scrim from './Scrim.svelte';
+	import { scrollFocus } from './scroll-focus.js';
 	import { swipeDismiss } from './swipe-dismiss.js';
 	import { followVisualViewport } from './visual-viewport.svelte.js';
 
@@ -52,6 +58,7 @@
 		ref = $bindable(null),
 		children,
 		footer,
+		plain = false,
 		class: className,
 		...rest
 	}: SheetProps = $props();
@@ -144,7 +151,7 @@
 				</svg>
 			</button>
 		</div>
-		<div class="hp-sheet-body" bind:this={body}>
+		<div class="hp-sheet-body hp-focus-inset" bind:this={body} {@attach plain && scrollFocus}>
 			{@render children()}
 		</div>
 		{#if footer}
@@ -181,6 +188,14 @@
 	}
 	.hp-sheet[data-layer='popover'] {
 		z-index: var(--layer-popover);
+	}
+	/* A phone on its side, where half the screen is under 240px: a sheet that
+	   was open when the phone turned takes the room above it as well, all but
+	   a strip as high as the header row, as it does over the keyboard. */
+	@media (max-height: 479px) {
+		.hp-sheet {
+			--sheet-max-height: calc(100dvh - var(--header-height) - env(safe-area-inset-top));
+		}
 	}
 
 	/* The grab area: handle, title and close button. The swipe owns touches

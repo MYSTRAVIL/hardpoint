@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import RadioGroup, { type RadioGroupItem } from '#lib/components/RadioGroup.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const viewItems: RadioGroupItem[] = [
 		{ value: 'list', label: 'List', hint: 'One row per project, sorted by due date.' },
@@ -88,60 +91,7 @@
 		choice from a short list of plain labels, use a <a href="/components/native-select">Native select</a>.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Name.</strong> <code>label</code> is a fixed caps name the app defines.
-				<code>legend</code> is a snippet set as written in 16px at weight 500, for a question or a name
-				with a counter before it. Give one of them. <code>hint</code> adds a muted line under the name
-				that is read out as the group’s description.
-			</li>
-			<li>
-				<strong>Choices.</strong> <code>items</code>, each with a <code>value</code>, a <code>label</code>
-				and an optional <code>hint</code>, <code>tag</code> and <code>disabled</code>. The label is as
-				written, never in caps.
-				<code>hint</code> is a muted line under it, read out as the choice’s description.
-				<code>tag</code> is a <a href="/components/tag">Tag</a> after the label, such as Recommended; it is
-				part of the choice’s name.
-			</li>
-			<li>
-				<strong>Value.</strong> <code>bind:value</code> holds the chosen value, and <code>''</code> means
-				none. A person cannot take a choice back, but the app can set <code>''</code>, for example when
-				they write their own answer instead. <code>name</code> submits the value with a form;
-				<code>required</code> marks it as needed.
-			</li>
-			<li>
-				<strong>Targets.</strong> A press anywhere on a choice’s row chooses it: the box, the label, the
-				tag, the hint and the space between them. Each row is at least 24px high on a mouse and 44px on
-				touch, and rows sit 8px apart.
-			</li>
-			<li>
-				<strong>Keys.</strong> <kbd>Tab</kbd> enters the group on the chosen radio, or on the first one
-				when none is chosen. The arrow keys move the choice, and <kbd>Home</kbd> and <kbd>End</kbd> jump
-				to the ends; they loop round unless <code>loop</code> is false. With nothing chosen, the arrows
-				move focus and <kbd>Space</kbd> chooses.
-			</li>
-			<li>
-				<strong>Motion.</strong> A choice made with a pointer or a touch fades its square in over
-				<code>--dur-mark</code> (80ms), and the old square goes at once. A choice made with a key, or a
-				value the app sets, appears at once, so holding an arrow key never animates.
-			</li>
-			<li>
-				<strong>Error.</strong> <code>error</code> shows a message with an icon under the choices and
-				sets <code>aria-invalid</code> on the group. The group is described by the error, then the hint.
-				Validate on submit, then focus the radio that is in the tab order, the one with
-				<code>tabindex="0"</code>, through <code>bind:ref</code>.
-			</li>
-			<li>
-				The group element has <code>role="radiogroup"</code>, <code>data-disabled</code> and
-				<code>data-invalid</code>; each radio has <code>aria-checked</code>, <code>data-state</code>
-				(checked, unchecked), <code>data-value</code> and <code>data-disabled</code>. Extra attributes,
-				event handlers and <code>class</code> go to the group element. For several choices at once, use a
-				<a href="/components/checkbox">Checkbox group</a>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="label">
 		<h2 id="label" class="hp-section-title">Caps label</h2>
@@ -249,6 +199,61 @@
 			</div>
 			<p class="sent hp-dense" role="status">{billingSaved}</p>
 		</form>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Name.</strong> <code>label</code> is a fixed caps name the app defines.
+				<code>legend</code> is a snippet set as written in 16px at weight 500, for a question or a name
+				with a counter before it. Give one of them. <code>hint</code> adds a muted line under the name
+				that is read out as the group’s description.
+			</li>
+			<li>
+				<strong>Choices.</strong> <code>items</code>, each with a <code>value</code>, a <code>label</code>
+				and an optional <code>hint</code>, <code>tag</code> and <code>disabled</code>. The label is as
+				written, never in caps.
+				<code>hint</code> is a muted line under it, read out as the choice’s description.
+				<code>tag</code> is a <a href="/components/tag">Tag</a> after the label, such as Recommended; it is
+				part of the choice’s name.
+			</li>
+			<li>
+				<strong>Value.</strong> <code>bind:value</code> holds the chosen value, and <code>''</code> means
+				none. A person cannot take a choice back, but the app can set <code>''</code>, for example when
+				they write their own answer instead. <code>name</code> submits the value with a form;
+				<code>required</code> marks it as needed.
+			</li>
+			<li>
+				<strong>Targets.</strong> A press anywhere on a choice’s row chooses it: the box, the label, the
+				tag, the hint and the space between them. Each row is at least 24px high on a mouse and 44px on
+				touch, and rows sit 8px apart.
+			</li>
+			<li>
+				<strong>Keys.</strong> <kbd>Tab</kbd> enters the group on the chosen radio, or on the first one
+				when none is chosen. The arrow keys move the choice, and <kbd>Home</kbd> and <kbd>End</kbd> jump
+				to the ends; they loop round unless <code>loop</code> is false. With nothing chosen, the arrows
+				move focus and <kbd>Space</kbd> chooses.
+			</li>
+			<li>
+				<strong>Motion.</strong> A choice made with a pointer or a touch fades its square in over
+				<code>--dur-mark</code> (80ms), and the old square goes at once. A choice made with a key, or a
+				value the app sets, appears at once, so holding an arrow key never animates.
+			</li>
+			<li>
+				<strong>Error.</strong> <code>error</code> shows a message with an icon under the choices and
+				sets <code>aria-invalid</code> on the group. The group is described by the error, then the hint.
+				Validate on submit, then focus the radio that is in the tab order, the one with
+				<code>tabindex="0"</code>, through <code>bind:ref</code>.
+			</li>
+			<li>
+				The group element has <code>role="radiogroup"</code>, <code>data-disabled</code> and
+				<code>data-invalid</code>; each radio has <code>aria-checked</code>, <code>data-state</code>
+				(checked, unchecked), <code>data-value</code> and <code>data-disabled</code>. Extra attributes,
+				event handlers and <code>class</code> go to the group element. For several choices at once, use a
+				<a href="/components/checkbox">Checkbox group</a>.
+			</li>
+		</ul>
 	</section>
 </main>
 

@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import Checkbox from '#lib/components/Checkbox.svelte';
 	import CheckboxGroup, { type CheckboxGroupItem } from '#lib/components/CheckboxGroup.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let archive = $state(false);
 	let extensions = $state(true);
@@ -111,54 +114,7 @@
 		<code>CheckboxGroup</code> puts several boxes under one name: a caps label or a question.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> is the text beside the box, as written, never in caps.
-				<code>hint</code> adds a muted line under it that is read out as the box’s description.
-				<code>tag</code> adds a <a href="/components/tag">Tag</a> after the label, such as Recommended,
-				which is part of the box’s name. Every box needs a name, and the types ask for exactly one of
-				<code>label</code>, <code>aria-label</code> or <code>aria-labelledby</code>: a box without a
-				visible label, such as a row’s selection in a table, takes an <code>aria-label</code>.
-			</li>
-			<li>
-				<strong>Error.</strong> <code>error</code> shows a message with an icon 8px under the row, sets
-				<code>aria-invalid</code> on the button and turns the box’s edge red; a box has one boundary,
-				as a text field’s well. The error is linked by <code>aria-describedby</code>, before the hint
-				and your own ids. Say how to fix the problem. An error that appears after the first render fades
-				in with the red edge over <code>--dur-message</code> (120ms); one that clears goes at once. The
-				app validates; on submit it focuses the box through <code>bind:ref</code>.
-			</li>
-			<li>
-				<strong>Value.</strong> <code>bind:checked</code> holds the state. <code>indeterminate</code>
-				(bindable) shows the mixed dash for a set that is partly chosen; pressing it checks the box.
-				<code>name</code> and <code>value</code> submit it with a form.
-			</li>
-			<li>
-				<strong>Group.</strong> <code>CheckboxGroup</code> is named by a caps <code>label</code>, or by a
-				<code>legend</code> snippet set as written in 16px at weight 500, such as a question. It takes an
-				optional <code>hint</code>, and <code>items</code>, each with a <code>value</code>, a
-				<code>label</code> and an optional <code>hint</code>, <code>tag</code> and <code>disabled</code>,
-				or <code>Checkbox</code> children that each have a <code>value</code>. <code>bind:value</code>
-				holds the checked values.
-				<code>disabled</code> and <code>name</code> apply to every box. <code>error</code> shows a
-				message with an icon under the boxes and sets <code>aria-invalid</code> on the group, which is
-				described by the error, then the hint.
-			</li>
-			<li>
-				<strong>Targets.</strong> A press anywhere on a box’s row toggles it: the box, the label, the tag,
-				the hint and the space between them. The box is 20px. Its hit area is at least 24px square on a
-				mouse and 44px on touch, and its label line is as tall. Boxes in a group sit 8px apart.
-			</li>
-			<li>
-				State is on the button: <code>aria-checked</code>, <code>data-state</code> (checked, unchecked,
-				indeterminate) and <code>data-disabled</code>. Extra attributes, event handlers and
-				<code>class</code> go to the button. For an on/off setting that applies at once, use a
-				<a href="/components/switch">Switch</a>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="states">
 		<h2 id="states" class="hp-section-title">States</h2>
@@ -320,6 +276,55 @@
 					<span class="role hp-dense">{row.role}</span>
 				</li>
 			{/each}
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> is the text beside the box, as written, never in caps.
+				<code>hint</code> adds a muted line under it that is read out as the box’s description.
+				<code>tag</code> adds a <a href="/components/tag">Tag</a> after the label, such as Recommended,
+				which is part of the box’s name. Every box needs a name, and the types ask for exactly one of
+				<code>label</code>, <code>aria-label</code> or <code>aria-labelledby</code>: a box without a
+				visible label, such as a row’s selection in a table, takes an <code>aria-label</code>.
+			</li>
+			<li>
+				<strong>Error.</strong> <code>error</code> shows a message with an icon 8px under the row, sets
+				<code>aria-invalid</code> on the button and turns the box’s edge red; a box has one boundary,
+				as a text field’s well. The error is linked by <code>aria-describedby</code>, before the hint
+				and your own ids. Say how to fix the problem. An error that appears after the first render fades
+				in with the red edge over <code>--dur-message</code> (120ms); one that clears goes at once. The
+				app validates; on submit it focuses the box through <code>bind:ref</code>.
+			</li>
+			<li>
+				<strong>Value.</strong> <code>bind:checked</code> holds the state. <code>indeterminate</code>
+				(bindable) shows the mixed dash for a set that is partly chosen; pressing it checks the box.
+				<code>name</code> and <code>value</code> submit it with a form.
+			</li>
+			<li>
+				<strong>Group.</strong> <code>CheckboxGroup</code> is named by a caps <code>label</code>, or by a
+				<code>legend</code> snippet set as written in 16px at weight 500, such as a question. It takes an
+				optional <code>hint</code>, and <code>items</code>, each with a <code>value</code>, a
+				<code>label</code> and an optional <code>hint</code>, <code>tag</code> and <code>disabled</code>,
+				or <code>Checkbox</code> children that each have a <code>value</code>. <code>bind:value</code>
+				holds the checked values.
+				<code>disabled</code> and <code>name</code> apply to every box. <code>error</code> shows a
+				message with an icon under the boxes and sets <code>aria-invalid</code> on the group, which is
+				described by the error, then the hint.
+			</li>
+			<li>
+				<strong>Targets.</strong> A press anywhere on a box’s row toggles it: the box, the label, the tag,
+				the hint and the space between them. The box is 20px. Its hit area is at least 24px square on a
+				mouse and 44px on touch, and its label line is as tall. Boxes in a group sit 8px apart.
+			</li>
+			<li>
+				State is on the button: <code>aria-checked</code>, <code>data-state</code> (checked, unchecked,
+				indeterminate) and <code>data-disabled</code>. Extra attributes, event handlers and
+				<code>class</code> go to the button. For an on/off setting that applies at once, use a
+				<a href="/components/switch">Switch</a>.
+			</li>
 		</ul>
 	</section>
 </main>

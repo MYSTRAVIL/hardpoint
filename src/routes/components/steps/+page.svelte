@@ -1,6 +1,9 @@
 <script lang="ts">
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Steps, { type StepsItem } from '#lib/components/Steps.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const setup: StepsItem[] = [
 		{ label: 'Account', detail: 'Name and email' },
@@ -34,6 +37,35 @@
 		titanium once reached and grey while upcoming, so the edges read as a segmented bar. The current step
 		takes the selection tint. A row from 600px; stacked on phones.
 	</p>
+
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
+
+	<section aria-labelledby="progress">
+		<h2 id="progress" class="hp-section-title">In progress</h2>
+		<p class="lede">A new project form on its second page: one step done, one current, two upcoming.</p>
+		<Steps aria-label="New project" steps={setup} current={1} />
+	</section>
+
+	<section aria-labelledby="first">
+		<h2 id="first" class="hp-section-title">First step</h2>
+		<p class="lede">Nothing done yet, and no detail lines.</p>
+		<Steps aria-label="Upload files" steps={upload} current={0} />
+	</section>
+
+	<section aria-labelledby="done">
+		<h2 id="done" class="hp-section-title">All done</h2>
+		<p class="lede"><code>current</code> set to the number of steps: every step shows a check.</p>
+		<Steps aria-label="New project" steps={setup} current={setup.length} />
+	</section>
+
+	<section aria-labelledby="many">
+		<h2 id="many" class="hp-section-title">Six steps</h2>
+		<p class="lede">
+			Six steps with long labels do not fit six columns below 1200px, so this one sets
+			<code>rowFrom="large"</code>: stacked up to 1199px, a row from 1200px.
+		</p>
+		<Steps aria-label="Project settings" steps={release} current={3} rowFrom="large" />
+	</section>
 
 	<section aria-labelledby="usage">
 		<h2 id="usage" class="hp-section-title">Usage</h2>
@@ -70,33 +102,6 @@
 				<code>&lt;ol&gt;</code>.
 			</li>
 		</ul>
-	</section>
-
-	<section aria-labelledby="progress">
-		<h2 id="progress" class="hp-section-title">In progress</h2>
-		<p class="lede">A new project form on its second page: one step done, one current, two upcoming.</p>
-		<Steps aria-label="New project" steps={setup} current={1} />
-	</section>
-
-	<section aria-labelledby="first">
-		<h2 id="first" class="hp-section-title">First step</h2>
-		<p class="lede">Nothing done yet, and no detail lines.</p>
-		<Steps aria-label="Upload files" steps={upload} current={0} />
-	</section>
-
-	<section aria-labelledby="done">
-		<h2 id="done" class="hp-section-title">All done</h2>
-		<p class="lede"><code>current</code> set to the number of steps: every step shows a check.</p>
-		<Steps aria-label="New project" steps={setup} current={setup.length} />
-	</section>
-
-	<section aria-labelledby="many">
-		<h2 id="many" class="hp-section-title">Six steps</h2>
-		<p class="lede">
-			Six steps with long labels do not fit six columns below 1200px, so this one sets
-			<code>rowFrom="large"</code>: stacked up to 1199px, a row from 1200px.
-		</p>
-		<Steps aria-label="Project settings" steps={release} current={3} rowFrom="large" />
 	</section>
 
 	<section aria-labelledby="labels">

@@ -56,6 +56,7 @@
 
 <script lang="ts" generics="T extends SettingsLayoutItem = SettingsLayoutItem">
 	import { untrack } from 'svelte';
+	import { enter } from '../motion/enter.js';
 	import Button from './Button.svelte';
 	import { groupOptions } from './internal/groups.js';
 
@@ -160,9 +161,20 @@
 		}
 	}
 
+	// While stacked, a switch is a page change one level down or up, as on
+	// ListDetail (motion rule 1): the page comes in from the end side, the
+	// list comes back from the start side, and what goes drops out at once. A
+	// page the app swaps for another fades in place. Side by side the page
+	// changes at once, and so does a change of form (a resize, a rotation).
+	function moveIn(was: View, now: View) {
+		if (!was.stacked || !now.stacked) return;
+		const shows = now.page === null ? list : ref?.querySelector('.hp-settings-layout-page');
+		if (shows) enter(shows, now.page === null ? 'back' : was.page === null ? 'forward' : 'fade');
+	}
+
 	// Runs once the DOM shows the new state. Another page in the same form
 	// starts at its top: if that is out of view above, it scrolls back, at
-	// once (motion rule 1). Focus is checked in the same update, before a
+	// once. Focus is checked in the same update, before a
 	// dialog's focus trap reacts to the element that went away (Bits UI
 	// would put focus on the dialog's first control); an app's own effect
 	// or `await tick()` that places focus runs later and wins. Nothing
@@ -175,6 +187,7 @@
 			before = now;
 			if (!was || (was.stacked === now.stacked && was.page === now.page)) return;
 			if (was.stacked === now.stacked && now.page !== null) revealTop();
+			moveIn(was, now);
 			refocus(was, now);
 		});
 	});
@@ -185,7 +198,10 @@
 	width the category list is a column at the start that stays in view, and
 	the open category's page fills the rest. Narrower, the list and one page
 	take turns: a row opens its page, and the page's back control returns to
-	the list. Pages switch at once, as page changes do (motion rule 1).
+	the list. There the two move as ListDetail's panes do (motion rule 1): the
+	page comes in with a 16px move from the end side over `--dur-page`, the
+	list from the start side over `--dur-page-exit`, and reduced motion keeps
+	only the fade. Side by side nothing moves.
 
 	The layout touches no history and no keys; the app wires the phone's back
 	gesture to `value` (see the docs). Extra attributes and `class` go to the

@@ -8,6 +8,10 @@
 	import Table, { type Column, type TableMark, type TableSort } from '#lib/components/Table.svelte';
 	import Tag from '#lib/components/Tag.svelte';
 	import { Motion } from '#lib/motion/index.js';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
+	import Code from '../../Code.svelte';
 
 	type Sync = 'Synced' | 'Queued' | 'Failed' | 'Local only';
 	type FileRow = {
@@ -343,80 +347,7 @@
 		becomes a stacked list. <code>Pagination</code> sits in its footer row.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Columns.</strong> Each column names a row field (<code>key</code>) and a caps
-				<code>label</code>. <code>numeric</code> right-aligns tabular figures; <code>align: 'end'</code>
-				right-aligns text. <code>width</code> takes any CSS width; columns without one share the rest.
-				<code>hideBelow: 'expanded'</code> or <code>'large'</code> drops a column below 900px or 1200px.
-			</li>
-			<li>
-				<strong>Rows.</strong> <code>key</code> names the field that identifies a row.
-				<code>rowHref</code> makes each whole row one link; the link sits in the first cell and covers
-				the row, and its focus contour is drawn inside the row. An app that builds these links from
-				untrusted data validates each URL first, because a <code>javascript:</code> URL runs when someone
-				follows it. <code>label</code> is the table’s accessible name.
-			</li>
-			<li>
-				<strong>Selection.</strong> <code>selected</code> takes a row key: a 3px titanium edge and the
-				selected tint, with <code>aria-current</code>. Never a fill, and hover and press never darken it.
-			</li>
-			<li>
-				<strong>Snippets.</strong> <code>cell</code> renders a cell from <code>row</code>,
-				<code>column</code> and <code>value</code>, in the table and the stacked list; without it a cell
-				shows its value. <code>empty</code> replaces the rows when there are none. <code>footer</code>
-				ends the footer row, beside the count from <code>total</code>.
-			</li>
-			<li>
-				<strong>Pending.</strong> <code>pending</code> says the rows are not known yet. The table then
-				shows <code>pendingRows</code> skeleton rows (5 by default) in place of <code>rows</code>, and
-				never <code>empty</code>, which would say there is nothing before the source has said so.
-			</li>
-			<li>
-				<strong>Sorting.</strong> <code>sortable</code> on a column makes its label a button, and
-				<code>bind:sort</code> holds <code>{'{ key, direction }'}</code>. Table never reorders rows: the
-				page sorts them, then pages them, so paging and sorting on a server work the same way. Below
-				600px a sort select replaces the header buttons.
-			</li>
-			<li>
-				<strong>Muted rows.</strong> <code>muted</code> takes a function from a row to a boolean. A muted
-				row shows in <code>--muted</code>, with everything in it that draws in <code>--text</code>: a
-				Chip, a Status label, a link. It is for lower-ranked rows, not for disabled ones. Status marks keep
-				their hue.
-			</li>
-			<li>
-				<strong>Live marks.</strong> <code>markLive</code> on a column pulses the mark of the rows it
-				answers <code>true</code> for, as Status <code>live</code> does. It holds still under reduced
-				motion and inside <code>&lt;Motion paused&gt;</code>.
-			</li>
-			<li>
-				<strong>Wide.</strong> <code>wide</code> makes a data grid: values keep their width, the table
-				scrolls sideways inside its own group named by <code>label</code> with the first column fixed,
-				and it scrolls on phones too instead of stacking.
-			</li>
-			<li>
-				<strong>Details.</strong> The <code>detail</code> snippet gives each row an expand button and
-				content under it, such as a nested table. <code>bind:expanded</code> holds the keys of the open
-				rows.
-			</li>
-			<li>
-				<strong>Arrivals.</strong> <code>arrivals</code> fades a row that joins after the first render
-				in where it lands, and fades a row that goes out in place. A function decides each change, so a
-				filter or a new page can cut.
-			</li>
-			<li>
-				<strong>Descriptions.</strong> <code>description</code> on a column puts a button after its label
-				that shows what the column means.
-			</li>
-			<li>
-				<code>variant="ruled"</code> adds 1px dividers for long dense tables. The default,
-				<code>plain</code>, has none.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-table</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="plain">
 		<h2 id="plain" class="hp-section-title">Plain</h2>
@@ -651,9 +582,10 @@
 			three fields as key-value lines in Geist Mono, and the whole item as one 44px target on touch.
 			Narrow the window to see it. <code>stack</code> picks the fields; by default the first column is
 			the title and the next three are the lines. Marks and the <code>cell</code> snippet apply there
-			too.
+			too. Only the form that shows is mounted, so state inside a cell or a detail starts again when the
+			width crosses 600px.
 		</p>
-		<pre><code>{`<Table … stack={{ title: 'name', fields: ['sync', 'owner'] }} />`}</code></pre>
+		<Code code={`<Table … stack={{ title: 'name', fields: ['sync', 'owner'] }} />`} lang="svelte" />
 	</section>
 
 	<section aria-labelledby="paging">
@@ -816,16 +748,17 @@
 			same way. Table cuts a sort, the rows that replace <code>pending</code> and its first render on
 			its own.
 		</p>
-		<pre><code
-				>{`let drawn = '';
+		<Code
+			code={`let drawn = '';
 function arrivals() {
 	const same = filter === drawn;
 	drawn = filter;
 	return same;
 }
 
-<Table {rows} key="id" {arrivals} label="Synced files" … />`}</code
-			></pre>
+<Table {rows} key="id" {arrivals} label="Synced files" … />`}
+			lang="svelte"
+		/>
 	</section>
 
 	<section aria-labelledby="descriptions">
@@ -900,6 +833,81 @@ function arrivals() {
 		</div>
 	</section>
 
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Columns.</strong> Each column names a row field (<code>key</code>) and a caps
+				<code>label</code>. <code>numeric</code> right-aligns tabular figures; <code>align: 'end'</code>
+				right-aligns text. <code>width</code> takes any CSS width; columns without one share the rest.
+				<code>hideBelow: 'expanded'</code> or <code>'large'</code> drops a column below 900px or 1200px.
+			</li>
+			<li>
+				<strong>Rows.</strong> <code>key</code> names the field that identifies a row.
+				<code>rowHref</code> makes each whole row one link; the link sits in the first cell and covers
+				the row, and its focus contour is drawn inside the row. An app that builds these links from
+				untrusted data validates each URL first, because a <code>javascript:</code> URL runs when someone
+				follows it. <code>label</code> is the table’s accessible name.
+			</li>
+			<li>
+				<strong>Selection.</strong> <code>selected</code> takes a row key: a 3px titanium edge and the
+				selected tint, with <code>aria-current</code>. Never a fill, and hover and press never darken it.
+			</li>
+			<li>
+				<strong>Snippets.</strong> <code>cell</code> renders a cell from <code>row</code>,
+				<code>column</code> and <code>value</code>, in the table and the stacked list; without it a cell
+				shows its value. <code>empty</code> replaces the rows when there are none. <code>footer</code>
+				ends the footer row, beside the count from <code>total</code>.
+			</li>
+			<li>
+				<strong>Pending.</strong> <code>pending</code> says the rows are not known yet. The table then
+				shows <code>pendingRows</code> skeleton rows (5 by default) in place of <code>rows</code>, and
+				never <code>empty</code>, which would say there is nothing before the source has said so.
+			</li>
+			<li>
+				<strong>Sorting.</strong> <code>sortable</code> on a column makes its label a button, and
+				<code>bind:sort</code> holds <code>{'{ key, direction }'}</code>. Table never reorders rows: the
+				page sorts them, then pages them, so paging and sorting on a server work the same way. Below
+				600px a sort select replaces the header buttons.
+			</li>
+			<li>
+				<strong>Muted rows.</strong> <code>muted</code> takes a function from a row to a boolean. A muted
+				row shows in <code>--muted</code>, with everything in it that draws in <code>--text</code>: a
+				Chip, a Status label, a link. It is for lower-ranked rows, not for disabled ones. Status marks keep
+				their hue.
+			</li>
+			<li>
+				<strong>Live marks.</strong> <code>markLive</code> on a column pulses the mark of the rows it
+				answers <code>true</code> for, as Status <code>live</code> does. It holds still under reduced
+				motion and inside <code>&lt;Motion paused&gt;</code>.
+			</li>
+			<li>
+				<strong>Wide.</strong> <code>wide</code> makes a data grid: values keep their width, the table
+				scrolls sideways inside its own group named by <code>label</code> with the first column fixed,
+				and it scrolls on phones too instead of stacking.
+			</li>
+			<li>
+				<strong>Details.</strong> The <code>detail</code> snippet gives each row an expand button and
+				content under it, such as a nested table. <code>bind:expanded</code> holds the keys of the open
+				rows.
+			</li>
+			<li>
+				<strong>Arrivals.</strong> <code>arrivals</code> fades a row that joins after the first render
+				in where it lands, and fades a row that goes out in place. A function decides each change, so a
+				filter or a new page can cut.
+			</li>
+			<li>
+				<strong>Descriptions.</strong> <code>description</code> on a column puts a button after its label
+				that shows what the column means.
+			</li>
+			<li>
+				<code>variant="ruled"</code> adds 1px dividers for long dense tables. The default,
+				<code>plain</code>, has none.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-table</code>.</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="labels">
 		<h2 id="labels" class="hp-section-title">Labels</h2>
 		<LabelsTable
@@ -941,10 +949,6 @@ function arrivals() {
 	code,
 	kbd {
 		font-size: 0.875em;
-	}
-	pre {
-		margin: 0;
-		overflow-x: auto;
 	}
 
 	.notes {

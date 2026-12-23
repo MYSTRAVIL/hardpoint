@@ -4,6 +4,9 @@
 	import MenuItem from '#lib/components/MenuItem.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import { Motion } from '#lib/motion/index.js';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const variants: { variant: ButtonVariant; note: string; icon: string; name: string }[] = [
 		{ variant: 'primary', note: 'Solid titanium block. The view’s one group of solid blocks.', icon: 'add', name: 'Add' },
@@ -27,6 +30,9 @@
 	const reportPages = ['Weekly', 'Monthly', 'Yearly'];
 	let page = $state<string>('Overview');
 
+	// The toggle demo.
+	let pressed = $state(true);
+
 	// The attention demo's own pause control: a visible Switch that sets <Motion paused>.
 	let paused = $state(false);
 
@@ -49,6 +55,8 @@
 		<code>&lt;button&gt;</code> otherwise. It is 36px high on a fine pointer and 44px on a coarse one, and
 		the visible box is the hit area. Press <kbd>Tab</kbd> to see the focus contour.
 	</p>
+
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="usage">
 		<h2 id="usage" class="hp-section-title">Usage</h2>
@@ -83,6 +91,11 @@
 				button as the current page. It takes the look of a selected tab facing the content: the
 				selected tint and a 3px titanium edge on its bottom side. Hover and press keep their tints and
 				the edge stays. A primary button takes no current look. See <a href="#current">Current page</a>.
+			</li>
+			<li>
+				<code>aria-pressed</code> makes a secondary or tertiary button a toggle: while it is
+				<code>true</code> the button has the selected tint and a titanium edge on every side. The label stays
+				the same in both states. See <a href="#toggle">Toggle</a>.
 			</li>
 			<li>
 				<code>attention</code> marks the one button something is waiting on, such as an update that is
@@ -216,6 +229,18 @@
 			{#each pageActions as label (label)}
 				<Button class="group-item" variant="primary" opens href="#demo">{label}</Button>
 			{/each}
+		</div>
+	</section>
+
+	<section aria-labelledby="toggle">
+		<h2 id="toggle" class="hp-section-title">Toggle</h2>
+		<p class="lede">
+			A button that turns something on and off in place, such as a wider scope for a list. For a setting that
+			is saved, use a <a href="/components/switch">Switch</a>.
+		</p>
+		<div class="group">
+			<Button aria-pressed={pressed} onclick={() => (pressed = !pressed)}>All projects</Button>
+			<Button variant="tertiary" aria-pressed={pressed} onclick={() => (pressed = !pressed)}>Show archived</Button>
 		</div>
 	</section>
 

@@ -1,5 +1,24 @@
 <script lang="ts">
+	import TextField from '#lib/components/TextField.svelte';
 	import { groups } from './pages';
+
+	let query = $state('');
+
+	// Title and description, ignoring case. A group with no match is dropped
+	// so the page never shows a heading over nothing.
+	const shown = $derived.by(() => {
+		const q = query.trim().toLowerCase();
+		if (!q) return groups;
+		return groups
+			.map((g) => ({
+				label: g.label,
+				items: g.items.filter((s) => s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
+			}))
+			.filter((g) => g.items.length > 0);
+	});
+
+	// A label may hold spaces, which an id cannot.
+	const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 </script>
 
 <svelte:head>
@@ -16,9 +35,16 @@
 		on this site sets it.
 	</p>
 
-	{#each groups as g (g.label)}
-		<section aria-labelledby="group-{g.label}">
-			<h2 class="hp-label group" id="group-{g.label}">{g.label}</h2>
+	<div class="search">
+		<TextField type="search" label="Search the index" bind:value={query} />
+	</div>
+
+	<!-- Always in the page, so a screen reader hears the text appear. -->
+	<p class="none" role="status">{shown.length === 0 ? 'No match' : ''}</p>
+
+	{#each shown as g (g.label)}
+		<section aria-labelledby="group-{slug(g.label)}">
+			<h2 class="hp-label group" id="group-{slug(g.label)}">{g.label}</h2>
 			<ul class="sections">
 				{#each g.items as s (s.href)}
 					<li>
@@ -37,6 +63,19 @@
 	.intro {
 		max-width: var(--measure);
 		color: var(--muted);
+	}
+
+	.search {
+		max-width: var(--measure);
+		margin-top: var(--space-6);
+	}
+
+	.none {
+		margin-top: var(--space-6);
+		color: var(--muted);
+	}
+	.none:empty {
+		margin: 0;
 	}
 
 	.group {

@@ -2,6 +2,10 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import Pagination from '#lib/components/Pagination.svelte';
+	import Code from '../../Code.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// The caption names where the page sits, so it stays true as the steps move it.
 	function position(page: number, pages: number) {
@@ -44,36 +48,7 @@
 		count: see <a href="/components/table">Table</a>.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Pages.</strong> <code>count</code> is the number of items and <code>perPage</code> the
-				items on one page. With the default <code>perPage</code> of 1, <code>count</code> is the number of
-				pages. <code>bind:page</code> holds the current page, from 1.
-			</li>
-			<li>
-				<strong>Steps.</strong> The two steps are the list view’s one group of solid blocks: 24px on a
-				mouse and 44px on touch, 8px apart. A step at an end disables itself and drops to the band grey.
-				Arrow keys move focus between the steps.
-			</li>
-			<li>
-				<strong>The figure.</strong> Geist Mono with tabular figures. It changes in place, without
-				animation, and a screen reader reads the new page.
-			</li>
-			<li>
-				<strong>Fewer items.</strong> When <code>count</code> shrinks so the current page is past the last
-				one, for example after a filter, the page moves back to the last page.
-			</li>
-			<li>
-				<strong>Labels.</strong> <code>label</code> names the navigation landmark (Pages).
-				<code>pageLabel</code> is the caps label before the figure (Page). <code>previousLabel</code> and
-				<code>nextLabel</code> name the steps, which have no visible text. Give each pagination its own
-				<code>label</code> when a view has two.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-pagination</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="positions">
 		<h2 id="positions" class="hp-section-title">First, middle and last page</h2>
@@ -136,13 +111,47 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Pages.</strong> <code>count</code> is the number of items and <code>perPage</code> the
+				items on one page. With the default <code>perPage</code> of 1, <code>count</code> is the number of
+				pages. <code>bind:page</code> holds the current page, from 1.
+			</li>
+			<li>
+				<strong>Steps.</strong> The two steps are the list view’s one group of solid blocks: 24px on a
+				mouse and 44px on touch, 8px apart. A step at an end disables itself and drops to the band grey.
+				Arrow keys move focus between the steps.
+			</li>
+			<li>
+				<strong>The figure.</strong> Geist Mono with tabular figures. It changes in place, without
+				animation, and a screen reader reads the new page.
+			</li>
+			<li>
+				<strong>Fewer items.</strong> When <code>count</code> shrinks so the current page is past the last
+				one, for example after a filter, the page moves back to the last page.
+			</li>
+			<li>
+				<strong>Labels.</strong> <code>label</code> names the navigation landmark (Pages).
+				<code>pageLabel</code> is the caps label before the figure (Page). <code>previousLabel</code> and
+				<code>nextLabel</code> name the steps, which have no visible text. Give each pagination its own
+				<code>label</code> when a view has two.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-pagination</code>.</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="labels">
 		<h2 id="labels" class="hp-section-title">Labels</h2>
 		<p class="lede">
 			An activity feed, newest first. The visible parts stay the same; the landmark and the steps get
 			names that fit the list.
 		</p>
-		<pre><code>{`<Pagination label="Activity pages" previousLabel="Newer activity" nextLabel="Older activity" … />`}</code></pre>
+		<Code
+			code={`<Pagination label="Activity pages" previousLabel="Newer activity" nextLabel="Older activity" … />`}
+			lang="svelte"
+		/>
 		<div class="pager-demo labelled">
 			<Pagination
 				bind:page={activity}
@@ -180,10 +189,6 @@
 
 	code {
 		font-size: 0.875em;
-	}
-	pre {
-		margin: 0;
-		overflow-x: auto;
 	}
 
 	.notes {

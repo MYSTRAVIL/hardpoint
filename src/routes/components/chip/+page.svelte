@@ -3,6 +3,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Chip, { type ChipCategory } from '#lib/components/Chip.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Documents and the labels people gave them: values, so they stay as written.
 	const documents = [
@@ -95,51 +98,7 @@
 		defines, solid and in caps.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Value.</strong> <code>label</code> is required and shows as written. Chips are data, so a
-				table row or a filter bar can hold many: they never count as the view's one group of solid
-				blocks.
-			</li>
-			<li>
-				<strong>Link or action.</strong> <code>href</code> makes the chip a link, with the hover, press and
-				focus of an outlined button. Without <code>href</code>, <code>onclick</code> makes it a button with the
-				same states, for an action such as applying a saved view. Other attributes and handlers go to the
-				link, the button, or the text of a display chip; <code>class</code> goes to the root.
-			</li>
-			<li>
-				<strong>Count.</strong> <code>count</code> adds a number after the value in the muted ink, with
-				tabular figures. A screen reader hears it after the value.
-			</li>
-			<li>
-				<strong>Tentative.</strong> <code>tentative</code> dashes the edge and adds hidden words after the
-				value (<code>tentativeLabel</code>, default <code>tentative</code>), so the line is never the only
-				cue.
-			</li>
-			<li>
-				<strong>Category.</strong> <code>category</code> (1 to 5) draws a 3px edge on the start side in
-				<code>--category-1</code> to <code>--category-5</code>. Data only, never a status: the colour
-				repeats a category the page names in a legend or a label.
-			</li>
-			<li>
-				<strong>Remove.</strong> <code>onremove</code> adds a remove button after the text, named
-				<code>Remove</code> and the value unless <code>removeLabel</code> says otherwise. It is never inside
-				a link. The app removes the chip. When the removed chip held focus, focus moves to the next chip in
-				the same list, or the previous one; after the last chip, the page decides.
-			</li>
-			<li>
-				<strong>Rows.</strong> Put chips in a <code>ul</code> with <code>flex-wrap</code> and an 8px gap.
-				Chips move to the next line whole. A link or a remove button keeps its 44px target on touch inside
-				the chip's own margin, so the row needs no extra space.
-			</li>
-			<li>
-				<strong>Width.</strong> A chip is never wider than its container; a longer value wraps inside it,
-				never cut. To cap chips lower, cap their container, such as each list item.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="values">
 		<h2 id="values" class="hp-section-title">Values in rows</h2>
@@ -296,6 +255,52 @@
 			{#each allLong as value (value)}
 				<li><Chip label={value} /></li>
 			{/each}
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Value.</strong> <code>label</code> is required and shows as written. Chips are data, so a
+				table row or a filter bar can hold many: they never count as the view's one group of solid
+				blocks.
+			</li>
+			<li>
+				<strong>Link or action.</strong> <code>href</code> makes the chip a link, with the hover, press and
+				focus of an outlined button. Without <code>href</code>, <code>onclick</code> makes it a button with the
+				same states, for an action such as applying a saved view. Other attributes and handlers go to the
+				link, the button, or the text of a display chip; <code>class</code> goes to the root.
+			</li>
+			<li>
+				<strong>Count.</strong> <code>count</code> adds a number after the value in the muted ink, with
+				tabular figures. A screen reader hears it after the value.
+			</li>
+			<li>
+				<strong>Tentative.</strong> <code>tentative</code> dashes the edge and adds hidden words after the
+				value (<code>tentativeLabel</code>, default <code>tentative</code>), so the line is never the only
+				cue.
+			</li>
+			<li>
+				<strong>Category.</strong> <code>category</code> (1 to 5) draws a 3px edge on the start side in
+				<code>--category-1</code> to <code>--category-5</code>. Data only, never a status: the colour
+				repeats a category the page names in a legend or a label.
+			</li>
+			<li>
+				<strong>Remove.</strong> <code>onremove</code> adds a remove button after the text, named
+				<code>Remove</code> and the value unless <code>removeLabel</code> says otherwise. It is never inside
+				a link. The app removes the chip. When the removed chip held focus, focus moves to the next chip in
+				the same list, or the previous one; after the last chip, the page decides.
+			</li>
+			<li>
+				<strong>Rows.</strong> Put chips in a <code>ul</code> with <code>flex-wrap</code> and an 8px gap.
+				Chips move to the next line whole. A link or a remove button keeps its 44px target on touch inside
+				the chip's own margin, so the row needs no extra space.
+			</li>
+			<li>
+				<strong>Width.</strong> A chip is never wider than its container; a longer value wraps inside it,
+				never cut. To cap chips lower, cap their container, such as each list item.
+			</li>
 		</ul>
 	</section>
 

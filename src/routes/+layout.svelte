@@ -83,9 +83,9 @@
 		{#if around && (around.prev || around.next)}
 			<div class="foot"><PageLinks pathname={page.url.pathname} /></div>
 		{/if}
-		<div class="theme">
+		<section class="theme" aria-label="Appearance">
 			<ThemeSelect labelBeside />
-		</div>
+		</section>
 	</div>
 {/if}
 

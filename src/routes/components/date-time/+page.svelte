@@ -9,6 +9,10 @@
 	type DateTimePreference,
 		type DateTimeShape
 	} from '#lib/datetime.js';
+	import Code from '../../Code.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const shapes: DateTimeShape[] = ['time', 'datetime', 'date', 'full'];
 
@@ -49,6 +53,53 @@
 		no component and no store: the function takes a value and a preference and returns a string.
 	</p>
 
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
+
+	<section aria-labelledby="demo">
+		<h2 id="demo" class="hp-section-title">Try it</h2>
+		<p class="lede">
+			Pick a preference. Each list shows the four shapes for one sample moment, measured against the
+			real time now. Last year’s sample shows its year in <code>datetime</code> and <code>date</code>; the other two
+			samples show it only in <code>full</code> and in every dated shape of <code>iso</code>.
+		</p>
+		<div class="field">
+			<NativeSelect label="Date and time" items={dateTimePreferences} bind:value={preference} {hint} />
+		</div>
+		<div class="samples">
+			{#each samples as sample (sample.name)}
+				<div class="sample">
+					<Tag as="h3">{sample.name}</Tag>
+					<KeyValueList items={rows(sample.value, preference)} keyWidth="7rem" />
+				</div>
+			{/each}
+		</div>
+	</section>
+
+	<section aria-labelledby="setting">
+		<h2 id="setting" class="hp-section-title">As an app setting</h2>
+		<p class="lede">
+			Build the choice from <code>dateTimePreferences</code>, store it, check it when you read it back,
+			and pass <code>preference</code> wherever the app shows an absolute time.
+		</p>
+		<Code
+			code={`import { isDateTimePreference } from '@mystravil/hardpoint';
+
+// The stored string may be old or edited, so check it.
+let preference = $state(
+  isDateTimePreference(localStorage.dateTime) ? localStorage.dateTime : 'system'
+);
+$effect(() => {
+  localStorage.dateTime = preference;
+});`}
+			lang="ts"
+		/>
+		<p class="lede">
+			Each choice can show its own example as a hint, for instance in a hint line or beside a radio:
+			<code>{`formatDateTime(new Date(), { preference: value, shape: 'datetime' })`}</code>. The select
+			above does this for the chosen preference.
+		</p>
+	</section>
+
 	<section aria-labelledby="usage">
 		<h2 id="usage" class="hp-section-title">Usage</h2>
 		<ul class="notes">
@@ -88,50 +139,6 @@
 			</li>
 		</ul>
 	</section>
-
-	<section aria-labelledby="demo">
-		<h2 id="demo" class="hp-section-title">Try it</h2>
-		<p class="lede">
-			Pick a preference. Each list shows the four shapes for one sample moment, measured against the
-			real time now. Last year’s sample shows its year in <code>datetime</code> and <code>date</code>; the other two
-			samples show it only in <code>full</code> and in every dated shape of <code>iso</code>.
-		</p>
-		<div class="field">
-			<NativeSelect label="Date and time" items={dateTimePreferences} bind:value={preference} {hint} />
-		</div>
-		<div class="samples">
-			{#each samples as sample (sample.name)}
-				<div class="sample">
-					<Tag as="h3">{sample.name}</Tag>
-					<KeyValueList items={rows(sample.value, preference)} keyWidth="7rem" />
-				</div>
-			{/each}
-		</div>
-	</section>
-
-	<section aria-labelledby="setting">
-		<h2 id="setting" class="hp-section-title">As an app setting</h2>
-		<p class="lede">
-			Build the choice from <code>dateTimePreferences</code>, store it, check it when you read it back,
-			and pass <code>preference</code> wherever the app shows an absolute time.
-		</p>
-		<pre><code>{`import { NativeSelect, dateTimePreferences, formatDateTime, isDateTimePreference } from '@mystravil/hardpoint';
-
-// The stored string may be old or edited, so check it.
-let preference = $state(
-  isDateTimePreference(localStorage.dateTime) ? localStorage.dateTime : 'system'
-);
-$effect(() => { localStorage.dateTime = preference; });
-
-<NativeSelect label="Date and time" items={dateTimePreferences} bind:value={preference} />
-
-<time>{formatDateTime(message.at, { preference, shape: 'datetime' })}</time>`}</code></pre>
-		<p class="lede">
-			Each choice can show its own example as a hint, for instance in a hint line or beside a radio:
-			<code>{`formatDateTime(new Date(), { preference: value, shape: 'datetime' })`}</code>. The select
-			above does this for the chosen preference.
-		</p>
-	</section>
 </main>
 
 <style>
@@ -150,11 +157,6 @@ $effect(() => { localStorage.dateTime = preference; });
 
 	code {
 		font-size: 0.875em;
-	}
-
-	pre {
-		margin: 0 0 var(--space-5);
-		overflow-x: auto;
 	}
 
 	.notes {

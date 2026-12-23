@@ -58,6 +58,12 @@
 		 */
 		labelBeside?: ComboboxLabelBeside;
 		/**
+		 * Hides the label from sight; it stays the field's accessible name and
+		 * the sheet's title. For a field whose purpose its place makes plain. It
+		 * overrides `labelBeside`.
+		 */
+		labelHidden?: boolean;
+		/**
 		 * Replaces the default filter: the label or the group contains the text,
 		 * ignoring case and accents.
 		 */
@@ -120,6 +126,7 @@
 		disabled = false,
 		name,
 		labelBeside = false,
+		labelHidden = false,
 		filter,
 		emptyText = 'No matches',
 		closeLabel = 'Close',
@@ -391,7 +398,7 @@
 	data-placeholder={chosen || waiting ? undefined : ''}
 	data-pending={waiting ? '' : undefined}
 	data-invalid={error ? '' : undefined}
-	data-label-beside={labelBeside === true ? 'always' : labelBeside || undefined}
+	data-label-beside={labelHidden ? undefined : labelBeside === true ? 'always' : labelBeside || undefined}
 	onkeydowncapture={(e) => {
 		keyboard = true;
 		// Chrome on Windows reports AltGr as Ctrl+Alt; AltGr types a character.
@@ -402,7 +409,7 @@
 		shortcut = false;
 	}}
 >
-	<label class="hp-combobox-label hp-label" id={labelId} for={id}>{label}</label>
+	<label class={['hp-combobox-label', 'hp-label', labelHidden && 'hp-visually-hidden']} id={labelId} for={id}>{label}</label>
 
 	<BitsCombobox.Root
 		type="single"

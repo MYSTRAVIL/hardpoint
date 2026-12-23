@@ -4,6 +4,9 @@
 	import NativeSelect from '#lib/components/NativeSelect.svelte';
 	import Stat from '#lib/components/Stat.svelte';
 	import Status from '#lib/components/Status.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// ---- Tick on change ----------------------------------------------------
 
@@ -93,55 +96,7 @@
 		of several stats uses the standard size.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label and value.</strong> <code>label</code> is a fixed caps string the app defines.
-				A string <code>value</code> is shown as given: format it in the app (grouping, decimals,
-				<code>%</code>). It renders a <code>&lt;dl&gt;</code>.
-			</li>
-			<li>
-				<strong>Number values.</strong> A number <code>value</code> is shown through
-				<code>format</code>, a function from the number to its text, such as
-				<code>(n) =&gt; n.toLocaleString('en-US')</code>. Without <code>format</code> it shows as
-				<code>String(value)</code> writes it. A number ticks when it changes; see
-				<a href="#tick">Tick on change</a>.
-			</li>
-			<li>
-				<strong>Unit.</strong> <code>unit</code> follows the value, smaller and in the muted ink. A
-				symbol that belongs to the number, such as <code>%</code>, stays in the value.
-			</li>
-			<li>
-				<strong>Delta.</strong> <code>delta</code> is the change, in the muted ink. A number gets its sign
-				(<code>+4</code>, <code>−3</code>, <code>0</code>); a string is shown as written.
-				<code>deltaNote</code> says what it compares with.
-			</li>
-			<li>
-				<strong>Tone.</strong> <code>tone</code> colours the delta in a status hue: <code>ok</code> for
-				good, <code>warn</code> for needs attention, <code>danger</code> for bad. Without it the delta
-				stays muted. The label or note says the same in words.
-			</li>
-			<li>
-				<strong>A value as markup.</strong> <code>children</code> is a snippet that fills the
-				value’s place when there is no <code>value</code>. The types take one of the two, never both
-				and never neither. The snippet takes the value’s type role, the standard or the display size,
-				and it never ticks; <code>unit</code> and <code>delta</code> work as with a
-				<code>value</code>. See <a href="#markup">A value as markup</a>.
-			</li>
-			<li>
-				<strong>Size.</strong> <code>standard</code> (default) is the page-title size, 24px and 20px on
-				phones. <code>display</code> clamps from 32px on phones to 56px from 1200px; use it once per view.
-			</li>
-			<li>
-				<strong>Pending.</strong> <code>pending</code> is true while the value is not known yet. A
-				<code>text</code> skeleton in the value’s type takes the value’s place, and a shorter one takes
-				the delta’s, so nothing moves when they arrive. The value is never shown while it is pending,
-				and nothing says “none” or <code>0</code>. See <a href="#pending">Pending</a>.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the <code>&lt;dl&gt;</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="row">
 		<h2 id="row" class="hp-section-title">A row of stats</h2>
@@ -328,6 +283,56 @@
 			<Stat label="Bytes uploaded" value="1,204,587,331,904" />
 			<Stat label="Bytes uploaded" value="1.2" unit="TB" />
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label and value.</strong> <code>label</code> is a fixed caps string the app defines.
+				A string <code>value</code> is shown as given: format it in the app (grouping, decimals,
+				<code>%</code>). It renders a <code>&lt;dl&gt;</code>.
+			</li>
+			<li>
+				<strong>Number values.</strong> A number <code>value</code> is shown through
+				<code>format</code>, a function from the number to its text, such as
+				<code>(n) =&gt; n.toLocaleString('en-US')</code>. Without <code>format</code> it shows as
+				<code>String(value)</code> writes it. A number ticks when it changes; see
+				<a href="#tick">Tick on change</a>.
+			</li>
+			<li>
+				<strong>Unit.</strong> <code>unit</code> follows the value, smaller and in the muted ink. A
+				symbol that belongs to the number, such as <code>%</code>, stays in the value.
+			</li>
+			<li>
+				<strong>Delta.</strong> <code>delta</code> is the change, in the muted ink. A number gets its sign
+				(<code>+4</code>, <code>−3</code>, <code>0</code>); a string is shown as written.
+				<code>deltaNote</code> says what it compares with.
+			</li>
+			<li>
+				<strong>Tone.</strong> <code>tone</code> colours the delta in a status hue: <code>ok</code> for
+				good, <code>warn</code> for needs attention, <code>danger</code> for bad. Without it the delta
+				stays muted. The label or note says the same in words.
+			</li>
+			<li>
+				<strong>A value as markup.</strong> <code>children</code> is a snippet that fills the
+				value’s place when there is no <code>value</code>. The types take one of the two, never both
+				and never neither. The snippet takes the value’s type role, the standard or the display size,
+				and it never ticks; <code>unit</code> and <code>delta</code> work as with a
+				<code>value</code>. See <a href="#markup">A value as markup</a>.
+			</li>
+			<li>
+				<strong>Size.</strong> <code>standard</code> (default) is the page-title size, 24px and 20px on
+				phones. <code>display</code> clamps from 32px on phones to 56px from 1200px; use it once per view.
+			</li>
+			<li>
+				<strong>Pending.</strong> <code>pending</code> is true while the value is not known yet. A
+				<code>text</code> skeleton in the value’s type takes the value’s place, and a shorter one takes
+				the delta’s, so nothing moves when they arrive. The value is never shown while it is pending,
+				and nothing says “none” or <code>0</code>. See <a href="#pending">Pending</a>.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the <code>&lt;dl&gt;</code>.</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

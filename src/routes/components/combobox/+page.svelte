@@ -3,6 +3,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import Combobox, { type ComboboxItem } from '#lib/components/Combobox.svelte';
 	import NativeSelect, { type NativeSelectItem } from '#lib/components/NativeSelect.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const projects: ComboboxItem[] = [
 		{ value: 'accessibility-review', label: 'Accessibility review' },
@@ -178,83 +181,7 @@
 		fills the space above it. The value always comes from the list.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Use <code>Combobox</code> when people search the list by name.</strong> Projects, people,
-				files and time zones are long enough that typing beats scrolling. A short list of rich options
-				where typing does not help belongs in <code>Select</code>; a short fixed list belongs in
-				<code>NativeSelect</code>, so phones keep their own picker.
-			</li>
-			<li>
-				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. A
-				placeholder never stands in for it; it fills the empty field and the sheet’s search input.
-			</li>
-			<li>
-				On phones the sheet opens with an empty search input, so it carries a placeholder: your
-				<code>placeholder</code> when you set one, otherwise <code>searchPlaceholder</code>, <code>Search</code>
-				by default. Set it in the app’s language. The input stays 16px.
-			</li>
-			<li>
-				A screen reader hears <code>emptyText</code> from a status region that exists as long as the field does. The
-				text appears in it only while the list is open and shows no option. The visible line is hidden from screen
-				readers, so it is not read twice.
-			</li>
-			<li>
-				Typing filters the list. By default an option matches when its label or its group contains the
-				text, ignoring case and accents. <code>filter</code> replaces that test; it gets the whole item, so
-				it can match a value or an id too. Options appear and drop out at once: nothing animates while the
-				list filters.
-			</li>
-			<li>
-				<code>group</code> puts an option under a heading with that name, as written. Options without a
-				group come first; then each group, in the order its first option appears, with its options in
-				their order. Each group is a <code>role="group"</code> named by its heading. The heading is not an
-				option: the keys skip it. A group with no matching option drops its heading.
-			</li>
-			<li>
-				Groups do not fold or expand. A listbox has no groups that open and close; a list that does is a
-				tree, a different control.
-			</li>
-			<li>
-				The value only comes from the list; typed text never becomes the value. Closing the list
-				without choosing puts the chosen label back in the field.
-			</li>
-			<li>
-				The chosen option has a 3px titanium edge and the selected tint. The highlighted option gets the
-				hover tint; when keys moved the highlight, it also draws the focus contour, because focus stays
-				in the field.
-			</li>
-			<li>
-				Keys: typing or <kbd>↓</kbd> opens. <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Page Up</kbd> and
-				<kbd>Page Down</kbd> move the highlight; <kbd>Home</kbd> and <kbd>End</kbd> move the text cursor.
-				<kbd>Enter</kbd> chooses, <kbd>Escape</kbd> or <kbd>Tab</kbd> closes. Pressing the chevron end of
-				the field while the list is open closes it. A key that opens the list selects the field’s text, so
-				typing replaces it, except a shortcut with <kbd>Ctrl</kbd> or <kbd>⌘</kbd>: <kbd>Ctrl</kbd>
-				<kbd>C</kbd> copies what is selected. On phones the sheet’s search input takes the keys.
-			</li>
-			<li>
-				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen label, are not
-				known yet, such as options that arrive from a server. The field then shows neither the placeholder nor a
-				label, because either could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it
-				shows <code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
-				(<code>--skeleton-hold</code>), so it never flashes. The text input is read-only, and nothing opens the
-				list. The field keeps focus and its place in the tab order, with <code>aria-busy</code> and
-				<code>aria-disabled</code>. When the wait ends, the label shows at once. The value stays and still submits
-				with a form.
-			</li>
-			<li>
-				A combobox that was never opened mounts only its field, so a view can hold many. The list mounts on
-				the first open and stays mounted after it; the first key typed opens it and filters as usual.
-			</li>
-			<li>
-				<code>name</code> submits the value with a form. Extra attributes, event handlers and
-				<code>ref</code> go to the field control: the text input from 600px, the button below it.
-				<code>class</code> goes to the root.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="basic">
 		<h2 id="basic" class="hp-section-title">Basics</h2>
@@ -458,6 +385,85 @@
 				{#if submitted}submitted: <code>{submitted}</code>{:else}Nothing submitted yet.{/if}
 			</p>
 		</form>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Use <code>Combobox</code> when people search the list by name.</strong> Projects, people,
+				files and time zones are long enough that typing beats scrolling. A short list of rich options
+				where typing does not help belongs in <code>Select</code>; a short fixed list belongs in
+				<code>NativeSelect</code>, so phones keep their own picker.
+			</li>
+			<li>
+				<code>label</code> is required: it is the caps field label and, on phones, the sheet’s title. A
+				placeholder never stands in for it; it fills the empty field and the sheet’s search input.
+				<code>labelHidden</code> hides the label from sight; it stays the accessible name and the sheet’s title.
+			</li>
+			<li>
+				On phones the sheet opens with an empty search input, so it carries a placeholder: your
+				<code>placeholder</code> when you set one, otherwise <code>searchPlaceholder</code>, <code>Search</code>
+				by default. Set it in the app’s language. The input stays 16px.
+			</li>
+			<li>
+				A screen reader hears <code>emptyText</code> from a status region that exists as long as the field does. The
+				text appears in it only while the list is open and shows no option. The visible line is hidden from screen
+				readers, so it is not read twice.
+			</li>
+			<li>
+				Typing filters the list. By default an option matches when its label or its group contains the
+				text, ignoring case and accents. <code>filter</code> replaces that test; it gets the whole item, so
+				it can match a value or an id too. Options appear and drop out at once: nothing animates while the
+				list filters.
+			</li>
+			<li>
+				<code>group</code> puts an option under a heading with that name, as written. Options without a
+				group come first; then each group, in the order its first option appears, with its options in
+				their order. Each group is a <code>role="group"</code> named by its heading. The heading is not an
+				option: the keys skip it. A group with no matching option drops its heading.
+			</li>
+			<li>
+				Groups do not fold or expand. A listbox has no groups that open and close; a list that does is a
+				tree, a different control.
+			</li>
+			<li>
+				The value only comes from the list; typed text never becomes the value. Closing the list
+				without choosing puts the chosen label back in the field.
+			</li>
+			<li>
+				The chosen option has a 3px titanium edge and the selected tint. The highlighted option gets the
+				hover tint; when keys moved the highlight, it also draws the focus contour, because focus stays
+				in the field.
+			</li>
+			<li>
+				Keys: typing or <kbd>↓</kbd> opens. <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Page Up</kbd> and
+				<kbd>Page Down</kbd> move the highlight; <kbd>Home</kbd> and <kbd>End</kbd> move the text cursor.
+				<kbd>Enter</kbd> chooses, <kbd>Escape</kbd> or <kbd>Tab</kbd> closes. Pressing the chevron end of
+				the field while the list is open closes it. A key that opens the list selects the field’s text, so
+				typing replaces it, except a shortcut with <kbd>Ctrl</kbd> or <kbd>⌘</kbd>: <kbd>Ctrl</kbd>
+				<kbd>C</kbd> copies what is selected. On phones the sheet’s search input takes the keys.
+			</li>
+			<li>
+				<strong>Pending.</strong> Set <code>pending</code> while the options, and so the chosen label, are not
+				known yet, such as options that arrive from a server. The field then shows neither the placeholder nor a
+				label, because either could be wrong. It stays blank, and after 300ms (<code>--skeleton-delay</code>) it
+				shows <code>pendingText</code> in the muted ink. Once shown, that text stays at least 400ms
+				(<code>--skeleton-hold</code>), so it never flashes. The text input is read-only, and nothing opens the
+				list. The field keeps focus and its place in the tab order, with <code>aria-busy</code> and
+				<code>aria-disabled</code>. When the wait ends, the label shows at once. The value stays and still submits
+				with a form.
+			</li>
+			<li>
+				A combobox that was never opened mounts only its field, so a view can hold many. The list mounts on
+				the first open and stays mounted after it; the first key typed opens it and filters as usual.
+			</li>
+			<li>
+				<code>name</code> submits the value with a form. Extra attributes, event handlers and
+				<code>ref</code> go to the field control: the text input from 600px, the button below it.
+				<code>class</code> goes to the root.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

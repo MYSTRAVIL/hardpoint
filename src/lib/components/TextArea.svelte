@@ -3,8 +3,16 @@
 
 	/** Attributes and handlers not listed here go to the `<textarea>`. */
 	export type TextAreaProps = Omit<HTMLTextareaAttributes, 'value' | 'children' | 'rows'> & {
-		/** The caps field label above the well. Required: a placeholder is never the only label. */
+		/**
+		 * The caps field label above the well. Required, also with
+		 * `labelHidden`: a placeholder is never the only label.
+		 */
 		label: string;
+		/**
+		 * Hides the label from sight; it stays the field's accessible name. For
+		 * a field whose purpose its place makes plain.
+		 */
+		labelHidden?: boolean;
 		/** The text. Bindable. */
 		value?: string;
 		/** Guidance under the well in `--muted`, linked by `aria-describedby`. */
@@ -36,6 +44,7 @@
 
 	let {
 		label,
+		labelHidden = false,
 		value = $bindable(''),
 		hint,
 		error,
@@ -143,7 +152,7 @@
 >
 	<Label.Root for={id}>
 		{#snippet child({ props })}
-			<label {...props} class="hp-label">{label}</label>
+			<label {...props} class={['hp-label', labelHidden && 'hp-visually-hidden']}>{label}</label>
 		{/snippet}
 	</Label.Root>
 	<textarea

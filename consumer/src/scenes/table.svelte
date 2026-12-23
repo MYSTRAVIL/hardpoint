@@ -126,6 +126,10 @@
 		sortLabel="Order"
 		aboutColumnsLabel="Field notes"
 	>
+		<!-- Each cell names itself, so the driver can count how often it renders. -->
+		{#snippet cell({ row, column, value })}
+			<span data-cell="{row.id} {column.key}">{value}</span>
+		{/snippet}
 		{#snippet detail({ row })}
 			<p>Stored at {row.location}</p>
 		{/snippet}

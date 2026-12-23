@@ -50,7 +50,9 @@ const TYPE = '(?<![\\w$])[A-Z][\\w$]*';
 /** The key a config line starts with: `name:`, `- name:`, `name =`. It looks
  *  back only from a key's character, never from every space. */
 const CONFIG_KEY = '(?=[\\w.-])(?<=^[ \\t]*(?:- )?)[\\w.-]+(?=[ \\t]*(?:=|:(?:\\s|$)))';
-const VARIABLE = '\\$(?:\\{[^}\\n]*\\}|\\w+|[#?@*!$])';
+/** The braces are capped: each `${` without its `}` would read on to the end of its line. */
+const BRACED = '\\{[^}\\n]{0,200}\\}';
+const VARIABLE = `\\$(?:${BRACED}|\\w+|[#?@*!$])`;
 
 /** One kind and the pattern that finds it. Patterns hold no capturing group. */
 type Rule = readonly [CodeMark, string];
@@ -128,7 +130,7 @@ const SHELL: Family = {
 	names: 'none'
 };
 /** `$name`, and `$env:NAME`. */
-const POWERSHELL_VARIABLE = '\\$(?:\\{[^}\\n]*\\}|\\w+(?::\\w+)?)';
+const POWERSHELL_VARIABLE = `\\$(?:${BRACED}|\\w+(?::\\w+)?)`;
 const POWERSHELL: Family = {
 	comment: `<#[^]*?(?:#>|${END})|${HASH}`,
 	string: QUOTED,

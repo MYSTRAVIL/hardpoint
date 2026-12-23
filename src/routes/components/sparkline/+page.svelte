@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Sparkline, { type SparklineColor, type SparklineTone } from '#lib/components/Sparkline.svelte';
 	import Stat from '#lib/components/Stat.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Fixed formulas, so the server and the browser draw the same lines.
 	const series = (length: number, f: (i: number) => number) =>
@@ -47,45 +50,7 @@
 		matter, show them beside it or use a <a href="/components/bar-chart">Bar chart</a>.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Readings.</strong> <code>values</code> holds the readings, oldest first and evenly spaced.
-				<code>null</code> is a missing reading: it keeps its place and the line joins across it. Two
-				readings draw a line; one draws the end square alone.
-			</li>
-			<li>
-				<strong>Name.</strong> The sparkline is an image. <code>label</code> says what it shows and the
-				last reading follows it, as in “Active users: 1,240”. <code>format</code> writes that reading, and
-				<code>valueText</code> replaces it with words of the app’s own. The label is not shown, so put the
-				same words on screen beside it.
-			</li>
-			<li>
-				<strong>Scale.</strong> The line runs from its lowest reading to its highest. <code>min</code> and
-				<code>max</code> widen that, for a line that should start from zero or several lines on one
-				scale.
-			</li>
-			<li>
-				<strong>Colour.</strong> Titanium by default. <code>color</code> takes the muted ink or a data
-				category, which needs a label or a legend that names it. <code>tone</code> takes a status hue,
-				only where the line means that status.
-			</li>
-			<li>
-				<strong>Size.</strong> 96 by 24px, inline on the text’s middle. Set <code>--sparkline-width</code>
-				and <code>--sparkline-height</code> in the app’s class for another size, up to the full width. The
-				line keeps its 2px at every size and the end square stays a 6px square.
-			</li>
-			<li>
-				<strong>Semantics.</strong> The root is a <code>span</code> with <code>role="img"</code> and the
-				name above; the drawing is hidden from assistive technology. It carries <code>data-color</code> or
-				<code>data-tone</code>. Extra attributes and <code>class</code> go to the root.
-			</li>
-			<li>
-				<strong>Motion.</strong> None. New readings redraw the line at once.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="figures">
 		<h2 id="figures" class="hp-section-title">Beside a figure</h2>
@@ -196,6 +161,46 @@
 			<li>
 				<span class="colour-name">No readings yet</span>
 				<Sparkline label="No readings yet" values={[]} />
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Readings.</strong> <code>values</code> holds the readings, oldest first and evenly spaced.
+				<code>null</code> is a missing reading: it keeps its place and the line joins across it. Two
+				readings draw a line; one draws the end square alone.
+			</li>
+			<li>
+				<strong>Name.</strong> The sparkline is an image. <code>label</code> says what it shows and the
+				last reading follows it, as in “Active users: 1,240”. <code>format</code> writes that reading, and
+				<code>valueText</code> replaces it with words of the app’s own. The label is not shown, so put the
+				same words on screen beside it.
+			</li>
+			<li>
+				<strong>Scale.</strong> The line runs from its lowest reading to its highest. <code>min</code> and
+				<code>max</code> widen that, for a line that should start from zero or several lines on one
+				scale.
+			</li>
+			<li>
+				<strong>Colour.</strong> Titanium by default. <code>color</code> takes the muted ink or a data
+				category, which needs a label or a legend that names it. <code>tone</code> takes a status hue,
+				only where the line means that status.
+			</li>
+			<li>
+				<strong>Size.</strong> 96 by 24px, inline on the text’s middle. Set <code>--sparkline-width</code>
+				and <code>--sparkline-height</code> in the app’s class for another size, up to the full width. The
+				line keeps its 2px at every size and the end square stays a 6px square.
+			</li>
+			<li>
+				<strong>Semantics.</strong> The root is a <code>span</code> with <code>role="img"</code> and the
+				name above; the drawing is hidden from assistive technology. It carries <code>data-color</code> or
+				<code>data-tone</code>. Extra attributes and <code>class</code> go to the root.
+			</li>
+			<li>
+				<strong>Motion.</strong> None. New readings redraw the line at once.
 			</li>
 		</ul>
 	</section>

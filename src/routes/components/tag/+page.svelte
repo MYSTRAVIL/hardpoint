@@ -1,6 +1,9 @@
 <script lang="ts">
 	import KeyValueList, { type KeyValueItem } from '#lib/components/KeyValueList.svelte';
 	import Tag from '#lib/components/Tag.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const details: KeyValueItem[] = [
 		{ key: 'Owner', value: 'Mara Ilves' },
@@ -25,36 +28,7 @@
 		user data, and a tag never carries a status colour.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Element.</strong> <code>as</code> picks the element: <code>p</code> by default,
-				<code>span</code> inside a line or a row of tags, <code>div</code>, or <code>h2</code> to
-				<code>h6</code> when the tag names a section. A heading tag takes an <code>id</code>, and the
-				section’s <code>aria-labelledby</code> points at it.
-			</li>
-			<li>
-				<strong>Content.</strong> Short fixed labels the app defines, such as Project ID, Details or
-				Files, set in caps by <code>.hp-label</code>. Never user data: names, titles and values a user
-				wrote stay as written, outside the tag.
-			</li>
-			<li>
-				<strong>No status colour.</strong> A tag is always titanium with black caps, never red, yellow or
-				green. A status takes its hue on a small square beside a word that says it, as the
-				<a href="/components/timeline">Timeline</a> does.
-			</li>
-			<li>
-				<strong>Spacing.</strong> A tag sets no outer margin; the layout spaces it. Leave 12px
-				(<code>--space-3</code>) under a tag that names the block below. A route sets it on
-				<code>:global(.hp-tag)</code> under one of its own selectors.
-			</li>
-			<li>
-				Extra attributes such as <code>id</code> and <code>aria-*</code> pass through to the element, and
-				<code>class</code> is merged.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="names">
 		<h2 id="names" class="hp-section-title">Naming a block</h2>
@@ -111,6 +85,37 @@
 			{#each labels as label (label)}
 				<li><Tag as="span">{label}</Tag></li>
 			{/each}
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Element.</strong> <code>as</code> picks the element: <code>p</code> by default,
+				<code>span</code> inside a line or a row of tags, <code>div</code>, or <code>h2</code> to
+				<code>h6</code> when the tag names a section. A heading tag takes an <code>id</code>, and the
+				section’s <code>aria-labelledby</code> points at it.
+			</li>
+			<li>
+				<strong>Content.</strong> Short fixed labels the app defines, such as Project ID, Details or
+				Files, set in caps by <code>.hp-label</code>. Never user data: names, titles and values a user
+				wrote stay as written, outside the tag.
+			</li>
+			<li>
+				<strong>No status colour.</strong> A tag is always titanium with black caps, never red, yellow or
+				green. A status takes its hue on a small square beside a word that says it, as the
+				<a href="/components/timeline">Timeline</a> does.
+			</li>
+			<li>
+				<strong>Spacing.</strong> A tag sets no outer margin; the layout spaces it. Leave 12px
+				(<code>--space-3</code>) under a tag that names the block below. A route sets it on
+				<code>:global(.hp-tag)</code> under one of its own selectors.
+			</li>
+			<li>
+				Extra attributes such as <code>id</code> and <code>aria-*</code> pass through to the element, and
+				<code>class</code> is merged.
+			</li>
 		</ul>
 	</section>
 </main>

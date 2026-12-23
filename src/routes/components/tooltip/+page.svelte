@@ -3,6 +3,9 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
 	import TooltipGroup from '#lib/components/TooltipGroup.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Icon buttons
 	const tools = [
@@ -56,45 +59,7 @@
 		control shows it, or carries it in its accessible name.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>text</code> is required: plain text, as written, never caps. Keep it to a few words. Never put the
-				only explanation of a control, or anything to press, in a tooltip; use a hint under the field or a
-				<a href="/components/popover">popover</a>.
-			</li>
-			<li>
-				<code>trigger</code> is a snippet that spreads <code>props</code> onto the control. The control keeps its
-				own <code>onclick</code>, written before or after the spread. A control with its own description sets
-				<code class="nowrap">aria-describedby</code> after the spread to <code class="nowrap">props['aria-describedby']</code> and its own id,
-				joined by a space, so screen readers get both.
-			</li>
-			<li>
-				A pointer that rests for 700ms opens it (<code>delayDuration</code> changes that); focus from the keyboard
-				opens it at once, with the same short fade. The pointer can move onto the tooltip without closing it.
-				<kbd>Escape</kbd>, moving the pointer away, moving focus away or pressing the control closes it. One
-				tooltip shows at a time: opening one closes any other.
-			</li>
-			<li>
-				A tooltip that was never opened mounts only its control, so a toolbar can hold many. The tooltip mounts
-				on the first open and stays mounted after it.
-			</li>
-			<li>
-				On touch a tap runs the control’s action and opens nothing. Below, the samples show the two ways to keep
-				the text reachable there: an icon button names itself in <code class="nowrap">aria-label</code> with the same text, and a
-				shortened name shows in full on touch screens.
-			</li>
-			<li>
-				Extra attributes go to the tooltip, with Bits UI’s placement props <code>side</code> (default
-				<code>top</code>), <code>align</code> (default <code>center</code>) and <code>sideOffset</code>. It is as wide
-				as its text, up to 280px. For another cap, give the Tooltip a class and set <code>--tooltip-width</code> in the
-				app’s stylesheet: <code>.wide-tooltip &#123; --tooltip-width: 360px; &#125;</code>. A
-				<code>style</code> passed to a Hardpoint component is applied through the CSSOM and also works under a strict
-				Content Security Policy, but a <code>style</code> attribute on an element in the app’s own markup is blocked.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="icons">
 		<h2 id="icons" class="hp-section-title">Icon buttons</h2>
@@ -218,6 +183,46 @@
 				{/snippet}
 			</Dialog>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>text</code> is required: plain text, as written, never caps. Keep it to a few words. Never put the
+				only explanation of a control, or anything to press, in a tooltip; use a hint under the field or a
+				<a href="/components/popover">popover</a>.
+			</li>
+			<li>
+				<code>trigger</code> is a snippet that spreads <code>props</code> onto the control. The control keeps its
+				own <code>onclick</code>, written before or after the spread. A control with its own description sets
+				<code class="nowrap">aria-describedby</code> after the spread to <code class="nowrap">props['aria-describedby']</code> and its own id,
+				joined by a space, so screen readers get both.
+			</li>
+			<li>
+				A pointer that rests for 700ms opens it (<code>delayDuration</code> changes that); focus from the keyboard
+				opens it at once, with the same short fade. The pointer can move onto the tooltip without closing it.
+				<kbd>Escape</kbd>, moving the pointer away, moving focus away or pressing the control closes it. One
+				tooltip shows at a time: opening one closes any other.
+			</li>
+			<li>
+				A tooltip that was never opened mounts only its control, so a toolbar can hold many. The tooltip mounts
+				on the first open and stays mounted after it.
+			</li>
+			<li>
+				On touch a tap runs the control’s action and opens nothing. Below, the samples show the two ways to keep
+				the text reachable there: an icon button names itself in <code class="nowrap">aria-label</code> with the same text, and a
+				shortened name shows in full on touch screens.
+			</li>
+			<li>
+				Extra attributes go to the tooltip, with Bits UI’s placement props <code>side</code> (default
+				<code>top</code>), <code>align</code> (default <code>center</code>) and <code>sideOffset</code>. It is as wide
+				as its text, up to 280px. For another cap, give the Tooltip a class and set <code>--tooltip-width</code> in the
+				app’s stylesheet: <code>.wide-tooltip &#123; --tooltip-width: 360px; &#125;</code>. A
+				<code>style</code> passed to a Hardpoint component is applied through the CSSOM and also works under a strict
+				Content Security Policy, but a <code>style</code> attribute on an element in the app’s own markup is blocked.
+			</li>
+		</ul>
 	</section>
 </main>
 

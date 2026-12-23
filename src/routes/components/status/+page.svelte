@@ -2,6 +2,9 @@
 	import Status from '#lib/components/Status.svelte';
 	import Switch from '#lib/components/Switch.svelte';
 	import { Motion } from '#lib/motion/index.js';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// The app's own pause control: a visible Switch that sets <Motion paused>.
 	let paused = $state(false);
@@ -19,37 +22,7 @@
 		status hue only where the label means that status. Work in progress may pulse, slowly.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				The children are the label, in the words of the status: “Online”, “Waiting for approval”. The mark
-				is decorative and hidden from assistive technology, so the label alone must carry the meaning.
-			</li>
-			<li>
-				<code>tone</code> is <code>ok</code>, <code>warn</code> or <code>danger</code>: done or online,
-				waiting or needs you, failed. Red, yellow and green mean those statuses and nothing else.
-			</li>
-			<li>
-				Without <code>tone</code> the mark is untoned, in <code>--muted</code>. An informational or idle
-				state (“Idle”, “Draft”, “Not started”) gets no hue, and its label says what it is.
-			</li>
-			<li>
-				<code>live</code> marks work in progress and pulses the mark’s opacity. It is for a state that is
-				changing now, not for a state that merely exists.
-			</li>
-			<li>
-				The mark is the same 8px square as a Table’s status mark and sits on the first line of the label.
-				Use Status outside tables; inside a Table, a column’s <code>mark</code> draws it for you.
-			</li>
-			<li>
-				It is inline: it takes the font, size and ink of the line around it. It is not a live region;
-				pass <code>role="status"</code> for a Status whose text changes while the user is on the page.
-				<code>ref</code> binds the root <code>span</code>; <code>id</code>, <code>class</code> and other
-				attributes go to it.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="tones">
 		<h2 id="tones" class="hp-section-title">Tones</h2>
@@ -149,6 +122,38 @@
 		<div class="narrow">
 			<Status tone="warn">Waiting for another reviewer to approve the change before it goes out</Status>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				The children are the label, in the words of the status: “Online”, “Waiting for approval”. The mark
+				is decorative and hidden from assistive technology, so the label alone must carry the meaning.
+			</li>
+			<li>
+				<code>tone</code> is <code>ok</code>, <code>warn</code> or <code>danger</code>: done or online,
+				waiting or needs you, failed. Red, yellow and green mean those statuses and nothing else.
+			</li>
+			<li>
+				Without <code>tone</code> the mark is untoned, in <code>--muted</code>. An informational or idle
+				state (“Idle”, “Draft”, “Not started”) gets no hue, and its label says what it is.
+			</li>
+			<li>
+				<code>live</code> marks work in progress and pulses the mark’s opacity. It is for a state that is
+				changing now, not for a state that merely exists.
+			</li>
+			<li>
+				The mark is the same 8px square as a Table’s status mark and sits on the first line of the label.
+				Use Status outside tables; inside a Table, a column’s <code>mark</code> draws it for you.
+			</li>
+			<li>
+				It is inline: it takes the font, size and ink of the line around it. It is not a live region;
+				pass <code>role="status"</code> for a Status whose text changes while the user is on the page.
+				<code>ref</code> binds the root <code>span</code>; <code>id</code>, <code>class</code> and other
+				attributes go to it.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

@@ -1,7 +1,11 @@
 {
 	"extends": "$app/tsconfig",
 	"compilerOptions": {
-		"strict": true
+		"strict": true,
+		"paths": {
+			"@mystravil/hardpoint": ["./src/lib/index.ts"],
+			"@mystravil/hardpoint/motion": ["./src/lib/motion/index.ts"]
+		}
 	},
 	"include": ["src", "vite.config.ts"]
 }

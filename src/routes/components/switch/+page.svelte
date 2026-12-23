@@ -1,6 +1,9 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Switch from '#lib/components/Switch.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let completed = $state(false);
 	let compact = $state(true);
@@ -50,44 +53,7 @@
 		<code>--dur-mark</code> (80ms).
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> names the setting, as written, never in caps. It fills
-				the line and the switch sits at its end, as in omp-remote’s settings rows. Pressing anywhere on
-				the label turns the switch on or off. <code>hint</code> adds a muted line under the label that is
-				read out as the switch’s description. Every switch needs a name, and the types ask for exactly
-				one of <code>label</code>, <code>aria-label</code> or <code>aria-labelledby</code>: a switch
-				without a visible label takes an <code>aria-label</code>.
-			</li>
-			<li>
-				<strong>Error.</strong> <code>error</code> shows a message with an icon 8px under the row, sets
-				<code>aria-invalid</code> on the button and turns the track’s edge red; a switch has one
-				boundary, as a text field’s well. The error is linked by <code>aria-describedby</code>, before
-				the hint and your own ids. Say how to fix the problem. An error that appears after the first
-				render fades in with the red edge over <code>--dur-message</code> (120ms); one that clears goes
-				at once. The app validates; on submit it focuses the switch through <code>bind:ref</code>.
-			</li>
-			<li>
-				<strong>Value.</strong> <code>bind:checked</code> holds the state. <code>name</code> and
-				<code>value</code> submit it with a form.
-			</li>
-			<li>
-				<strong>When.</strong> A switch acts at once, like a light switch. A choice that waits for a Save
-				button is a <a href="/components/checkbox">Checkbox</a>.
-			</li>
-			<li>
-				<strong>Targets.</strong> The switch is 40 by 24px. Its hit area is at least 24px high on a mouse
-				and 44px square on touch, and its label line is as tall.
-			</li>
-			<li>
-				State is on the button: <code>aria-checked</code>, <code>data-state</code> (checked, unchecked) and
-				<code>data-disabled</code>. Extra attributes, event handlers and <code>class</code> go to the
-				button.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="settings">
 		<h2 id="settings" class="hp-section-title">Settings</h2>
@@ -164,6 +130,45 @@
 					<Switch aria-label={`Follow ${project.name}`} bind:checked={watching[project.id]} />
 				</li>
 			{/each}
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> names the setting, as written, never in caps. It fills
+				the line and the switch sits at its end, as in omp-remote’s settings rows. Pressing anywhere on
+				the label turns the switch on or off. <code>hint</code> adds a muted line under the label that is
+				read out as the switch’s description. Every switch needs a name, and the types ask for exactly
+				one of <code>label</code>, <code>aria-label</code> or <code>aria-labelledby</code>: a switch
+				without a visible label takes an <code>aria-label</code>.
+			</li>
+			<li>
+				<strong>Error.</strong> <code>error</code> shows a message with an icon 8px under the row, sets
+				<code>aria-invalid</code> on the button and turns the track’s edge red; a switch has one
+				boundary, as a text field’s well. The error is linked by <code>aria-describedby</code>, before
+				the hint and your own ids. Say how to fix the problem. An error that appears after the first
+				render fades in with the red edge over <code>--dur-message</code> (120ms); one that clears goes
+				at once. The app validates; on submit it focuses the switch through <code>bind:ref</code>.
+			</li>
+			<li>
+				<strong>Value.</strong> <code>bind:checked</code> holds the state. <code>name</code> and
+				<code>value</code> submit it with a form.
+			</li>
+			<li>
+				<strong>When.</strong> A switch acts at once, like a light switch. A choice that waits for a Save
+				button is a <a href="/components/checkbox">Checkbox</a>.
+			</li>
+			<li>
+				<strong>Targets.</strong> The switch is 40 by 24px. Its hit area is at least 24px high on a mouse
+				and 44px square on touch, and its label line is as tall.
+			</li>
+			<li>
+				State is on the button: <code>aria-checked</code>, <code>data-state</code> (checked, unchecked) and
+				<code>data-disabled</code>. Extra attributes, event handlers and <code>class</code> go to the
+				button.
+			</li>
 		</ul>
 	</section>
 </main>

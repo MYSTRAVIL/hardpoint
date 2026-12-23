@@ -16,10 +16,16 @@
 		/**
 		 * Values to offer while typing, in the browser's own suggestion list
 		 * (a `<datalist>`). Values already chosen are left out. Any other text
-		 * can still be added.
+		 * can still be added. Text that matches a suggestion as shown, in any
+		 * case, adds that suggestion: `german` adds `de` when `format` shows
+		 * `de` as `German`.
 		 */
 		suggestions?: string[];
-		/** Posts each value as a hidden input with this name. The text being typed is never posted. */
+		/**
+		 * Posts each value as a hidden input with this name. Text still in the
+		 * field becomes a value as the field loses focus, so a press on the
+		 * form's send button posts it too.
+		 */
 		name?: string;
 		/** Guidance under the well in `--muted`, linked by `aria-describedby`. */
 		hint?: string;
@@ -31,11 +37,11 @@
 		format?: (value: string) => string;
 		/** The accessible name of each chip's remove button. Default: `Remove <text>`. */
 		removeLabel?: (text: string) => string;
-		/** What a screen reader hears when Enter or a suggestion adds a value. Default: `Added <text>`. */
+		/** What a screen reader hears when a value is added. Default: `Added <text>`. */
 		addedText?: (text: string) => string;
 		/** What a screen reader hears when a chip is removed. Default: `Removed <text>`. */
 		removedText?: (text: string) => string;
-		/** What a screen reader hears when Enter repeats a chosen value. Default: `<text> is already added`. */
+		/** What a screen reader hears when the text repeats a chosen value. Default: `<text> is already added`. */
 		duplicateText?: (text: string) => string;
 		/** The text `<input>`, for example to focus the first error on submit. */
 		ref?: HTMLInputElement | null;
@@ -76,7 +82,7 @@
 		...rest
 	}: ChipFieldProps = $props();
 
-	/** The text being typed; it becomes a value on Enter. */
+	/** The text being typed; it becomes a value on Enter and when the field loses focus. */
 	let draft = $state('');
 	let list: HTMLUListElement | null = $state(null);
 	let status = $state('');
@@ -94,10 +100,23 @@
 		tick().then(() => (status = text));
 	}
 
-	/** Adds the trimmed text; returns it when it was new. */
+	/**
+	 * The value a typed text stands for: the suggestion that shows it, in any
+	 * case, or a chosen value that shows exactly it; any other text is a value
+	 * of its own.
+	 */
+	function valueOf(text: string): string {
+		if (suggestions.includes(text)) return text;
+		const typed = text.toLowerCase();
+		return (
+			suggestions.find((v) => format(v).toLowerCase() === typed) ?? value.find((v) => format(v) === text) ?? text
+		);
+	}
+
+	/** Adds the trimmed text's value; returns it when it was new. */
 	function add(text: string): string | undefined {
-		const v = text.trim();
-		if (!v) return;
+		if (!text.trim()) return;
+		const v = valueOf(text.trim());
 		draft = '';
 		if (value.includes(v)) {
 			announce(duplicateText(format(v)));
@@ -113,6 +132,58 @@
 	// after the key events; the pick then replaces the typed value instead
 	// of adding a second chip.
 	let entered: string | undefined;
+
+	// ---- Text left in the field --------------------------------------------
+
+	// It becomes a value when the field loses focus, never lost in silence
+	// (user decision 2026-12-23). A press on another control is what usually
+	// takes the focus, and the new chip can move that control before the press
+	// ends, so the click would miss it. So the text waits for the press's
+	// click, which it goes ahead of (a send button then posts it), or for the
+	// press's end when no click comes. A press on the field's own label gives
+	// focus straight back, and so does a return from another window, which
+	// never took it: the text stays.
+	$effect(() => {
+		const field = ref;
+		if (!field) return;
+		const capture = { capture: true };
+		let press: Node | null = null;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+
+		const commit = () => {
+			stop();
+			if (editable && document.activeElement !== field) add(draft);
+		};
+		const ends = () => (timer = setTimeout(commit));
+		function stop() {
+			clearTimeout(timer);
+			window.removeEventListener('click', commit, capture);
+			window.removeEventListener('mouseup', ends, capture);
+			window.removeEventListener('dragend', ends, capture);
+		}
+
+		const down = (e: MouseEvent) => (press = e.button === 0 && e.target instanceof Node ? e.target : null);
+		const up = () => (press = null);
+		const blur = () => {
+			if (document.activeElement === field) return;
+			if (!press) return commit();
+			const ownLabel = Array.from(field.labels ?? []).some((label) => label.contains(press));
+			if (!ownLabel) window.addEventListener('click', commit, capture);
+			window.addEventListener('mouseup', ends, capture);
+			window.addEventListener('dragend', ends, capture);
+		};
+		window.addEventListener('mousedown', down, capture);
+		window.addEventListener('mouseup', up, capture);
+		window.addEventListener('dragend', up, capture);
+		field.addEventListener('blur', blur);
+		return () => {
+			stop();
+			window.removeEventListener('mousedown', down, capture);
+			window.removeEventListener('mouseup', up, capture);
+			window.removeEventListener('dragend', up, capture);
+			field.removeEventListener('blur', blur);
+		};
+	});
 
 	// ---- Chips that come and go (BRIEF, motion rule 1) ----------------------
 
@@ -191,9 +262,15 @@
 		oninput?.(event);
 		const text = event.currentTarget.value;
 		const picked = !(event instanceof InputEvent) || event.inputType === 'insertReplacementText';
-		if (!editable || !picked || !options.includes(text)) return;
+		if (!editable || !picked) return;
 		const typed = entered;
 		entered = undefined;
+		// Enter has just added the very suggestion the list fills in.
+		if (text === typed) {
+			draft = '';
+			return;
+		}
+		if (!options.includes(text)) return;
 		if (!typed) {
 			add(text);
 			return;
@@ -207,7 +284,8 @@
 <!--
 	A text field whose values become chips: TextField's label, hint, error
 	and 16px well, then the chips in a list named by the label. Enter adds
-	the trimmed text; a comma is part of a value. Suggestions come from a
+	the trimmed text, and so does leaving the field; a comma is part of a
+	value. Suggestions come from a
 	native <datalist>. With `name`, each value posts as a hidden input.
 -->
 <div

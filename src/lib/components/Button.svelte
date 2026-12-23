@@ -227,6 +227,22 @@
 		box-shadow: inset 0 -3px 0 var(--accent);
 	}
 
+	/* ---- Pressed: a toggle that is on (aria-pressed="true"), secondary and
+	   tertiary. The selected tint inside a titanium edge on all four sides, as
+	   a checked box takes; the current page's edge is on the bottom only. The
+	   edge of a tertiary button, which has no border, is an inset shadow, so
+	   the box never changes. Hover and press set their own tint after this and
+	   the edge stays. A primary button takes no pressed look. ----------- */
+
+	:global(.hp-button[data-variant='secondary'][aria-pressed='true']) {
+		background: var(--surface-selected);
+		border-color: var(--accent);
+	}
+	:global(.hp-button[data-variant='tertiary'][aria-pressed='true']) {
+		background: var(--surface-selected);
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+
 	/* ---- Opens another view: a small ▸ drawn in CSS ------------------ */
 
 	:global(.hp-button[data-opens]::after) {

@@ -5,6 +5,10 @@
 	import Switch from '#lib/components/Switch.svelte';
 	import { Motion } from '#lib/motion/index.js';
 	import { delayedPhoto, staircase } from '../../staircase';
+	import Code from '../../Code.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// ---- MediaImage demo ----------------------------------------------------
 
@@ -142,30 +146,7 @@
 		<code>MediaImage</code> fills a frame with a photo that may still be loading.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Ratio.</strong> <code>ratio</code> takes any CSS <code>aspect-ratio</code> value, such as
-				<code>'16 / 9'</code>. Without it the frame takes its content’s height, unless an ancestor sets
-				the custom property <code>--media-frame-ratio</code>; a page sets that in its media queries to
-				change the ratio by breakpoint.
-			</li>
-			<li>
-				<strong>Size.</strong> <code>bind:width</code> and <code>bind:height</code> give the inner size in
-				px, inside the 1px frame. They are read-only: bind them, never set them. Draw a chart at that
-				size and its lines land on whole pixels and its labels keep their size at every width.
-			</li>
-			<li>
-				<strong>Content.</strong> The children: an image, a chart or a diagram, never a block of text.
-				Content that fills a ratio frame positions itself with
-				<code>position: absolute; inset: 0</code>. Content with its own height, such as an
-				<code>&lt;svg&gt;</code> with a fixed <code>viewBox</code>, stays in the flow and sets the
-				frame’s height. For a photo, use <code>MediaImage</code> below.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-media-frame</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="image">
 		<h2 id="image" class="hp-section-title">Image</h2>
@@ -173,14 +154,6 @@
 			<code>MediaImage</code> fills a frame with a photo. While the photo loads, a skeleton block holds its
 			place. When it arrives, it takes over from the block.
 		</p>
-		<pre><code
-				>{`<MediaFrame ratio="3 / 2">
-  <MediaImage
-    src={url}
-    alt="A staircase seen from above"
-  />
-</MediaFrame>`}</code
-			></pre>
 		<ul class="notes">
 			<li>
 				<strong>Props.</strong> <code>src</code> is the image’s URL. Leave it undefined while the app does
@@ -194,10 +167,16 @@
 			</li>
 			<li>
 				<strong>Fit.</strong> The image lies over the frame’s inner box and covers it
-				(<code>object-fit: cover</code>): a frame crops a photo, it never letterboxes one. Cover is the only
-				fit for now. So the frame needs a size of its own: a <code>ratio</code>, or
+				(<code>object-fit: cover</code>): a frame crops a photo, it never letterboxes one. So the frame needs a size of its own: a <code>ratio</code>, or
 				<code>--media-frame-ratio</code>. Without one the frame takes its content’s height, and the image
 				has none, so the frame shrinks to its two border lines.
+			</li>
+			<li>
+				<strong>Own size.</strong> <code>fit="natural"</code> shows the whole image at its own size, never wider
+				than the room it has, and gives a frame without a ratio its height. Pass <code>width</code> and
+				<code>height</code> when the app knows them, so nothing moves when the image arrives; without them a 4:3
+				box up to <code>--media-image-width</code> (360px) wide holds the place. For a frame as narrow as the
+				image, set <code>width: fit-content</code> on it.
 			</li>
 			<li>
 				<strong>Three ways an image appears.</strong> A skeleton block fills the frame after 300ms
@@ -290,16 +269,17 @@
 			No <code>ratio</code> here: the page sets <code>--media-frame-ratio</code> on the figure, 4:3 below
 			600px and 16:9 from 600px, so the same chart gets more height on a phone. It redraws at each size.
 		</p>
-		<pre><code
-				>{`.by-width {
+		<Code
+			code={`.by-width {
   --media-frame-ratio: 4 / 3;
 }
 @media (min-width: 600px) {
   .by-width {
     --media-frame-ratio: 16 / 9;
   }
-}`}</code
-			></pre>
+}`}
+			lang="css"
+		/>
 		<figure class="figure by-width">
 			<MediaFrame bind:width={responsiveWidth} bind:height={responsiveHeight}>
 				{#if responsiveWidth > 0 && responsiveHeight > 0}
@@ -342,6 +322,31 @@
 			<figcaption class="hp-caption">Preview of wireframes-v3.fig, page 2</figcaption>
 		</figure>
 	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Ratio.</strong> <code>ratio</code> takes any CSS <code>aspect-ratio</code> value, such as
+				<code>'16 / 9'</code>. Without it the frame takes its content’s height, unless an ancestor sets
+				the custom property <code>--media-frame-ratio</code>; a page sets that in its media queries to
+				change the ratio by breakpoint.
+			</li>
+			<li>
+				<strong>Size.</strong> <code>bind:width</code> and <code>bind:height</code> give the inner size in
+				px, inside the 1px frame. They are read-only: bind them, never set them. Draw a chart at that
+				size and its lines land on whole pixels and its labels keep their size at every width.
+			</li>
+			<li>
+				<strong>Content.</strong> The children: an image, a chart or a diagram, never a block of text.
+				Content that fills a ratio frame positions itself with
+				<code>position: absolute; inset: 0</code>. Content with its own height, such as an
+				<code>&lt;svg&gt;</code> with a fixed <code>viewBox</code>, stays in the flow and sets the
+				frame’s height. For a photo, use <code>MediaImage</code> above.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the root element, <code>.hp-media-frame</code>.</li>
+		</ul>
+	</section>
 </main>
 
 <style>
@@ -358,16 +363,10 @@
 		margin-top: var(--space-12);
 	}
 
+	/* Token names never break at their hyphens. */
 	code {
 		font-size: 0.875em;
-	}
-	/* Token names never break at their hyphens. */
-	:not(pre) > code {
 		white-space: nowrap;
-	}
-	pre {
-		margin: 0 0 var(--space-5);
-		overflow-x: auto;
 	}
 
 	.notes {

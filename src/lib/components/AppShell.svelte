@@ -90,6 +90,7 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { drawer as slide } from '../motion/index.js';
 	import { mountOnFirstOpen } from './internal/first-open.svelte.js';
+	import { focusTrigger } from './internal/focus-trigger.js';
 	import Scrim from './internal/Scrim.svelte';
 	import { swipeDismiss } from './internal/swipe-dismiss.js';
 
@@ -170,7 +171,7 @@
 		<div class="brand">
 			{#if withDrawer}
 				<Dialog.Root bind:open={() => drawerLayers.open, (value) => (drawerOpen = value)}>
-					<Dialog.Trigger>
+					<Dialog.Trigger onclick={focusTrigger}>
 						{#snippet child({ props })}
 							<button {...props} type="button" class="hp-app-shell-menu" aria-label={menuLabel}>
 								<svg

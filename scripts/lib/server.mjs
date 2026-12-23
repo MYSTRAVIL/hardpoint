@@ -25,7 +25,8 @@ export async function startVite(port) {
   const bin = resolve(root, 'node_modules', 'vite', 'bin', 'vite.js');
   const child = spawn(process.execPath, [bin, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--logLevel', 'silent'],
     { cwd: root, stdio: 'ignore', windowsHide: true });
-  const deadline = Date.now() + 30000;
+  // Longer than a start ever needs on an idle machine; on a loaded one it has taken over 30 s.
+  const deadline = Date.now() + 90000;
   while (Date.now() < deadline) {
     try {
       const r = await fetch(`http://127.0.0.1:${port}/`, { method: 'HEAD' });
@@ -34,7 +35,7 @@ export async function startVite(port) {
     await new Promise((r) => setTimeout(r, 250));
   }
   child.kill();
-  throw new Error('vite did not start within 30s');
+  throw new Error('vite did not start within 90s');
 }
 
 // Resolve the base URL: a private Vite server with `serve`, otherwise SHOT_BASE (default http://localhost:5173).

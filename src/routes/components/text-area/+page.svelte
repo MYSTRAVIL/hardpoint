@@ -3,6 +3,9 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import TextArea from '#lib/components/TextArea.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	const lineCount = (text: string) => (text ? text.split('\n').length : 0);
 
@@ -74,45 +77,7 @@
 		does not zoom on focus.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
-				linked to the textarea. It always sits above: a field of several lines has no room beside it.
-			</li>
-			<li>
-				<strong>Height.</strong> <code>rows</code> sets the height of the empty well in lines (default 3),
-				and <code>maxRows</code> how far it grows with its text (default 10); past that it scrolls inside.
-				Lines are 24px, with 12px of padding above and below, so the defaults give 98px and 266px. The
-				height changes at once, never animated. Enter adds a line.
-			</li>
-			<li>
-				<strong>Hint and error.</strong> As on a text field: <code>hint</code> shows guidance under the well
-				in the muted ink; <code>error</code> shows a message with an icon, sets <code>aria-invalid</code>
-				and turns the boundary red. Both are linked by <code>aria-describedby</code>, the error first. An
-				error that appears after the first render fades in over <code>--dur-message</code> (120ms); one that
-				clears goes at once.
-			</li>
-			<li>
-				<strong>Validation stays with the app.</strong> Validate on blur and on submit; on submit, focus the
-				first field with an error through <code>bind:ref</code>. Never disable the submit button to signal
-				errors.
-			</li>
-			<li>
-				<strong>Updates around it.</strong> The textarea is never rebuilt, and its text is written only when
-				it changes. The text, the caret, the selection and focus hold while the page around it updates,
-				for example while new content arrives beside it.
-			</li>
-			<li>
-				<strong>Attributes.</strong> <code>placeholder</code>, <code>name</code>, <code>required</code>,
-				<code>maxlength</code>, <code>autocomplete</code>, <code>autocapitalize</code>,
-				<code>spellcheck</code>, <code>enterkeyhint</code>, <code>disabled</code>, <code>readonly</code>,
-				event handlers and <code>class</code> go to the <code>&lt;textarea&gt;</code>.
-				<code>bind:value</code> holds the text.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="basic">
 		<h2 id="basic" class="hp-section-title">Label and placeholder</h2>
@@ -257,6 +222,47 @@
 			</Dialog>
 			<p class="hp-caption readout" aria-live="polite">{saved || 'No note saved yet.'}</p>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
+				linked to the textarea. It never sits beside: a field of several lines has no room for it there. <code>labelHidden</code>
+				hides it from sight and keeps it as the field’s accessible name.
+			</li>
+			<li>
+				<strong>Height.</strong> <code>rows</code> sets the height of the empty well in lines (default 3),
+				and <code>maxRows</code> how far it grows with its text (default 10); past that it scrolls inside.
+				Lines are 24px, with 12px of padding above and below, so the defaults give 98px and 266px. The
+				height changes at once, never animated. Enter adds a line.
+			</li>
+			<li>
+				<strong>Hint and error.</strong> As on a text field: <code>hint</code> shows guidance under the well
+				in the muted ink; <code>error</code> shows a message with an icon, sets <code>aria-invalid</code>
+				and turns the boundary red. Both are linked by <code>aria-describedby</code>, the error first. An
+				error that appears after the first render fades in over <code>--dur-message</code> (120ms); one that
+				clears goes at once.
+			</li>
+			<li>
+				<strong>Validation stays with the app.</strong> Validate on blur and on submit; on submit, focus the
+				first field with an error through <code>bind:ref</code>. Never disable the submit button to signal
+				errors.
+			</li>
+			<li>
+				<strong>Updates around it.</strong> The textarea is never rebuilt, and its text is written only when
+				it changes. The text, the caret, the selection and focus hold while the page around it updates,
+				for example while new content arrives beside it.
+			</li>
+			<li>
+				<strong>Attributes.</strong> <code>placeholder</code>, <code>name</code>, <code>required</code>,
+				<code>maxlength</code>, <code>autocomplete</code>, <code>autocapitalize</code>,
+				<code>spellcheck</code>, <code>enterkeyhint</code>, <code>disabled</code>, <code>readonly</code>,
+				event handlers and <code>class</code> go to the <code>&lt;textarea&gt;</code>.
+				<code>bind:value</code> holds the text.
+			</li>
+		</ul>
 	</section>
 </main>
 

@@ -20,15 +20,22 @@
 // after 10 s fails (check 'load'), unless the baseline records that it stays busy on purpose (the states
 // docs); a full URL then gets a note.
 // Checks per route and viewport: console errors, horizontal overflow, target size (44px coarse / 24px fine,
-// hit-tested), input font-size >= 16px, text contrast (4.5:1, 3:1 large), control boundary contrast (3:1).
+// hit-tested), input font-size >= 16px, text contrast (4.5:1, 3:1 large), control boundary contrast (3:1),
+// axe-core's serious and critical rules, a control without a name among them (check 'axe',
+// scripts/lib/audit-axe.mjs), and a visible mark of 3:1 on every control the keyboard focuses (check
+// 'focus', scripts/lib/audit-focus.mjs).
+// The axe and focus passes run once per viewport, not once per theme: names, roles and which part draws
+// focus are the same in both. Only the mark's colour differs, so the themes take turns by viewport (320 and
+// 768 in the first theme, 390 and 1440 in the second), and --theme runs them all in its one theme.
 // Opt a control out of the target check with data-audit-exempt="<reason>" (reported separately).
 // Reduced motion is emulated so entrance animations cannot skew colours mid-flight.
 // Overlays: then every closed overlay trigger ([aria-haspopup], [aria-expanded], tooltip triggers on the fine
-// pointer) is opened, the same checks run on the layer it opened (and nowhere else), and it is closed;
-// triggers inside an open layer too, two levels deep; a page with a Toaster also shows a toast. Details in
-// scripts/lib/audit-layers.mjs.
+// pointer) is opened, the same checks run on the layer it opened (and nowhere else), and it is closed, after
+// which focus must be back on its trigger (check 'focus'); triggers inside an open layer too, two levels
+// deep; a page with a Toaster also shows a toast. Details in scripts/lib/audit-layers.mjs.
 // Counts: a route that checked 0 texts fails. Each route's counts per viewport and theme (texts and targets
-// on the page; overlays opened, and texts and targets in them) are compared with scripts/audit-baseline.json:
+// on the page; overlays opened, and texts and targets in them; controls checked for focus on both, in the
+// theme that ran that pass) are compared with scripts/audit-baseline.json:
 // a count below half its baseline fails, and every such drop is listed. A route without a baseline entry gets
 // a note and is not compared. An entry with "stillBusy" marks a page that never finishes loading on purpose.
 // --update-baseline rewrites the file (the whole file on a run of every route in both themes, otherwise only
@@ -40,9 +47,12 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launchChromium } from './lib/browser.mjs';
+import { auditAxe } from './lib/audit-axe.mjs';
+import { auditFocus } from './lib/audit-focus.mjs';
 import { auditPage } from './lib/audit-page.mjs';
 import { auditLayers } from './lib/audit-layers.mjs';
 import { auditMotion } from './lib/audit-motion.mjs';
+import { installPageHelpers } from './lib/page-helpers.mjs';
 import { LOAD_TIMEOUT, afterLoad } from './lib/page-ready.mjs';
 import { normalizeTarget, resolveBase, root } from './lib/server.mjs';
 
@@ -84,17 +94,21 @@ const MOTION_VIEWPORTS = [
   reduced,
   name: `${v.w}x${v.h} ${v.touch ? 'touch' : 'fine'}, ${reduced ? 'reduced motion' : 'motion'}`,
 })));
-const CHECKS = ['console', 'load', 'overflow', 'targets', 'inputs', 'contrast', 'boundaries', 'overlays', 'counts', ...(motion ? ['motion'] : [])];
+const CHECKS = ['console', 'load', 'overflow', 'targets', 'inputs', 'contrast', 'boundaries', 'axe', 'focus', 'overlays', 'counts', ...(motion ? ['motion'] : [])];
 
-// The counts kept in the baseline, read from a page result's `checked`.
+// The counts kept in the baseline, read from a page result's `checked`. The focus counts are there only in
+// the theme that ran the focus pass at that viewport.
 const COUNTS = {
   texts: (c) => c.contrast,
   targets: (c) => c.targets,
   overlays: (c) => c.layers.opened,
   overlayTexts: (c) => c.layers.contrast,
   overlayTargets: (c) => c.layers.targets,
+  focus: (c) => c.focus,
+  overlayFocus: (c) => c.layers.focus,
 };
-const countsOf = (checked) => Object.fromEntries(Object.entries(COUNTS).map(([k, f]) => [k, f(checked)]));
+const countsOf = (checked) =>
+  Object.fromEntries(Object.entries(COUNTS).map(([k, f]) => [k, f(checked)]).filter(([, n]) => n !== undefined));
 
 function discoverRoutes() {
   const dir = join(root, 'src', 'routes');
@@ -124,6 +138,7 @@ async function visit(browser, base, route, vp, reducedMotion, inspect, theme) {
     isMobile: vp.touch,
     reducedMotion,
   });
+  await ctx.addInitScript(installPageHelpers);
   if (theme) await ctx.addInitScript((t) => localStorage.setItem('hardpoint:theme', t), theme);
   const page = await ctx.newPage();
   let consoleErrors = [];
@@ -156,12 +171,19 @@ async function visit(browser, base, route, vp, reducedMotion, inspect, theme) {
   return { result, findings };
 }
 
-async function auditOne(browser, base, route, vp, theme) {
+// `structure` adds the axe and focus passes. The page's focus pass goes last: it moves focus through every
+// field, and a field may answer to losing focus.
+async function auditOne(browser, base, route, vp, theme, structure) {
   const check = { width: vp.w, coarse: vp.touch, minTarget: vp.touch ? 44 : 24, minInputFont: 16 };
   const inspect = async (page, ready) => {
     const own = await page.evaluate(auditPage, check);
-    const layers = await auditLayers(page, { coarse: vp.touch, ready, check });
-    return { checked: { ...own.checked, layers: layers.checked }, findings: [...own.findings, ...layers.findings] };
+    const axe = structure && (await auditAxe(page));
+    const layers = await auditLayers(page, { coarse: vp.touch, ready, check, structure });
+    const focus = structure && (await auditFocus(page));
+    return {
+      checked: { ...own.checked, ...(structure ? { axe: axe.checked, focus: focus.checked } : {}), layers: layers.checked },
+      findings: [...own.findings, ...(structure ? [...axe.findings, ...focus.findings] : []), ...layers.findings],
+    };
   };
   const { result, findings } = await visit(browser, base, route, vp, 'reduce', inspect, theme);
   if (result && result.checked.contrast === 0) {
@@ -204,7 +226,8 @@ const results = [];
 try {
   for (const route of routes) {
     for (const theme of themes) {
-      results.push(...(await Promise.all(VIEWPORTS.map((vp) => auditOne(browser, base, route, vp, theme)))));
+      // The themes take turns at the axe and focus passes, one per viewport (see the header).
+      results.push(...(await Promise.all(VIEWPORTS.map((vp, i) => auditOne(browser, base, route, vp, theme, themes[i % themes.length] === theme)))));
     }
     if (motion) results.push(...(await Promise.all(MOTION_VIEWPORTS.map((vp) => motionOne(browser, base, route, vp)))));
   }
@@ -329,6 +352,9 @@ if (asJson) {
     for (const o of f.offenders ?? []) s += `\n         - ${o.selector} (right edge ${o.right}px, width ${o.width}px)`;
     return s;
   };
+  const tallyOf = (c) =>
+    `${c.targets} targets, ${c.inputs} inputs, ${c.contrast} texts, ${c.boundaries} boundaries` +
+    (c.focus === undefined ? '' : `, ${c.focus} focus marks, ${c.axe} axe rules`);
   for (const route of routes) {
     console.log(`\n${route}`);
     for (const r of results.filter((x) => x.route === route)) {
@@ -345,10 +371,7 @@ if (asJson) {
             ', ' +
             `timed ${c.animations} animations, arrow keys in ${c.lists} lists` +
             (c.skipped ? `; ${c.skipped} tooltip triggers left alone on touch` : '')
-          : `checked ${c.targets} targets, ${c.inputs} inputs, ${c.contrast} texts, ${c.boundaries} boundaries` +
-            (l.overlays
-              ? `; opened ${l.opened} of ${l.overlays} overlays: ${l.targets} targets, ${l.inputs} inputs, ${l.contrast} texts, ${l.boundaries} boundaries`
-              : '');
+          : `checked ${tallyOf(c)}` + (l.overlays ? `; opened ${l.opened} of ${l.overlays} overlays: ${tallyOf(l)}` : '');
       const busy = r.load && !r.load.loaded ? `; still loading after ${LOAD_TIMEOUT / 1000}s (${r.load.busy})` : '';
       console.log(`  ${r.viewport}: ${f.length ? `${f.length} failure(s)` : 'ok'} (${tally}${busy})`);
       for (const x of f) console.log(line(x));

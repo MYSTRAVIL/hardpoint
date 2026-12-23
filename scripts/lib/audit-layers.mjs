@@ -8,28 +8,35 @@
 //      animations;
 //   2. runs the page checks of scripts/lib/audit-page.mjs (overflow, hit areas, 16 px inputs, text
 //      contrast, control boundaries) on the layer it opened, and on nothing else, so a fault on the page
-//      behind is reported once, by the page checks;
+//      behind is reported once, by the page checks; with `structure` also the axe pass
+//      (scripts/lib/audit-axe.mjs) and the focus pass (scripts/lib/audit-focus.mjs);
 //   3. does the same for every trigger inside the open layer (a select in a dialog), two levels deep;
-//   4. closes it (Escape; a disclosure with another press).
+//   4. closes it (Escape; a disclosure with another press), after which focus must be back on the trigger
+//      (check 'focus'). A combobox field is its own trigger. A tooltip never takes focus and a disclosure
+//      closes with a press on its trigger, so neither is checked.
 // The layer is what the opening added to <body> (Bits UI portals the content, its floating wrapper and
 // the scrim there), plus the element the trigger's aria-controls names when it lies outside those (a
 // disclosure's content). On a page with a Toaster it also shows a toast through the page's own toast()
 // and checks it.
 // A trigger that opens and closes again by itself fails (the tap-through the shared Sheet guards against);
 // one that does not open or close is reported unchecked and the page is reloaded.
+import { auditAxe } from './audit-axe.mjs';
+import { auditFocus } from './audit-focus.mjs';
 import { auditPage } from './audit-page.mjs';
 import { TRIGGERS, overlayDriver } from './overlays.mjs';
 
 const DEPTH = 2; // layers opened inside an open layer, at most this many levels
+const FOCUS_RETURN = 1000; // ms an overlay gets to hand focus back once it reads closed
 
 /**
  * Returns { checked, findings }. `check` is the page checks' argument for this viewport; `ready(page)` is
  * the wait after a load, used again when the pass reloads the page (optional, as for auditMotion).
+ * `structure` adds the axe and focus passes to each layer, and their counts to `checked`.
  * Findings from a layer name the trigger that opened it; problems driving a trigger use check 'overlays'.
  */
-export async function auditLayers(page, { coarse, ready, check }) {
+export async function auditLayers(page, { coarse, ready, check, structure }) {
   const findings = [];
-  const checked = { overlays: 0, opened: 0, targets: 0, inputs: 0, contrast: 0, boundaries: 0 };
+  const checked = { overlays: 0, opened: 0, targets: 0, inputs: 0, contrast: 0, boundaries: 0, ...(structure ? { axe: 0, focus: 0 } : {}) };
   const driver = overlayDriver(page, { coarse, selector: TRIGGERS, ready });
   const { api, settle, state, tag, reload } = driver;
   const report = (trig, status, message) => findings.push({ check: 'overlays', status, selector: trig.selector, text: trig.text, message });
@@ -65,7 +72,34 @@ export async function auditLayers(page, { coarse, ready, check }) {
   async function inspect(trig) {
     const result = await page.evaluate(auditPage, { ...check, layer: true });
     for (const k of ['targets', 'inputs', 'contrast', 'boundaries']) checked[k] += result.checked[k];
-    for (const f of result.findings) findings.push({ ...f, layer: trig.text, message: `with "${trig.text}" open: ${f.message}` });
+    const found = [...result.findings];
+    if (structure) {
+      const axe = await auditAxe(page, { layer: true });
+      // A tooltip closes when focus moves, and holds no control.
+      const focus = trig.tooltip
+        ? { checked: 0, findings: [] }
+        : await auditFocus(page, { layer: true, trigger: trig.id && `[data-motion-audit="${trig.id}"]` });
+      checked.axe += axe.checked;
+      checked.focus += focus.checked;
+      found.push(...axe.findings, ...focus.findings);
+    }
+    for (const f of found) findings.push({ ...f, layer: trig.text, message: `with "${trig.text}" open: ${f.message}` });
+  }
+
+  // Fails when closing left focus anywhere but on the trigger. Bits UI hands it back a moment after the
+  // trigger reads closed.
+  async function focusReturned(trig) {
+    const at = await page.evaluate(
+      async ([id, timeout]) => {
+        const start = performance.now();
+        const back = () => document.activeElement?.getAttribute('data-motion-audit') === id;
+        while (!back() && performance.now() - start < timeout) await new Promise((resolve) => setTimeout(resolve, 50));
+        const el = document.activeElement;
+        return back() ? null : !el || el === document.body ? '<body>' : `${window.__hpAudit.sel(el)} "${window.__hpAudit.label(el)}"`;
+      },
+      [trig.id, FOCUS_RETURN],
+    );
+    if (at) findings.push({ check: 'focus', status: 'fail', selector: trig.selector, text: trig.text, message: `closing it left focus on ${at}, not on its trigger` });
   }
 
   // Opens, checks and closes one trigger, and on the way every trigger inside the layer it opened.
@@ -113,6 +147,7 @@ export async function auditLayers(page, { coarse, ready, check }) {
       return false;
     }
     await settle();
+    if (!trig.tooltip && !trig.disclosure) await focusReturned(trig);
     return true;
   }
 

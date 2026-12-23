@@ -12,6 +12,10 @@
 	import Tabs from '#lib/components/Tabs.svelte';
 	import Tag from '#lib/components/Tag.svelte';
 	import { delayed } from '#lib';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
+	import Code from '../../Code.svelte';
 
 	type Status = 'Active' | 'Planned' | 'Blocked' | 'Done';
 	type Task = { id: string; title: string; assignee: string; due: string; status: Status };
@@ -226,78 +230,7 @@ async function refetch() {
 		content would be: here, under a table’s header band.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>One region per load.</strong> <code>LoadRegion</code> holds what loads. While
-				<code>loading</code> is true it shows its <code>placeholder</code> snippet, the skeletons; then its
-				children: the content, or its empty or error state. Attributes and <code>class</code> go to the
-				region. Keep the layout inside the snippets, each in its own container with no outer margin: during
-				a fade the two lie on top of each other in boxes of their own. A region right before or after a
-				Section sits 48px from it, as sections do.
-			</li>
-			<li>
-				<strong>Blocks only while waiting.</strong> A <code>Skeleton</code> shows nothing for 300ms
-				(<code>--skeleton-delay</code>), so content that arrives quickly never flashes blocks; its box
-				keeps its size meanwhile. Blocks that showed stay at least 400ms (<code>--skeleton-hold</code>):
-				a <code>LoadRegion</code> holds its placeholder that long, still busy, before the content
-				replaces it. Skeletons that mount together appear together. Set
-				<code>--skeleton-delay: 0ms</code> on a region that has already waited. Blocks never shimmer.
-			</li>
-			<li>
-				<strong>Content replaces the blocks</strong> with a crossfade over <code>--dur-reveal</code>
-				(150ms): each bar turns into its text, and what both draw, such as the band and its labels, stays
-				as it is. <code>0ms</code> makes it a cut. It runs only when the blocks were on screen: content
-				that arrives within the delay, the first render and any change that does not end a load appear at
-				once. Reduced motion keeps the fade: it changes only opacity. Try values on the
-				<a href="/motion">motion page</a>.
-			</li>
-			<li>
-				<strong>Mirror the content.</strong> A <code>text</code> skeleton (default) draws one bar per line
-				in the type of its context, so put it where the text goes (a table cell, a key-value value) or
-				give it the content’s type class (<code>hp-page-title</code>, <code>hp-display</code>).
-				<code>width</code> takes any CSS width and never exceeds the container; in a grid or flex item a
-				fixed width still counts toward the item’s minimum width, as an image’s does, so let the item
-				shrink. <code>lines</code> stands for a paragraph and shortens the last line. A
-				<code>block</code> skeleton is one box of <code>width</code> by <code>height</code> (default
-				<code>--control-height</code>).
-			</li>
-			<li>
-				<strong>A loading table.</strong> In the <code>placeholder</code>, pass placeholder rows of the
-				same shape and a <code>cell</code> snippet that renders a <code>Skeleton</code>. The Table keeps
-				its band, column widths, row pitch and phone list, so nothing moves when the rows arrive. Leave
-				out <code>rowHref</code> and <code>total</code> until then.
-			</li>
-			<li>
-				<strong>Screen readers and focus.</strong> <code>LoadRegion</code> owns the status line, the
-				busy state and the hidden placeholder. Its <code>status</code> text is a visually hidden status
-				line (<code>role="status"</code>) that stays mounted outside the region, so each change is
-				announced: “Loading tasks”, then “5 tasks”. The region is <code>aria-busy</code> while it loads,
-				and the placeholder sits in an <code>aria-hidden</code>, <code>inert</code> wrapper. Focus stays
-				the page’s job: when a state replaces the control that has focus (a retry, an empty state’s
-				action), the page moves focus to the region (<code>bind:ref</code>; it has
-				<code>tabindex="-1"</code>) or to the control the user needs next.
-			</li>
-			<li>
-				<strong>Empty.</strong> <code>EmptyState</code> takes a <code>title</code>, an optional
-				<code>description</code> and an <code>actions</code> snippet for the next <code>Button</code>. Say why
-				the view is empty and what fills it.
-			</li>
-			<li>
-				<strong>Error.</strong> <code>ErrorState</code> takes a <code>title</code> saying what failed and a
-				<code>description</code> saying how to fix it, without apologising. <code>onretry</code> adds a
-				retry button (<code>retryLabel</code>, default <code>Try again</code>); <code>actions</code> adds
-				a fix that is not a retry. A square with a “!” in the status red marks the title, and the title
-				and description are a <code>role="alert"</code> region.
-			</li>
-			<li>
-				<strong>Title.</strong> Both titles are a <code>p</code> unless <code>titleAs</code> makes them a
-				heading. The <code>display</code> variant sets the title in Geist Pixel Square: the screen’s one
-				display line, for a state that fills a page. Neither sets an outer margin.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="try">
 		<h2 id="try" class="hp-section-title">Try it</h2>
@@ -389,8 +322,7 @@ async function refetch() {
 				hold itself.
 			</li>
 		</ul>
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<pre tabindex="0"><code>{loadableSample}</code></pre>
+		<Code code={loadableSample} lang="ts" />
 		<h3 class="hp-label sub">delayed()</h3>
 		<p class="lede">
 			The indicator follows the source flag. A 200ms wait never turns it on. After a 350ms wait it comes
@@ -587,6 +519,79 @@ async function refetch() {
 		</LoadRegion>
 	</section>
 
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>One region per load.</strong> <code>LoadRegion</code> holds what loads. While
+				<code>loading</code> is true it shows its <code>placeholder</code> snippet, the skeletons; then its
+				children: the content, or its empty or error state. Attributes and <code>class</code> go to the
+				region. Keep the layout inside the snippets, each in its own container with no outer margin: during
+				a fade the two lie on top of each other in boxes of their own. A region right before or after a
+				Section sits 48px from it, as sections do.
+			</li>
+			<li>
+				<strong>Blocks only while waiting.</strong> A <code>Skeleton</code> shows nothing for 300ms
+				(<code>--skeleton-delay</code>), so content that arrives quickly never flashes blocks; its box
+				keeps its size meanwhile. Blocks that showed stay at least 400ms (<code>--skeleton-hold</code>):
+				a <code>LoadRegion</code> holds its placeholder that long, still busy, before the content
+				replaces it. Skeletons that mount together appear together. Set
+				<code>--skeleton-delay: 0ms</code> on a region that has already waited. Blocks never shimmer.
+			</li>
+			<li>
+				<strong>Content replaces the blocks</strong> with a crossfade over <code>--dur-reveal</code>
+				(150ms): each bar turns into its text, and what both draw, such as the band and its labels, stays
+				as it is. <code>0ms</code> makes it a cut. It runs only when the blocks were on screen: content
+				that arrives within the delay, the first render and any change that does not end a load appear at
+				once. Reduced motion keeps the fade: it changes only opacity. Try values on the
+				<a href="/motion">motion page</a>.
+			</li>
+			<li>
+				<strong>Mirror the content.</strong> A <code>text</code> skeleton (default) draws one bar per line
+				in the type of its context, so put it where the text goes (a table cell, a key-value value) or
+				give it the content’s type class (<code>hp-page-title</code>, <code>hp-display</code>).
+				<code>width</code> takes any CSS width and never exceeds the container; in a grid or flex item a
+				fixed width still counts toward the item’s minimum width, as an image’s does, so let the item
+				shrink. <code>lines</code> stands for a paragraph and shortens the last line. A
+				<code>block</code> skeleton is one box of <code>width</code> by <code>height</code> (default
+				<code>--control-height</code>).
+			</li>
+			<li>
+				<strong>A loading table.</strong> In the <code>placeholder</code>, pass placeholder rows of the
+				same shape and a <code>cell</code> snippet that renders a <code>Skeleton</code>. The Table keeps
+				its band, column widths, row pitch and phone list, so nothing moves when the rows arrive. Leave
+				out <code>rowHref</code> and <code>total</code> until then.
+			</li>
+			<li>
+				<strong>Screen readers and focus.</strong> <code>LoadRegion</code> owns the status line, the
+				busy state and the hidden placeholder. Its <code>status</code> text is a visually hidden status
+				line (<code>role="status"</code>) that stays mounted outside the region, so each change is
+				announced: “Loading tasks”, then “5 tasks”. The region is <code>aria-busy</code> while it loads,
+				and the placeholder sits in an <code>aria-hidden</code>, <code>inert</code> wrapper. Focus stays
+				the page’s job: when a state replaces the control that has focus (a retry, an empty state’s
+				action), the page moves focus to the region (<code>bind:ref</code>; it has
+				<code>tabindex="-1"</code>) or to the control the user needs next.
+			</li>
+			<li>
+				<strong>Empty.</strong> <code>EmptyState</code> takes a <code>title</code>, an optional
+				<code>description</code> and an <code>actions</code> snippet for the next <code>Button</code>. Say why
+				the view is empty and what fills it.
+			</li>
+			<li>
+				<strong>Error.</strong> <code>ErrorState</code> takes a <code>title</code> saying what failed and a
+				<code>description</code> saying how to fix it, without apologising. <code>onretry</code> adds a
+				retry button (<code>retryLabel</code>, default <code>Try again</code>); <code>actions</code> adds
+				a fix that is not a retry. A square with a “!” in the status red marks the title, and the title
+				and description are a <code>role="alert"</code> region.
+			</li>
+			<li>
+				<strong>Title.</strong> Both titles are a <code>p</code> unless <code>titleAs</code> makes them a
+				heading. The <code>display</code> variant sets the title in Geist Pixel Square: the screen’s one
+				display line, for a state that fills a page. Neither sets an outer margin.
+			</li>
+		</ul>
+	</section>
+
 	<section aria-labelledby="labels">
 		<h2 id="labels" class="hp-section-title">Labels</h2>
 		<LabelsTable
@@ -638,10 +643,6 @@ async function refetch() {
 	.sub {
 		margin: var(--space-8) 0 var(--space-4);
 		color: var(--muted);
-	}
-	pre {
-		margin: var(--space-5) 0 0;
-		overflow-x: auto;
 	}
 
 	/* The indicator's box keeps its height whether it shows or not. */

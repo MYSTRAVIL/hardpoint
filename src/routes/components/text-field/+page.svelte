@@ -2,6 +2,9 @@
 	import LabelsTable from '../../LabelsTable.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	let projectName = $state('');
 	let ownerEmail = $state('');
@@ -83,55 +86,7 @@
 		focus.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
-				linked to the input. <code>labelBeside</code> moves it beside the well: <code>true</code> at every
-				width, or <code>'medium'</code>, <code>'expanded'</code> or <code>'large'</code> from 600px, 900px
-				or 1200px up.
-			</li>
-			<li>
-				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the well in the muted
-				ink. <code>error</code> shows a message under it with an icon, sets
-				<code>aria-invalid</code> and turns the boundary red. Both are linked by
-				<code>aria-describedby</code>, the error first. Say how to fix the problem. An error that
-				appears after the first render fades in with the red boundary over <code>--dur-message</code>
-				(120ms); one that clears goes at once.
-			</li>
-			<li>
-				<strong>Validation stays with the app.</strong> The field shows the error it is given. Validate
-				on blur and on submit; on submit, focus the first field with an error through
-				<code>bind:ref</code>. Never disable the submit button to signal errors.
-			</li>
-			<li>
-				<strong>Attributes.</strong> <code>type</code> is <code>text</code>, <code>email</code>,
-				<code>password</code>, <code>search</code>, <code>tel</code>, <code>url</code>,
-				<code>number</code>, <code>date</code>, <code>time</code> or <code>datetime-local</code>. Set
-				<code>inputmode</code>, <code>autocomplete</code> and <code>enterkeyhint</code> for the phone
-				keyboard; a number field sets <code>inputmode</code> itself where it helps (see below). These,
-				<code>name</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>required</code>,
-				event handlers and <code>class</code> go to the <code>&lt;input&gt;</code>.
-				<code>bind:value</code> holds the text, a string for every type.
-			</li>
-			<li>
-				<strong>Search.</strong> With <code>type="search"</code> a clear button replaces the
-				browser's own while the field holds text; <code>clearLabel</code> names it (default
-				<code>Clear</code>). It empties the field, fires <code>input</code> and then
-				<code>change</code>, and leaves focus in the field. The <code>change</code> is for an app that
-				commits a search on <code>change</code> (Enter or blur after typing): it sees the clear
-				too, and the clear never needs a handler of its own. In a toolbar, <code>labelHidden</code>
-				keeps the label as the field's name but hides it.
-			</li>
-			<li>
-				<strong>Suggestions.</strong> A <code>list</code> attribute points at a
-				<code>&lt;datalist&gt;</code> the app renders. The well stays a plain text well: Chromium’s own
-				arrow at its end is hidden, and suggestions show as you type and with <kbd>↓</kbd>. See
-				<a href="#suggestions">Suggestions</a>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="hints">
 		<h2 id="hints" class="hp-section-title">Label and hint</h2>
@@ -438,6 +393,56 @@
 				hint="Set when the workspace was created."
 			/>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Label.</strong> <code>label</code> is required and shows as a caps label above the well,
+				linked to the input. <code>labelBeside</code> moves it beside the well: <code>true</code> at every
+				width, or <code>'medium'</code>, <code>'expanded'</code> or <code>'large'</code> from 600px, 900px
+				or 1200px up.
+			</li>
+			<li>
+				<strong>Hint and error.</strong> <code>hint</code> shows guidance under the well in the muted
+				ink. <code>error</code> shows a message under it with an icon, sets
+				<code>aria-invalid</code> and turns the boundary red. Both are linked by
+				<code>aria-describedby</code>, the error first. Say how to fix the problem. An error that
+				appears after the first render fades in with the red boundary over <code>--dur-message</code>
+				(120ms); one that clears goes at once.
+			</li>
+			<li>
+				<strong>Validation stays with the app.</strong> The field shows the error it is given. Validate
+				on blur and on submit; on submit, focus the first field with an error through
+				<code>bind:ref</code>. Never disable the submit button to signal errors.
+			</li>
+			<li>
+				<strong>Attributes.</strong> <code>type</code> is <code>text</code>, <code>email</code>,
+				<code>password</code>, <code>search</code>, <code>tel</code>, <code>url</code>,
+				<code>number</code>, <code>date</code>, <code>time</code> or <code>datetime-local</code>. Set
+				<code>inputmode</code>, <code>autocomplete</code> and <code>enterkeyhint</code> for the phone
+				keyboard; a number field sets <code>inputmode</code> itself where it helps (see above). These,
+				<code>name</code>, <code>min</code>, <code>max</code>, <code>step</code>, <code>required</code>,
+				event handlers and <code>class</code> go to the <code>&lt;input&gt;</code>.
+				<code>bind:value</code> holds the text, a string for every type.
+			</li>
+			<li>
+				<strong>Search.</strong> With <code>type="search"</code> a clear button replaces the
+				browser's own while the field holds text; <code>clearLabel</code> names it (default
+				<code>Clear</code>). It empties the field, fires <code>input</code> and then
+				<code>change</code>, and leaves focus in the field. The <code>change</code> is for an app that
+				commits a search on <code>change</code> (Enter or blur after typing): it sees the clear
+				too, and the clear never needs a handler of its own. In a toolbar, <code>labelHidden</code>
+				keeps the label as the field's name but hides it.
+			</li>
+			<li>
+				<strong>Suggestions.</strong> A <code>list</code> attribute points at a
+				<code>&lt;datalist&gt;</code> the app renders. The well stays a plain text well: Chromium’s own
+				arrow at its end is hidden, and suggestions show as you type and with <kbd>↓</kbd>. See
+				<a href="#suggestions">Suggestions</a>.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

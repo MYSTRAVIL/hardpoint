@@ -7,8 +7,8 @@ import { rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 // Never public: agent memory, session handoffs, overnight runs, the reference reel's frames
-// (third-party stills; the text measurements in docs/ stay) and audit reports.
-const PRIVATE = ['memory', 'handoffs', 'overnight', 'docs/reference', 'docs/audit-*.md'];
+// (third-party stills; the text measurements in docs/ stay), the open items and audit reports.
+const PRIVATE = ['memory', 'handoffs', 'overnight', 'docs/reference', 'docs/todos.md', 'docs/audit-*.md'];
 // Personal identifiers that must not reach a public commit: the private Git host, local paths,
 // the personal mail address and private network addresses.
 const IDENTIFIERS = [

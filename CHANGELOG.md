@@ -2,6 +2,32 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.14.0 (2026-12-23)
+
+The fixes of the 2026-12-23 audit. No prop is renamed or removed. Five changes can reach an app or its tests: text left in a `ChipField` becomes a value when the field loses focus; an open `Dialog` or `Popover` keeps its form when the window crosses 600px; `SettingsLayout` moves while it is stacked; `Table` mounts one form; and a secondary or tertiary `Button` with `aria-pressed="true"` has a look of its own.
+
+- **Fixed**:
+  - `Dialog` and `Popover`: turning a phone while one is open no longer rebuilds its content, so what was typed stays and focus does not move. It takes the other form the next time it opens. In a window under 480px high a sheet may grow up to a header row's height from the top.
+  - `Slider`: a touch that turns into a scroll of the page puts the value back. `onValueChange` runs for that change too.
+  - `Select` and `MultiSelect`: a tap focuses the trigger, so focus is there again when the list closes. Before, it fell to the page or went to another field.
+  - `Dialog`, `Popover`, `ImageViewer` and the `AppShell` drawer give focus back to their trigger in Safari's engine, which does not focus a pressed button.
+  - `ChipField`: typed text that names a suggestion, in any case, adds that suggestion's value: "German" adds `de` when `format` shows `de` as German. Before, it added the name itself.
+  - `Dialog` and `Popover`: a body that scrolls and holds no control is a tab stop, so a keyboard reaches its end in every browser.
+  - `CodeBlock`: a long line of repeated `${` no longer blocks the page.
+- **Added**:
+  - `--toast-bottom` for the `Toaster`: extra space under the toast, for an app with a fixed bar at the bottom of the screen. Set it to the bar's height without the bottom safe area, on `:root` or with a class on the Toaster. Default `0px`.
+  - `--notice-gap` and `--section-gap`: the space under a `Notice` that something follows (12px) and between `Section`s (48px). A grid or a stack with a gap of its own sets them to `0px` once, in place of a margin reset per child.
+  - `labelHidden` on `TextArea`, `Select`, `Combobox` and `MultiSelect`, as on the other fields.
+  - `ListDetail` reads `--list-detail-padding` (both panes) and `--list-detail-inset` (the root's side safe areas), for an app whose panes pad themselves.
+  - `MediaImage` `fit="natural"`: the image whole at its own size, with a box that holds its place. `--media-image-width` (360px) sizes that box when the app passes no `width` and `height`.
+  - `MenuItem` `oneLine`: a long label ends in an ellipsis instead of wrapping.
+- **Changed**:
+  - `ChipField`: text still in the field becomes a value when the field loses focus, so Send posts it too. A press on the field's own label and a switch to another window leave it.
+  - `SettingsLayout`: while stacked, a page comes in and the list comes back with the short move `ListDetail` has. Side by side nothing moves.
+  - `Button`: `aria-pressed="true"` gives a secondary or tertiary button the selected tint and a titanium edge on every side.
+  - `Table`: only the form that shows is mounted, the grid from 600px and the stacked list below. Before, both were, so an `id` or a component in a cell existed twice and long tables took twice the time to open. A server render still holds both until scripts run. State inside a cell or a detail starts again when the width crosses 600px.
+  - Docs: every component page starts with an example to copy, and the index has groups and a search.
+
 ## 0.13.0 (2026-12-22)
 
 Code in colour: the user's decision that colour is a tool wherever it helps the reader. Nothing is renamed or removed. Listings in `CodeBlock` look different in every app.

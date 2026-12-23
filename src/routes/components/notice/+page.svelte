@@ -1,6 +1,9 @@
 <script lang="ts">
 	import LabelsTable from '../../LabelsTable.svelte';
 	import { Button, KeyValueList, Notice, Section } from '#lib';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// A notice the user may close: the app removes it, and puts it back for the demo.
 	let closable = $state(true);
@@ -54,52 +57,7 @@
 		has a title, text, or both, and up to two actions.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				A notice sits in the page flow, at the top of the view or next to what it is about. It is not a
-				confirmation, which is a Toast that goes away on its own. It is not a whole view that failed to
-				load, which is an ErrorState.
-			</li>
-			<li>
-				The app shows and removes it. A notice stays while its cause stays: an update that is ready, a
-				feature that is off, a trial that is ending. Give it <code>onclose</code> only when the user may
-				dismiss it; the app then removes it and remembers that choice.
-			</li>
-			<li>
-				<code>title</code> is a short line, as written, never caps. <code>titleAs</code> makes it a
-				heading (<code>h2</code> to <code>h6</code>) where the notice names a region of the page;
-				the default is a <code>p</code>. The text is the children: it may hold links and inline
-				<code>code</code>, and stays in the reading width.
-			</li>
-			<li>
-				<code>actions</code> takes the app’s Buttons. Use at most two, the primary one last, and at most
-				one primary. A view shows one group of solid blocks, so a notice in a view that already has its
-				solid group uses secondary or tertiary buttons.
-			</li>
-			<li>
-				<code>tone</code> is <code>ok</code>, <code>warn</code> or <code>danger</code>. Without it the
-				notice is neutral information. The tone changes the mark before the first line and nothing else:
-				the words stay in the two inks.
-			</li>
-			<li>
-				The box fills the width of its container. The app sets any narrower width. Hardpoint places no
-				notice over the page for you; an app that floats one over content positions it itself, and the
-				black fill keeps the text readable.
-			</li>
-			<li>
-				A notice keeps 12px under it when anything follows it in its container: the block it is about,
-				or the next notice. The last child of a container gets no space, so a notice at the end of a
-				Section body adds none. The margin has no specificity: an app that stacks its notices with a gap
-				of its own sets <code>margin: 0</code> on them with any rule.
-			</li>
-			<li>
-				<code>ref</code> binds the root <code>div</code>. <code>id</code>, <code>class</code>,
-				<code>role</code> and other attributes go to it.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="tones">
 		<h2 id="tones" class="hp-section-title">Tones</h2>
@@ -305,6 +263,53 @@
 				<div><Button bind:ref={narrowAgain} onclick={() => (narrowOpen = true)}>Show the notices again</Button></div>
 			{/if}
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				A notice sits in the page flow, at the top of the view or next to what it is about. It is not a
+				confirmation, which is a Toast that goes away on its own. It is not a whole view that failed to
+				load, which is an ErrorState.
+			</li>
+			<li>
+				The app shows and removes it. A notice stays while its cause stays: an update that is ready, a
+				feature that is off, a trial that is ending. Give it <code>onclose</code> only when the user may
+				dismiss it; the app then removes it and remembers that choice.
+			</li>
+			<li>
+				<code>title</code> is a short line, as written, never caps. <code>titleAs</code> makes it a
+				heading (<code>h2</code> to <code>h6</code>) where the notice names a region of the page;
+				the default is a <code>p</code>. The text is the children: it may hold links and inline
+				<code>code</code>, and stays in the reading width.
+			</li>
+			<li>
+				<code>actions</code> takes the app’s Buttons. Use at most two, the primary one last, and at most
+				one primary. A view shows one group of solid blocks, so a notice in a view that already has its
+				solid group uses secondary or tertiary buttons.
+			</li>
+			<li>
+				<code>tone</code> is <code>ok</code>, <code>warn</code> or <code>danger</code>. Without it the
+				notice is neutral information. The tone changes the mark before the first line and nothing else:
+				the words stay in the two inks.
+			</li>
+			<li>
+				The box fills the width of its container. The app sets any narrower width. Hardpoint places no
+				notice over the page for you; an app that floats one over content positions it itself, and the
+				black fill keeps the text readable.
+			</li>
+			<li>
+				A notice keeps 12px under it when anything follows it in its container: the block it is about,
+				or the next notice. The last child of a container gets no space, so a notice at the end of a
+				Section body adds none. The margin has no specificity: a grid or a stack with a gap of its own
+				sets <code>--notice-gap: 0px</code> on the container, for every notice in it.
+			</li>
+			<li>
+				<code>ref</code> binds the root <code>div</code>. <code>id</code>, <code>class</code>,
+				<code>role</code> and other attributes go to it.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="a11y">

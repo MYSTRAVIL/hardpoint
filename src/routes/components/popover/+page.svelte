@@ -5,6 +5,9 @@
 	import Dialog from '#lib/components/Dialog.svelte';
 	import KeyValueList, { type KeyValueItem } from '#lib/components/KeyValueList.svelte';
 	import Popover from '#lib/components/Popover.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Filter
 	const statuses: CheckboxGroupItem[] = [
@@ -36,45 +39,11 @@
 	<p class="intro">
 		A small panel for details or a few quick settings next to the control that opened it. From 600px it is
 		anchored to its trigger, and the page behind it is neither dimmed nor locked. Below 600px it opens as the
-		bottom sheet that dialogs use: a close button, at most half the screen high, a swipe down to close.
+		bottom sheet that dialogs use: a close button, at most half the screen high, a swipe down to close. An open popover keeps its
+		form until it closes, also when the phone turns.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>title</code> is required: the caps label at the top and the panel’s accessible name. On a phone
-				it becomes the sheet’s title.
-			</li>
-			<li>
-				<code>trigger</code> is a snippet that spreads <code>props</code> onto a button. The panel is anchored
-				to it; <code>bind:open</code> also opens and closes it from code.
-			</li>
-			<li>
-				A popover that was never opened mounts only its trigger, so a view can hold many. The panel mounts on
-				the first open and stays mounted after it.
-			</li>
-			<li>
-				<code>actions</code> renders an action row and receives <code>close</code>. With or without it, the
-				panel closes on <kbd>Escape</kbd>, a press outside or its trigger, and on a phone also on the close
-				button or a swipe down.
-			</li>
-			<li>
-				Focus moves into the panel when it opens, <kbd>Tab</kbd> stays inside it, and focus returns to the
-				trigger when it closes. Use a <a href="/components/dialog">dialog</a> for anything that needs an answer
-				before the page goes on.
-			</li>
-			<li>
-				Extra attributes go to the panel, with Bits UI’s placement props <code>side</code> (default
-				<code>bottom</code>), <code>align</code> (default <code>start</code>) and <code>sideOffset</code>. The
-				panel is as wide as its content, up to 360px. For another cap, give the Popover a class and set
-				<code>--popover-width</code> in the app’s stylesheet:
-				<code>.wide-popover &#123; --popover-width: 480px; &#125;</code>. A <code>style</code> passed to a
-				Hardpoint component is applied through the CSSOM and also works under a strict Content Security Policy, but
-				a <code>style</code> attribute on an element in the app’s own markup is blocked.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="filter">
 		<h2 id="filter" class="hp-section-title">Quick settings</h2>
@@ -169,6 +138,43 @@
 				{/snippet}
 			</Dialog>
 		</div>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>title</code> is required: the caps label at the top and the panel’s accessible name. On a phone
+				it becomes the sheet’s title.
+			</li>
+			<li>
+				<code>trigger</code> is a snippet that spreads <code>props</code> onto a button. The panel is anchored
+				to it; <code>bind:open</code> also opens and closes it from code.
+			</li>
+			<li>
+				A popover that was never opened mounts only its trigger, so a view can hold many. The panel mounts on
+				the first open and stays mounted after it.
+			</li>
+			<li>
+				<code>actions</code> renders an action row and receives <code>close</code>. With or without it, the
+				panel closes on <kbd>Escape</kbd>, a press outside or its trigger, and on a phone also on the close
+				button or a swipe down.
+			</li>
+			<li>
+				Focus moves into the panel when it opens, <kbd>Tab</kbd> stays inside it, and focus returns to the
+				trigger when it closes. Use a <a href="/components/dialog">dialog</a> for anything that needs an answer
+				before the page goes on.
+			</li>
+			<li>
+				Extra attributes go to the panel, with Bits UI’s placement props <code>side</code> (default
+				<code>bottom</code>), <code>align</code> (default <code>start</code>) and <code>sideOffset</code>. The
+				panel is as wide as its content, up to 360px. For another cap, give the Popover a class and set
+				<code>--popover-width</code> in the app’s stylesheet:
+				<code>.wide-popover &#123; --popover-width: 480px; &#125;</code>. A <code>style</code> passed to a
+				Hardpoint component is applied through the CSSOM and also works under a strict Content Security Policy, but
+				a <code>style</code> attribute on an element in the app’s own markup is blocked.
+			</li>
+		</ul>
 	</section>
 
 	<section aria-labelledby="labels">

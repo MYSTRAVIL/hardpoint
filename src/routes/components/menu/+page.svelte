@@ -9,6 +9,9 @@
 	import MenuRadioItem from '#lib/components/MenuRadioItem.svelte';
 	import MenuSeparator from '#lib/components/MenuSeparator.svelte';
 	import TextField from '#lib/components/TextField.svelte';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Actions
 	let lastAction = $state('');
@@ -106,56 +109,7 @@
 		down to close. Items read as written, never in caps, and a destructive action takes the status red.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<code>label</code> is required: the menu’s accessible name and, on a phone, the sheet’s title. Give it
-				the trigger’s accessible name: the button’s text, or an icon button’s <code>aria-label</code>. The label is
-				a fixed string the app defines, shown in caps as the sheet title on phones, so it never carries user data;
-				name the row’s item through the trigger’s <code>aria-describedby</code>.
-			</li>
-			<li>
-				<code>trigger</code> is a snippet that spreads <code>props</code> onto a button; <code>bind:open</code>
-				also opens and closes the menu from code. Extra attributes go to the menu element, with Bits UI’s
-				placement props <code>side</code> (default <code>bottom</code>), <code>align</code> (default
-				<code>start</code>) and <code>sideOffset</code>, which apply from 600px only.
-			</li>
-			<li>
-				A control with a job of its own, such as a Save button, can open the menu as its <code>anchor</code>
-				in place of a trigger (see Opened by another control).
-			</li>
-			<li>
-				A menu that was never opened mounts only its trigger, or nothing beside an anchor, so a view can hold
-				many. The list mounts on the first open and stays mounted after it.
-			</li>
-			<li>
-				<code>MenuItem</code> runs <code>onSelect</code> and closes the menu; <code>tone="danger"</code> marks
-				an action that deletes or removes something. <code>MenuGroup</code> takes a <code>label</code> for a caps
-				heading, and <code>MenuSeparator</code> divides groups.
-			</li>
-			<li>
-				<code>href</code> on a <code>MenuItem</code> makes the row a link (see Links); <code>target</code>,
-				<code>rel</code> and <code>download</code> go with it.
-			</li>
-			<li>
-				<code>MenuCheckboxItem</code> binds <code>checked</code>; <code>MenuRadioGroup</code> binds
-				<code>value</code>, takes a <code>label</code> like a group and holds <code>MenuRadioItem</code>s. Give
-				them <code>closeOnSelect={'{false}'}</code> so the menu stays open and the change shows.
-			</li>
-			<li>
-				Keys: the arrow keys move the highlight and wrap around, <kbd>Home</kbd> and <kbd>End</kbd> jump to the
-				ends, a letter jumps to the next item that starts with it, <kbd>Enter</kbd> or <kbd>Space</kbd> runs the
-				item. <kbd>Escape</kbd> closes the menu and returns focus to the trigger; <kbd>Tab</kbd> closes it and
-				moves on, or returns focus to the trigger when nothing comes after it. A highlight the keys moved draws
-				the focus contour, a pointer’s only the tint.
-			</li>
-			<li>
-				There are no submenus. A long or nested set of choices belongs in a
-				<a href="/components/select">select</a> or a <a href="/components/dialog">dialog</a>.
-			</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="actions">
 		<h2 id="actions" class="hp-section-title">Actions</h2>
@@ -363,6 +317,58 @@
 			<li>
 				The app opens the menu on <kbd>↓</kbd> and <kbd>↑</kbd> and calls <code>preventDefault()</code>, so the
 				page does not scroll.
+			</li>
+		</ul>
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<code>label</code> is required: the menu’s accessible name and, on a phone, the sheet’s title. Give it
+				the trigger’s accessible name: the button’s text, or an icon button’s <code>aria-label</code>. The label is
+				a fixed string the app defines, shown in caps as the sheet title on phones, so it never carries user data;
+				name the row’s item through the trigger’s <code>aria-describedby</code>.
+			</li>
+			<li>
+				<code>trigger</code> is a snippet that spreads <code>props</code> onto a button; <code>bind:open</code>
+				also opens and closes the menu from code. Extra attributes go to the menu element, with Bits UI’s
+				placement props <code>side</code> (default <code>bottom</code>), <code>align</code> (default
+				<code>start</code>) and <code>sideOffset</code>, which apply from 600px only.
+			</li>
+			<li>
+				A control with a job of its own, such as a Save button, can open the menu as its <code>anchor</code>
+				in place of a trigger (see Opened by another control).
+			</li>
+			<li>
+				A menu that was never opened mounts only its trigger, or nothing beside an anchor, so a view can hold
+				many. The list mounts on the first open and stays mounted after it.
+			</li>
+			<li>
+				<code>MenuItem</code> runs <code>onSelect</code> and closes the menu; <code>tone="danger"</code> marks
+				an action that deletes or removes something. <code>oneLine</code> cuts a long label with an ellipsis, for
+				text a person wrote; put the whole text in <code>title</code>. <code>MenuGroup</code> takes a <code>label</code> for a caps
+				heading, and <code>MenuSeparator</code> divides groups.
+			</li>
+			<li>
+				<code>href</code> on a <code>MenuItem</code> makes the row a link (see Links); <code>target</code>,
+				<code>rel</code> and <code>download</code> go with it.
+			</li>
+			<li>
+				<code>MenuCheckboxItem</code> binds <code>checked</code>; <code>MenuRadioGroup</code> binds
+				<code>value</code>, takes a <code>label</code> like a group and holds <code>MenuRadioItem</code>s. Give
+				them <code>closeOnSelect={'{false}'}</code> so the menu stays open and the change shows.
+			</li>
+			<li>
+				Keys: the arrow keys move the highlight and wrap around, <kbd>Home</kbd> and <kbd>End</kbd> jump to the
+				ends, a letter jumps to the next item that starts with it, <kbd>Enter</kbd> or <kbd>Space</kbd> runs the
+				item. <kbd>Escape</kbd> closes the menu and returns focus to the trigger; <kbd>Tab</kbd> closes it and
+				moves on, or returns focus to the trigger when nothing comes after it. A highlight the keys moved draws
+				the focus contour, a pointer’s only the tint.
+			</li>
+			<li>
+				There are no submenus. A long or nested set of choices belongs in a
+				<a href="/components/select">select</a> or a <a href="/components/dialog">dialog</a>.
 			</li>
 		</ul>
 	</section>

@@ -1,7 +1,11 @@
 <script lang="ts" module>
 	import type { HTMLAttributes } from 'svelte/elements';
 
-	/** Attributes and `class` go to the toast box while one shows. */
+	/**
+	 * Attributes and `class` go to the toast box while one shows. A page with
+	 * a fixed bar at the bottom sets `--toast-bottom` to the bar's height, on
+	 * the root element or with a class here, and the toast sits above the bar.
+	 */
 	export type ToasterProps = Omit<HTMLAttributes<HTMLElement>, 'children'> & {
 		/** The toast region's name, for landmark navigation (default "Notifications"). */
 		label?: string;
@@ -345,7 +349,10 @@
 	   app sets it with a class on the Toaster and a rule in its stylesheet;
 	   the default is the var() fallback, so any rule wins whatever its
 	   specificity), inside the page gutters and the safe areas, so it never
-	   meets a screen edge. Bits UI sets
+	   meets a screen edge. --toast-bottom, 0px unless an app sets it the same
+	   way or on the root element, lifts it over the app's own fixed bar at the
+	   bottom: the bar's height, without the bottom safe area, which is added
+	   here. Bits UI sets
 	   pointer-events: none on <body> while a dialog or a list is open; the
 	   toast takes presses anyway. A drag along either axis is the swipe's,
 	   so it never scrolls the page under the toast; pinch zoom stays the
@@ -353,7 +360,7 @@
 	.hp-toaster {
 		position: fixed;
 		right: calc(var(--gutter) + env(safe-area-inset-right));
-		bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+		bottom: calc(var(--toast-bottom, 0px) + var(--gutter) + env(safe-area-inset-bottom));
 		left: calc(var(--gutter) + env(safe-area-inset-left));
 		z-index: var(--layer-toast);
 		display: flex;
@@ -373,11 +380,12 @@
 	}
 
 	/* Over AppShell's bottom bar (compact widths, data-bar), which is
-	   --header-height high above the bottom safe area. While the on-screen
-	   keyboard is up, the inline bottom wins: the bar is under the keyboard. */
+	   --header-height high above the bottom safe area; --toast-bottom comes on
+	   top of it. While the on-screen keyboard is up, the inline bottom wins:
+	   the bars are under the keyboard. */
 	@media (max-width: 599px) {
 		:global(:where(html:has(.hp-app-shell[data-bar]))) .hp-toaster {
-			bottom: calc(var(--header-height) + var(--gutter) + env(safe-area-inset-bottom));
+			bottom: calc(var(--header-height) + var(--toast-bottom, 0px) + var(--gutter) + env(safe-area-inset-bottom));
 		}
 	}
 

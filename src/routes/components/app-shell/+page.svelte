@@ -1,6 +1,8 @@
 <script lang="ts">
+	import Code from '../../Code.svelte';
 	import LabelsTable from '../../LabelsTable.svelte';
 	import PageLinks from '../../PageLinks.svelte';
+	import exampleCode from './Example.svelte?raw';
 	import { page } from '$app/state';
 	import AppShell, {
 		type AppShellCompactNav,
@@ -151,6 +153,16 @@
 		This page renders without the docs site’s own header, so the frame you see is the component; the
 		wordmark leads back to the index.
 	</p>
+
+	<section aria-labelledby="example">
+		<h2 id="example" class="hp-section-title">Example</h2>
+		<p class="lede">
+			The smallest frame: a title, the destinations and the page’s content. The
+			<a href="/app">specimen app</a> shows a full one running.
+		</p>
+		<!-- A listing, not a live frame: AppShell fills a whole window. Example.svelte is read as text and never mounted. -->
+		<Code code={exampleCode} lang="svelte" />
+	</section>
 
 	<section aria-labelledby="try">
 		<h2 id="try" class="hp-section-title">Try it</h2>

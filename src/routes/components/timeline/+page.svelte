@@ -2,6 +2,9 @@
 	import Button from '#lib/components/Button.svelte';
 	import Timeline, { type TimelineEvent } from '#lib/components/Timeline.svelte';
 	import { Motion } from '#lib/motion/index.js';
+	import ExampleFrame from '../../Example.svelte';
+	import Example from './Example.svelte';
+	import exampleCode from './Example.svelte?raw';
 
 	// Every mix of detail and time: both, neither, detail only, time only.
 	const history: TimelineEvent[] = [
@@ -89,36 +92,7 @@
 		title says the status in words.
 	</p>
 
-	<section aria-labelledby="usage">
-		<h2 id="usage" class="hp-section-title">Usage</h2>
-		<ul class="notes">
-			<li>
-				<strong>Events.</strong> <code>events</code> renders in the order given, oldest first or newest
-				first; pick one order per app. It renders an <code>&lt;ol&gt;</code>.
-			</li>
-			<li>
-				<strong>Text.</strong> <code>title</code> says what happened, as the app or a user wrote it.
-				<code>detail</code> is an optional second line in the muted ink.
-			</li>
-			<li>
-				<strong>When.</strong> <code>date</code> is shown as given, and <code>time</code>, if set,
-				follows it. <code>datetime</code> is the machine-readable moment for
-				<code>&lt;time datetime&gt;</code>; it defaults to <code>date</code>, or
-				<code>date</code>T<code>time</code> with a time, so ISO dates need nothing else.
-			</li>
-			<li>
-				<strong>Arrivals.</strong> <code>key</code> names the field that identifies an event, as on
-				Table. With it, <code>arrivals</code> fades an event that joins after the first render in where
-				it lands, and fades an event that goes out in place.
-			</li>
-			<li>
-				<strong>Tone.</strong> <code>tone</code> colours the node: <code>ok</code> green for done,
-				<code>warn</code> yellow for waiting or needs you, <code>danger</code> red for failed. Without it
-				the node is titanium. The title must say the same status.
-			</li>
-			<li>Extra attributes and <code>class</code> go to the <code>&lt;ol&gt;</code>.</li>
-		</ul>
-	</section>
+	<ExampleFrame code={exampleCode}><Example /></ExampleFrame>
 
 	<section aria-labelledby="events">
 		<h2 id="events" class="hp-section-title">Events</h2>
@@ -190,6 +164,37 @@
 			<Button onclick={removeActivity} disabled={activity.length === 0}>Remove the oldest</Button>
 		</div>
 		<Timeline events={activity} key="id" arrivals />
+	</section>
+
+	<section aria-labelledby="usage">
+		<h2 id="usage" class="hp-section-title">Usage</h2>
+		<ul class="notes">
+			<li>
+				<strong>Events.</strong> <code>events</code> renders in the order given, oldest first or newest
+				first; pick one order per app. It renders an <code>&lt;ol&gt;</code>.
+			</li>
+			<li>
+				<strong>Text.</strong> <code>title</code> says what happened, as the app or a user wrote it.
+				<code>detail</code> is an optional second line in the muted ink.
+			</li>
+			<li>
+				<strong>When.</strong> <code>date</code> is shown as given, and <code>time</code>, if set,
+				follows it. <code>datetime</code> is the machine-readable moment for
+				<code>&lt;time datetime&gt;</code>; it defaults to <code>date</code>, or
+				<code>date</code>T<code>time</code> with a time, so ISO dates need nothing else.
+			</li>
+			<li>
+				<strong>Arrivals.</strong> <code>key</code> names the field that identifies an event, as on
+				Table. With it, <code>arrivals</code> fades an event that joins after the first render in where
+				it lands, and fades an event that goes out in place.
+			</li>
+			<li>
+				<strong>Tone.</strong> <code>tone</code> colours the node: <code>ok</code> green for done,
+				<code>warn</code> yellow for waiting or needs you, <code>danger</code> red for failed. Without it
+				the node is titanium. The title must say the same status.
+			</li>
+			<li>Extra attributes and <code>class</code> go to the <code>&lt;ol&gt;</code>.</li>
+		</ul>
 	</section>
 </main>
 
