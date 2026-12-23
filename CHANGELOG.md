@@ -2,6 +2,16 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.16.0 (2026-12-23)
+
+topic-map's request: small thumbnails that grow under the mouse. Nothing is renamed or removed.
+
+- **Added**:
+  - `HoverPreview`: a larger view beside a small thumbnail, after 300ms (`delayDuration`) of a resting mouse or visible keyboard focus, never on touch. `trigger` gets `props` for the app's own element, which may sit inside a link or be the link; they add no role, description or tab stop. `children` mount only while it is open. The panel lets the pointer through, so a press on what it covers still lands there, and screen readers skip it. One shows at a time.
+  - `--hover-preview-width` (480px) for its width.
+- **Fixed**:
+  - `CodeBlock` and `.hp-prose-code`: the line colours of a diff with a copy button reach the right edge of the box. Before, they stopped at the button's column. The button now has a row over the diff, shared with the title when there is one.
+
 ## 0.15.0 (2026-12-23)
 
 - **Added**:

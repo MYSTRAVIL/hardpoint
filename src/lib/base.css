@@ -655,6 +655,18 @@ body {
 :where(.hp-prose .hp-prose-code:not(:has(> .hp-prose-copy))) > :where(pre, .hp-prose-code-title) {
 	margin-inline-end: 0;
 }
+/* A diff's tint runs from edge to edge, so a column beside it would cut it
+   off. Its button gets a row over the listing instead, the title's row when
+   there is one, and no text runs beneath it here either. */
+:where(.hp-prose .hp-prose-code:has(> .hp-prose-copy):has(> pre > code > :is(.hp-code-add, .hp-code-del, .hp-code-meta))) {
+	display: grid;
+	grid-template: minmax(calc(var(--control-height) + var(--space-2)), auto) auto / minmax(0, 1fr);
+}
+:where(.hp-prose .hp-prose-code:has(> .hp-prose-copy)) > :where(pre:has(> code > :is(.hp-code-add, .hp-code-del, .hp-code-meta))) {
+	grid-row: 2;
+	margin-inline-end: 0;
+	padding-block-start: 0;
+}
 
 /* What CodeBlock marks in a listing: each kind in its --code-* colour,
    comments muted. The colours help the eye; the text says it all without

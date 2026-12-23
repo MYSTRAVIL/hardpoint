@@ -67,6 +67,7 @@ export { default as Combobox, type ComboboxFilter, type ComboboxItem, type Combo
 export { default as MultiSelect, type MultiSelectItem, type MultiSelectLabelBeside, type MultiSelectProps } from './components/MultiSelect.svelte';
 export { default as Tooltip, type TooltipProps, type TooltipTriggerSnippetProps } from './components/Tooltip.svelte';
 export { default as TooltipGroup, type TooltipGroupProps } from './components/TooltipGroup.svelte';
+export { default as HoverPreview, type HoverPreviewProps, type HoverPreviewTriggerSnippetProps } from './components/HoverPreview.svelte';
 export { default as Disclosure, type DisclosureProps, type DisclosureTitleElement } from './components/Disclosure.svelte';
 export { default as Toaster, type ToasterProps } from './components/Toaster.svelte';
 export { toast, type ToastAction, type ToastHandle, type ToastOptions } from './components/toast.svelte.js';

@@ -75,6 +75,7 @@ export const groups: IndexGroup[] = [
 			{ href: '/components/dialog', title: 'Dialog', desc: 'A centred dialog from 600px; a bottom sheet that swipes down to close, or a full-screen form, on phones.' },
 			{ href: '/components/popover', title: 'Popover', desc: 'A small panel anchored to its trigger from 600px; the bottom sheet, with a close button, on phones.' },
 			{ href: '/components/tooltip', title: 'Tooltip', desc: 'A short line of text over a control for mouse and keyboard users; it never opens on touch, so its text is always on screen or in the label too.' },
+			{ href: '/components/hover-preview', title: 'Hover preview', desc: 'A larger view beside a small thumbnail while a mouse rests on it or its link has keyboard focus; it never opens on touch and lets presses through.' },
 			{ href: '/components/image-viewer', title: 'Image viewer', desc: 'One image over the whole screen: a pinch, a double-tap, the wheel or the keys zoom it, a drag moves it, a swipe down closes it; an optional title and Download.' },
 		]
 	},

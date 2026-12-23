@@ -1,6 +1,7 @@
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	import { Tooltip as BitsTooltip } from 'bits-ui';
+	import { oneOpen } from './internal/one-open.svelte.js';
 
 	export type TooltipTriggerSnippetProps = {
 		/**
@@ -37,10 +38,7 @@
 		ref?: HTMLElement | null;
 	};
 
-	// Bits UI keeps one tooltip open at a time per provider, and each Tooltip
-	// outside a TooltipGroup has its own provider, so the rule spans them here:
-	// the close function of the open tooltip, if any.
-	let closeOpen: (() => void) | null = null;
+	const onlyOne = oneOpen();
 </script>
 
 <script lang="ts">
@@ -66,19 +64,10 @@
 	// tooltip in the row skips the delay; outside one, the tooltip has its own.
 	const grouped = inTooltipGroup();
 
-	// Opening this tooltip closes any other one, for example one a resting
-	// pointer opened when keyboard focus opens this.
-	const close = () => {
-		open = false;
-	};
-	$effect(() => {
-		if (!open) return;
-		if (closeOpen !== close) closeOpen?.();
-		closeOpen = close;
-		return () => {
-			if (closeOpen === close) closeOpen = null;
-		};
-	});
+	onlyOne(
+		() => open,
+		() => (open = false)
+	);
 
 	// Bits UI's portal and content mount on the first open, so a closed
 	// tooltip costs only its control. The trigger's description exists only

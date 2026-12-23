@@ -32,6 +32,7 @@ In the decisions, "the user" is Hardpoint's owner. A decision without a name is 
 | A list beside the open item | `ListDetail` |
 | Settings with many categories | `SettingsLayout` |
 | A card or a panel | `Section`. There is no Card. |
+| A thumbnail that grows under the mouse | `HoverPreview` round it, with a `MediaFrame` inside |
 | A key figure | `Stat`, with a `Sparkline` for its trend |
 | A status in running text; in a table | `Status`; a column's `mark` |
 | A data value in a row | `Chip`. `Tag` is for fixed labels. |
@@ -47,7 +48,7 @@ A part that other apps could share belongs in Hardpoint, so request it instead o
 - **CSS order.** `fonts.css`, `tokens.css`, `base.css`, then the app's own. `base.css` styles elements page-wide at no specificity: a `p` stops at `--measure`, images are blocks, and `[hidden]` hides with `!important`.
 - **Theme.** `data-theme` on `<html>` only, set before the first paint. Overlays render in a portal on `<body>`, so a theme on a subtree would miss them.
 - **Strict CSP.** Every component runs under `style-src 'self'`. A `style` attribute in the app's own markup is blocked, so set a Hardpoint property with a class. Render on the client under such a policy, because a server would write `style:` values as attributes.
-- **Properties an app may set.** They are read as `var(--name, default)` and never declared by the component, so a class on it wins: `--popover-width`, `--tooltip-width`, `--toast-width`, `--toast-bottom`, `--dialog-width`, `--dialog-height`, `--notice-gap`, `--section-gap`, `--list-detail-height`, `--list-detail-padding`, `--list-detail-inset`, `--settings-layout-list-width`, `--settings-layout-top`, `--media-frame-ratio`, `--media-image-width`, `--bar-chart-height`, `--sparkline-width` and `--sparkline-height`. `MediaFrame` writes `--media-frame-ratio` itself from `ratio`, so set one or the other.
+- **Properties an app may set.** They are read as `var(--name, default)` and never declared by the component, so a class on it wins: `--popover-width`, `--tooltip-width`, `--hover-preview-width`, `--toast-width`, `--toast-bottom`, `--dialog-width`, `--dialog-height`, `--notice-gap`, `--section-gap`, `--list-detail-height`, `--list-detail-padding`, `--list-detail-inset`, `--settings-layout-list-width`, `--settings-layout-top`, `--media-frame-ratio`, `--media-image-width`, `--bar-chart-height`, `--sparkline-width` and `--sparkline-height`. `MediaFrame` writes `--media-frame-ratio` itself from `ratio`, so set one or the other.
 - **Hooks for styles and tests.** The root class `hp-<name>`, the `data-*` state attributes and ARIA are stable.
 - **Other languages.** Every built-in text is a prop. The component's page lists them under Labels.
 - **Links.** `href` values go to `<a>` as given. An app that feeds in untrusted data checks the address first.
@@ -142,6 +143,10 @@ A part that other apps could share belongs in Hardpoint, so request it instead o
 ### Tooltip, TooltipGroup
 
 **For** a short text about a control, on hover and on keyboard focus. **Does not** open on touch, so it is never the only way to its text. **Instead** use `Popover` for text a tap must reach. **Decisions:** one tooltip is open at a time on the page. `TooltipGroup` around a toolbar opens the next one at once after the first (the user, 2026-11-10).
+
+### HoverPreview
+
+**For** a larger view of a small thumbnail beside it, while a mouse rests on it or its control has visible keyboard focus. The trigger may sit inside a link or a button, or be that control. **Does not** open on touch, take a press or speak to a screen reader, so it repeats only what the page already says. **Instead** use `Popover` for text or controls of its own, `Tooltip` for a name, `ImageViewer` for a close look on any device. **Decisions:** the panel is `inert` and lets the pointer through, because it often covers the title of the same link, and a press there must follow it. So the pointer cannot rest on the panel; moving off the trigger closes it. Focus waits the same 300 ms as the mouse, so tabbing through a long table loads no image on the way.
 
 ### Toaster, toast()
 
@@ -277,7 +282,7 @@ A part that other apps could share belongs in Hardpoint, so request it instead o
 
 - **Width.** Blocks do not stop at `--measure`; the container decides, so give it a readable width. Gaps and indents are in `em` and follow the container's text size.
 - **Headings** stay as written, never caps: h1 and h2 take the page and section title sizes, h3 to h6 keep the text size and step down in weight, then in ink.
-- **Code.** A listing scrolls sideways inside a hairline with no fill, because the hover fill is too faint on black and the band fill too heavy under a long listing. A copy button of the app's own goes in `.hp-prose-code` with the class `hp-prose-copy`, beside the `pre`, so a renderer that replaces the `pre` keeps it.
+- **Code.** A listing scrolls sideways inside a hairline with no fill, because the hover fill is too faint on black and the band fill too heavy under a long listing. A copy button of the app's own goes in `.hp-prose-code` with the class `hp-prose-copy`, beside the `pre`, so a renderer that replaces the `pre` keeps it. It has a column at the end of the box; in a diff it has a row over the listing, because a column would cut off the line colours.
 - **Tables** go in `.hp-prose-scroll`. Every body row has a line, because cells that wrap into several lines need one.
 - **Keyboard.** The app adds `tabindex="0"` to scrolling blocks it renders itself. `CodeBlock` does so on its own.
 
@@ -301,6 +306,7 @@ An idea here was built or weighed and dropped. Do not propose it again without n
 | Dialog, Popover | follow the window width while open | turning a phone rebuilt the content and lost what was typed |
 | Sheet | drag to expand | it opens at up to half the screen and its body scrolls |
 | Tooltip | one provider per tooltip and nothing more | two could be open at once |
+| HoverPreview | Bits UI's `LinkPreview` | it makes the link a `button` with a dialog, hears focus on the trigger only and holds the pointer over what lies under it |
 | Toast | the 4 px `pop` of a menu | nobody saw it at the edge of a phone |
 | ImageViewer | fetch a `data:` image to save it | a strict `connect-src` blocks it, so it is decoded in place |
 | AppShell | set scroll padding from script | a CSS rule works before hydration and an app can override it |

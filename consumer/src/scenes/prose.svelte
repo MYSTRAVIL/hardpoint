@@ -29,6 +29,7 @@ function long() &#123; return 'a line that is much longer than the column so tha
 		</div>
 		<CodeBlock code={"// note\nconst answer = 42;"} lang="ts" oncopy={() => copied++} copyLabel="Copy listing" />
 		<CodeBlock code={"-old line\n+new line that is much longer than the column so that the block has to scroll sideways\n same"} lang="diff" title="src/answer.ts" />
+		<CodeBlock class="copied-diff" code={"-old line\n+new line that is much longer than the column so that the block has to scroll sideways\n same"} lang="diff" oncopy={() => copied++} copyLabel="Copy diff" />
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class="hp-prose-scroll" tabindex="0">
 			<table>

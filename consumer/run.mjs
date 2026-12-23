@@ -849,6 +849,173 @@ const drivers = {
 	},
 	// Focus comes back to the trigger however it was pressed: on touch, where a tap focuses nothing, and in
 	// a browser that does not focus a pressed button.
+	async hoverpreview(c) {
+		const { page } = c;
+		const panel = page.locator('.hp-hover-preview');
+		const link = (n) => page.locator(`a[href="#clip-${n}"]`);
+		const thumb = (n) => page.locator(`#thumb-${n}`);
+		const edge = page.locator('a[href="#edge"]');
+		const followed = () => page.locator('output').textContent();
+		const shown = () => panel.waitFor({ state: 'visible', timeout: 3000 });
+		const hidden = () => panel.waitFor({ state: 'detached', timeout: 3000 });
+		const away = () => page.mouse.move(700, 850);
+		// Inside the window, beside the trigger, over everything at its own centre.
+		const placed = async (trigger, width) => {
+			await wait(300);
+			const got = await panel.evaluate((n) => {
+				const { left, top, right, bottom, width } = n.getBoundingClientRect();
+				const img = n.querySelector('img');
+				return { left, top, right, bottom, width, inert: n.inert, table: !!n.closest('table, .wide-frame'), image: img?.complete && img.naturalWidth > 0, vw: innerWidth, vh: innerHeight };
+			});
+			const box = await trigger.boundingBox();
+			c.info(`preview: ${JSON.stringify(got)}`);
+			if (got.left < 0 || got.top < 0 || got.right > got.vw || got.bottom > got.vh) throw new Error('outside the window');
+			if (got.left < box.x + box.width && got.right > box.x) throw new Error('over its trigger, not beside it');
+			if (width && Math.abs(got.width - width) > 0.5) throw new Error(`${got.width}px wide, expected ${width}`);
+			if (got.table) throw new Error('rendered inside the table');
+			if (!got.inert) throw new Error('not inert');
+			if (!got.image) throw new Error('its image did not load');
+			return got;
+		};
+
+		await c.step('closed previews mount no layers and leave the trigger as it was', async () => {
+			const before = await bodyNodes(page);
+			await c.press(page.getByRole('button', { name: 'Mount the clips' }));
+			await thumb(4).waitFor({ timeout: 3000 });
+			await wait(100);
+			const added = (await bodyNodes(page)) - before;
+			if (added !== 0) throw new Error(`five closed previews added ${added} nodes to <body>`);
+			const names = ['role', 'tabindex', 'type', 'aria-describedby', 'aria-haspopup', 'aria-expanded', 'disabled'];
+			for (const loc of [thumb(1), edge]) {
+				const got = await attrs(loc, names);
+				if (got.some((v) => v !== null)) throw new Error('trigger attributes: ' + JSON.stringify(got));
+			}
+		});
+
+		if (c.touch) {
+			await c.step('a tap follows the link and opens nothing', async () => {
+				await thumb(1).tap();
+				await wait(700);
+				if ((await followed()) !== '1') throw new Error('followed: ' + (await followed()));
+				if (await panel.count()) throw new Error('a tap opened the preview');
+			});
+		} else {
+			await c.step('a resting pointer opens it after the delay, beside the thumbnail', async () => {
+				await recordEntrance(page, '.hp-hover-preview');
+				await thumb(1).hover();
+				await wait(150);
+				if (await panel.count()) throw new Error('open before the delay');
+				await shown();
+				await placed(thumb(1), 480);
+				await assertEntrance(page);
+				if ((await attrs(link(1), ['aria-describedby']))[0] !== null) throw new Error('the link is described');
+				await away();
+				await hidden();
+			});
+			await c.step('a sweep over the thumbnails opens nothing', async () => {
+				for (const n of [1, 2, 3, 4]) {
+					await thumb(n).hover();
+					await wait(60);
+				}
+				await away();
+				await wait(500);
+				if (await panel.count()) throw new Error('a sweep opened a preview');
+			});
+			await c.step('a press on the title under the preview follows the link', async () => {
+				await thumb(2).hover();
+				await shown();
+				const p = await placed(thumb(2), 480);
+				const t = await link(2).locator('.clip-title').boundingBox();
+				const [x, y] = [t.x + t.width / 2, t.y + t.height / 2];
+				if (x < p.left || x > p.right || y < p.top || y > p.bottom) throw new Error('the preview does not cover the title, so this proves nothing');
+				await page.mouse.click(x, y);
+				if ((await followed()) !== '2') throw new Error('followed: ' + (await followed()));
+				await hidden();
+			});
+			await c.step('a press on the thumbnail follows the link at once, closes it and it stays closed', async () => {
+				await thumb(3).hover();
+				await shown();
+				await page.mouse.down();
+				await hidden();
+				await page.mouse.up();
+				if ((await followed()) !== '23') throw new Error('followed: ' + (await followed()));
+				await wait(600);
+				if (await panel.count()) throw new Error('it opened again under a resting pointer');
+				await away();
+				await thumb(4).hover();
+				await wait(80);
+				await page.mouse.click(...Object.values(await thumb(4).boundingBox().then((b) => ({ x: b.x + 20, y: b.y + 20 }))));
+				await wait(600);
+				if ((await followed()) !== '234') throw new Error('a press before the delay: ' + (await followed()));
+				if (await panel.count()) throw new Error('a press before the delay did not cancel it');
+				await away();
+			});
+			await c.step('without room on its side it flips, at the width a class sets', async () => {
+				await edge.hover();
+				await shown();
+				const p = await placed(edge, 320);
+				const box = await edge.boundingBox();
+				if (p.right > box.x) throw new Error('did not flip to the left');
+				await away();
+				await hidden();
+			});
+			await c.step('one at a time: a resting pointer closes the one focus opened', async () => {
+				await link(1).focus();
+				await page.keyboard.press('Shift+Tab');
+				await page.keyboard.press('Tab');
+				await shown();
+				await thumb(3).hover();
+				await wait(700);
+				const count = await panel.count();
+				if (count !== 1) throw new Error(`${count} previews are open`);
+				await away();
+				await hidden();
+			});
+			await c.step('a scroll closes it', async () => {
+				await thumb(1).hover();
+				await shown();
+				await page.mouse.wheel(0, 200);
+				await hidden();
+				await away();
+				await page.evaluate(() => scrollTo(0, 0));
+			});
+		}
+
+		await c.step('keyboard focus on the link opens it after the delay; Escape closes it and focus stays', async () => {
+			await page.evaluate(() => document.activeElement?.blur());
+			await link(1).focus();
+			await page.keyboard.press('Shift+Tab');
+			await page.keyboard.press('Tab');
+			if (await panel.count()) throw new Error('open before the delay');
+			await shown();
+			await placed(thumb(1));
+			await page.keyboard.press('Escape');
+			await hidden();
+			if (!(await link(1).evaluate((n) => n === document.activeElement))) throw new Error('Escape moved focus');
+		});
+		await c.step('Tab moves the preview to the next link, and Enter follows it and closes it', async () => {
+			await page.keyboard.press('Tab');
+			await shown();
+			const before = await followed();
+			await page.keyboard.press('Enter');
+			await hidden();
+			if ((await followed()) !== before + '2') throw new Error('followed: ' + (await followed()));
+			// Back from the tab the link opened: the window hands focus back to the link.
+			await link(2).evaluate((n) => {
+				n.dispatchEvent(new FocusEvent('blur'));
+				n.dispatchEvent(new FocusEvent('focus'));
+			});
+			await wait(600);
+			if (await panel.count()) throw new Error('it opened when the window got its focus back');
+			await page.keyboard.press('Tab');
+			await shown();
+			await page.keyboard.press('Shift+Tab');
+			await page.keyboard.press('Shift+Tab');
+			await wait(700);
+			if ((await panel.count()) !== 1) throw new Error('previews open after moving on: ' + (await panel.count()));
+		});
+	},
+
 	async overlayfocus(c) {
 		const { page } = c;
 		const active = () => page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120));
@@ -3510,6 +3677,22 @@ const drivers = {
 			const sw = await page.locator('.hp-prose-scroll').evaluate((n) => [n.scrollWidth, n.clientWidth]);
 			c.info('table scroll area scrollWidth/clientWidth: ' + sw.join('/'));
 			if (c.touch && sw[0] <= sw[1]) throw new Error('wide table does not scroll at 390');
+		});
+		await c.step('a diff with a copy button: the tint reaches both edges, at rest and scrolled, and the button is above the listing', async () => {
+			const got = await page.locator('.copied-diff').evaluate((box) => {
+				const pre = box.querySelector('pre');
+				const rect = (n) => n.getBoundingClientRect();
+				const inner = { left: rect(box).left + box.clientLeft, right: rect(box).left + box.clientLeft + box.clientWidth };
+				const gaps = () => [...box.querySelectorAll('.hp-code-add, .hp-code-del')].map((line) => Math.max(rect(line).left - inner.left, inner.right - Math.min(rect(line).right, rect(pre).right)));
+				const rest = gaps();
+				pre.scrollLeft = pre.scrollWidth;
+				const end = gaps();
+				pre.scrollLeft = 0;
+				return { rest, end, clear: rect(pre).top - rect(box.querySelector('.hp-prose-copy')).bottom };
+			});
+			c.info('diff gaps: ' + JSON.stringify(got));
+			if (Math.max(...got.rest, ...got.end) > 0.5) throw new Error('the tint stops before an edge: ' + JSON.stringify(got));
+			if (got.clear < 0) throw new Error('the copy button lies over the listing: ' + got.clear);
 		});
 	},
 

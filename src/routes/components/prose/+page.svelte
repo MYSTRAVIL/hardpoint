@@ -368,8 +368,9 @@ server:
 				A copy button goes in <code>.hp-prose-code</code>, a wrapper around the
 				<code>pre</code> and the app's Button with the class <code>hp-prose-copy</code>. The button sits
 				at the top end of the box and the <code>pre</code> leaves room for it, so text never runs under
-				it. It is outside the code, so a renderer that replaces the <code>pre</code> keeps it. Use the
-				tertiary icon Button.
+				it: a column at its end, or in a diff a row above, so the line colours reach both edges. It is
+				outside the code, so a renderer that replaces the <code>pre</code> keeps it. Use the tertiary
+				icon Button.
 			</li>
 			<li>
 				A table in <code>.hp-prose-scroll</code> that is wider than the column scrolls sideways inside

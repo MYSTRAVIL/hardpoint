@@ -5,6 +5,17 @@
 .wide-tooltip {
 	--tooltip-width: 360px;
 }
+.narrow-preview {
+	--hover-preview-width: 320px;
+}
+.clip {
+	display: inline-flex;
+	gap: var(--space-3);
+	align-items: center;
+}
+.end {
+	justify-content: end;
+}
 .wide-toast {
 	--toast-width: 36rem;
 }
