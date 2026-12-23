@@ -1,25 +1,33 @@
 <script lang="ts" module>
 	import { Meter as BitsMeter } from 'bits-ui';
+	import type { Snippet } from 'svelte';
 
 	/** A status hue for the bar: `ok` fine, `warn` needs attention, `danger` bad. */
 	export type MeterTone = 'ok' | 'warn' | 'danger';
 
 	/**
-	 * The meter's accessible name: a `label` line above the bar, an
-	 * `aria-label` or an `aria-labelledby`. Exactly one.
+	 * The meter's accessible name: a visible `label`, an `aria-label` or an
+	 * `aria-labelledby`. Exactly one.
 	 */
 	type MeterName =
 		| {
 				/**
-				 * A line above the bar saying what is measured, as written (never
-				 * caps: it may hold a name). It names the meter.
+				 * What is measured, as written (never caps: it may hold a name),
+				 * on a line above the bar, or before it when `compact`. It names
+				 * the meter.
 				 */
 				label: string;
+				/**
+				 * A small decoration before the label, such as a dot on the one
+				 * in use. It is hidden from assistive technology, so say what it
+				 * means in `label` or `detail`.
+				 */
+				lead?: Snippet;
 				'aria-label'?: never;
 				'aria-labelledby'?: never;
 		  }
-		| { label?: never; 'aria-label': string; 'aria-labelledby'?: never }
-		| { label?: never; 'aria-label'?: never; 'aria-labelledby': string };
+		| { label?: never; lead?: never; 'aria-label': string; 'aria-labelledby'?: never }
+		| { label?: never; lead?: never; 'aria-label'?: never; 'aria-labelledby': string };
 
 	export type MeterProps = Omit<BitsMeter.RootProps, 'value' | 'child' | 'children'> & {
 		/**
@@ -34,15 +42,22 @@
 		/** The bottom of the range. Default 0. */
 		min?: number;
 		/**
-		 * How many segments the bar has (default 20, at least 2). A segment
-		 * lights once the value has passed its whole share, so the bar never
-		 * shows more than the value.
+		 * One line: label, a thinner bar, value, `detail`. For several related
+		 * meters under each other, inside a `MeterGroup`, which lines their
+		 * columns up.
+		 */
+		compact?: boolean;
+		/**
+		 * How many segments the bar has (default 20, or 10 when `compact`; at
+		 * least 2). A segment lights once the value has passed its whole
+		 * share, so the bar never shows more than the value.
 		 */
 		segments?: number;
 		/**
 		 * The value in words, such as `4.2 of 5 GB`. Shown at the end of the
-		 * label line and read as `aria-valuetext`. Without it both give the
-		 * share of the range, rounded down.
+		 * label line, or after the bar when `compact`, and read as
+		 * `aria-valuetext`. Without it both give the share of the range,
+		 * rounded down.
 		 */
 		valueText?: string;
 		/**
@@ -69,9 +84,9 @@
 		 */
 		marker?: number;
 		/**
-		 * A muted line under the bar, as written. Assistive technology reads
-		 * it as the meter's description; the app's own `aria-describedby`
-		 * ids follow it.
+		 * A muted line under the bar, or at the end of the row when
+		 * `compact`, as written. Assistive technology reads it as the meter's
+		 * description; the app's own `aria-describedby` ids follow it.
 		 */
 		detail?: string;
 	} & MeterName;
@@ -82,8 +97,10 @@
 		value,
 		max = 100,
 		min = 0,
-		segments = 20,
+		compact = false,
+		segments = compact ? 10 : 20,
 		label,
+		lead,
 		valueText,
 		warnAt,
 		dangerAt,
@@ -149,9 +166,13 @@
 	attributes and `class` go to it. Its children are presentational to
 	assistive technology, so the label line names it through
 	`aria-labelledby`, the value as shown reaches it as `aria-valuetext`, and
-	the detail line describes it. The marker is a decoration.
+	the detail line describes it. The marker and the lead are decorations.
 	A segment that lights, goes out or changes tone fades its colour over
 	--dur-segment; the marker moves at once.
+
+	`compact` keeps the same markup and only lays it out on one row of five
+	columns: lead, label, bar, value, detail. Inside a MeterGroup the rows
+	share the group's columns.
 -->
 <BitsMeter.Root
 	bind:ref
@@ -168,12 +189,16 @@
 			{...props}
 			{id}
 			class={['hp-meter', className]}
+			data-compact={compact ? '' : undefined}
 			data-tone={shownTone}
 			data-lit={lit}
 			data-segments={count}
 		>
 			{#if label}
 				<div class="hp-meter-line">
+					{#if lead}
+						<span class="hp-meter-lead" aria-hidden="true">{@render lead()}</span>
+					{/if}
 					<span id={labelId} class="hp-meter-label">{label}</span>
 					<span class="hp-meter-value">{shown}</span>
 				</div>
@@ -203,21 +228,33 @@
 
 	/* 16px on touch, the dense 14px on fine pointers. The value keeps the
 	   end of the line; a long label wraps rather than widen the page. */
-	.hp-meter-line {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--space-4);
+	.hp-meter-line,
+	.hp-meter[data-compact] {
 		font-size: var(--type-body);
 		line-height: 24px;
 	}
 	@media (pointer: fine) {
-		.hp-meter-line {
+		.hp-meter-line,
+		.hp-meter[data-compact] {
 			font-size: var(--type-dense);
 			line-height: 20px;
 		}
 	}
+	.hp-meter-line {
+		display: flex;
+		align-items: baseline;
+	}
+	/* Centred on the label's first line. */
+	.hp-meter-lead {
+		display: flex;
+		flex: none;
+		align-items: center;
+		align-self: flex-start;
+		height: 1lh;
+		margin-inline-end: var(--space-2);
+	}
 	.hp-meter-label {
+		flex: 1;
 		min-width: 0;
 		color: var(--text);
 		overflow-wrap: anywhere;
@@ -227,6 +264,7 @@
 	   meaning alone. */
 	.hp-meter-value {
 		flex: none;
+		margin-inline-start: var(--space-4);
 		color: var(--muted);
 		font-variant-numeric: tabular-nums;
 	}
@@ -290,5 +328,66 @@
 		color: var(--muted);
 		font-size: var(--type-caption);
 		line-height: 18px;
+	}
+
+	/* ---- Compact: one row ------------------------------------------------
+
+	   Lead, label, bar, value, detail. The columns take their width from the
+	   text and the bar takes the rest, at least 40px. Each part carries the
+	   space beside it and the column gap is 0, so a part no row has takes no
+	   room at all. When the row is too narrow, text wraps inside its own
+	   column. The label may take what 272px for the other columns leaves, or
+	   72px in a very narrow row, so a long label wraps before it squeezes a
+	   detail such as a countdown and a time.
+	   A MeterGroup holds these columns for all its rows, which take them over
+	   as a subgrid; a compact meter on its own has them itself. */
+	.hp-meter[data-compact],
+	:global(.hp-meter-group) {
+		grid-template-columns:
+			auto
+			fit-content(max(72px, 100% - 272px))
+			minmax(calc(40px + var(--space-3)), 1fr)
+			auto
+			auto;
+		column-gap: 0;
+	}
+	:global(.hp-meter-group) > .hp-meter {
+		grid-column: 1 / -1;
+	}
+	:global(.hp-meter-group) > .hp-meter[data-compact] {
+		grid-template-columns: subgrid;
+	}
+	.hp-meter[data-compact] {
+		align-items: baseline;
+	}
+	/* The label line's parts become items of the row. */
+	.hp-meter[data-compact] .hp-meter-line {
+		display: contents;
+	}
+	.hp-meter[data-compact] .hp-meter-lead {
+		grid-area: 1 / 1;
+	}
+	.hp-meter[data-compact] .hp-meter-label {
+		grid-area: 1 / 2;
+	}
+	/* 8px high, centred on the row's first line. */
+	.hp-meter[data-compact] .hp-meter-bar {
+		grid-area: 1 / 3;
+		align-self: start;
+		gap: calc(var(--space-1) / 2);
+		height: var(--space-2);
+		margin-block-start: calc((1lh - var(--space-2)) / 2);
+		margin-inline-start: var(--space-3);
+	}
+	.hp-meter[data-compact] .hp-meter-value {
+		grid-area: 1 / 4;
+		margin-inline-start: var(--space-3);
+		text-align: end;
+	}
+	.hp-meter[data-compact] .hp-meter-detail {
+		grid-area: 1 / 5;
+		margin-inline-start: var(--space-3);
+		font-variant-numeric: tabular-nums;
+		text-align: end;
 	}
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/Button.svelte';
 	import Meter, { type MeterTone } from '#lib/components/Meter.svelte';
+	import MeterGroup from '#lib/components/MeterGroup.svelte';
 	import ExampleFrame from '../../Example.svelte';
 	import Example from './Example.svelte';
 	import exampleCode from './Example.svelte?raw';
@@ -30,6 +31,8 @@
 	const levelNote = (level: number) =>
 		level <= 10 ? 'Charge now' : level <= 25 ? 'Charge soon' : 'Charged enough';
 </script>
+
+{#snippet dot()}<span class="dot"></span>{/snippet}
 
 <svelte:head>
 	<title>Meter · Components · Hardpoint</title>
@@ -227,6 +230,55 @@
 		</div>
 	</section>
 
+	<section aria-labelledby="compact">
+		<h2 id="compact" class="hp-section-title">Compact rows</h2>
+		<p class="lede">
+			A total with one row for each of its parts. <code>compact</code> puts a meter on one line, and
+			<code>MeterGroup</code> lines the rows up. The mark is the share of the week that has passed;
+			the square before a label is the key in use.
+		</p>
+		<div class="stack compact-demo">
+			<Meter label="Requests this week" value={43} marker={76} detail="76% of the week has passed, marked on the bars" />
+			<MeterGroup label="Requests this week by key">
+				<Meter compact lead={dot} label="first" value={82} marker={76} detail="in use · Fri 7:07 PM" />
+				<Meter compact label="second" value={38} marker={76} detail="1d 16h · Fri 7:07 PM" />
+				<Meter compact label="third" value={9} />
+			</MeterGroup>
+		</div>
+	</section>
+
+	<section aria-labelledby="compact-long">
+		<h2 id="compact-long" class="hp-section-title">Compact rows with long text</h2>
+		<p class="lede">
+			A long label wraps inside its column. The bars, the values and the details of every row stay in
+			line, and no row is wider than the group.
+		</p>
+		<div class="stack">
+			<MeterGroup label="Storage by account">
+				<Meter compact label="Ada" value={100} detail="full" />
+				<Meter
+					compact
+					lead={dot}
+					label="a.long.account.name@example.com"
+					value={38}
+					marker={60}
+					detail="1d 16h · Fri 7:07 PM"
+				/>
+				<Meter compact label="Shared with the whole team" value={64} tone="ok" detail="4h · 11:30 PM" />
+			</MeterGroup>
+		</div>
+	</section>
+
+	<section aria-labelledby="compact-alone">
+		<h2 id="compact-alone" class="hp-section-title">One compact meter</h2>
+		<p class="lede">
+			On its own a compact meter needs no group. <code>valueText</code> shows after the bar.
+		</p>
+		<div class="stack">
+			<Meter compact label="Disk space" value={412} max={512} valueText="412 of 512 GB" />
+		</div>
+	</section>
+
 	<section aria-labelledby="unlabelled">
 		<h2 id="unlabelled" class="hp-section-title">Named by <code>aria-label</code></h2>
 		<p class="lede">
@@ -285,9 +337,29 @@
 				<code>aria-labelledby</code>, show the value in the app’s own text.
 			</li>
 			<li>
+				<strong>Compact.</strong> <code>compact</code> puts label, bar, value and
+				<code>detail</code> on one line, with an 8px bar of 10 segments. Everything else works as in
+				the full form: thresholds, <code>tone</code>, <code>marker</code>, name and description. Use
+				it for several related meters under a full one.
+			</li>
+			<li>
+				<strong>Rows in line.</strong> Put compact meters in a <code>MeterGroup</code>, each as a
+				direct child. The rows share the group’s columns (a CSS subgrid), so the widest label, value
+				and detail set the width for all of them and the bars take the rest. There are no widths to
+				set: names, languages and clock formats change them, and a fixed width would be a guess. A
+				missing <code>detail</code> leaves its place empty. <code>label</code> on the group names it
+				for assistive technology.
+			</li>
+			<li>
+				<strong>Lead.</strong> <code>lead</code> is a snippet for a small decoration before the
+				label, such as a dot on the one in use. Rows without one keep their labels in line. It is
+				hidden from assistive technology, so say what it means in <code>label</code> or
+				<code>detail</code>.
+			</li>
+			<li>
 				<strong>Value in words.</strong> <code>valueText</code>, such as <code>32 of 50 GB</code>,
-				ends the label line and is read as <code>aria-valuetext</code>. Without it both give the
-				share of the range, rounded down.
+				ends the label line, or follows the bar when compact, and is read as
+				<code>aria-valuetext</code>. Without it both give the share of the range, rounded down.
 			</li>
 			<li>
 				<strong>Marker.</strong> <code>marker</code> draws a thin mark across the bar at a reference
@@ -296,15 +368,17 @@
 				above and below, so leave room for it.
 			</li>
 			<li>
-				<strong>Detail.</strong> <code>detail</code> is a muted line under the bar, as written. It is
-				the meter’s description (<code>aria-describedby</code>); ids the app passes follow it.
+				<strong>Detail.</strong> <code>detail</code> is a muted line under the bar, or the end of the
+				row when compact, as written. It is the meter’s description
+				(<code>aria-describedby</code>); ids the app passes follow it.
 			</li>
 			<li>
 				<strong>Semantics.</strong> Bits UI Meter gives the root <code>role="meter"</code> with
 				<code>aria-valuemin</code>, <code>aria-valuemax</code> and <code>aria-valuenow</code>. The
 				root carries <code>data-tone</code> (<code>ok</code>, <code>warn</code> or
-				<code>danger</code>, absent with none), <code>data-lit</code> and
+				<code>danger</code>, absent with none), <code>data-compact</code>, <code>data-lit</code> and
 				<code>data-segments</code>; each segment has <code>data-lit</code> once lit. Parts are
+				<code>.hp-meter-lead</code>, <code>.hp-meter-label</code>, <code>.hp-meter-value</code>,
 				<code>.hp-meter-bar</code>, <code>.hp-meter-segment</code>, <code>.hp-meter-marker</code> and
 				<code>.hp-meter-detail</code>. <code>id</code>, extra attributes and <code>class</code> go to
 				the root.
@@ -367,6 +441,15 @@
 	}
 	.demo {
 		margin-top: var(--space-6);
+	}
+	/* The rows belong to the meter above them. */
+	.compact-demo {
+		gap: var(--space-3);
+	}
+	.dot {
+		width: 8px;
+		height: 8px;
+		background: var(--text);
 	}
 
 	/* Name, bar and count on one line from 600px; the bar under the name on

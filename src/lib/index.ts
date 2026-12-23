@@ -48,6 +48,7 @@ export { default as Stat, type StatProps, type StatTone, type StatVariant } from
 export { default as Steps, type StepsBreakpoint, type StepsItem, type StepsProps, type StepsState } from './components/Steps.svelte';
 export { default as Progress, type ProgressProps } from './components/Progress.svelte';
 export { default as Meter, type MeterProps, type MeterTone } from './components/Meter.svelte';
+export { default as MeterGroup, type MeterGroupProps } from './components/MeterGroup.svelte';
 export { default as Spinner, type SpinnerProps } from './components/Spinner.svelte';
 export { default as Skeleton, type SkeletonProps, type SkeletonVariant } from './components/Skeleton.svelte';
 export { default as LoadRegion, type LoadRegionProps } from './components/LoadRegion.svelte';

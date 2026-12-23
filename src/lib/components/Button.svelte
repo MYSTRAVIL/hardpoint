@@ -31,7 +31,8 @@
 				 * edge). Hover, press and keyboard focus stop it; so do disabled,
 				 * reduced motion and `<Motion paused>`, and it then rests on the
 				 * inverse. One per screen, never for decoration, and never with
-				 * `tone` or `aria-current`.
+				 * `tone` or `aria-current`. The app offers a visible control bound
+				 * to `<Motion paused>` where it shows (WCAG 2.2.2).
 				 */
 				attention?: boolean;
 		  }
@@ -214,7 +215,7 @@
 
 	/* ---- Current page: secondary and tertiary. A Menu trigger that stands
 	   for a group of pages takes the selection look of a tab facing the
-	   content (BRIEF, Tabs) while one of them is open: the selected tint and
+	   content (Tabs) while one of them is open: the selected tint and
 	   a 3px titanium edge on the bottom. Plain attribute selectors, one
 	   class and attributes like the rules above. Hover and press set their
 	   own tint after this and are more specific, and the edge stays; the

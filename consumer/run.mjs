@@ -3040,6 +3040,94 @@ const drivers = {
 			await c.press(page.getByRole('button', { name: 'Reset' }));
 			await wait(400);
 		});
+		// The left and right edge of each part of each row, and the row's text line height.
+		const rows = (id) =>
+			page.evaluate((id) => {
+				const group = document.getElementById(id).getBoundingClientRect();
+				return [...document.querySelectorAll(`#${id} > .hp-meter`)].map((row) => {
+					const part = (name) => {
+						const el = row.querySelector(`.hp-meter-${name}`);
+						if (!el) return null;
+						const r = el.getBoundingClientRect();
+						return { left: r.left - group.left, right: r.right - group.left, middle: r.top + r.height / 2, height: r.height };
+					};
+					return {
+						width: group.width,
+						height: row.getBoundingClientRect().height,
+						line: parseFloat(getComputedStyle(row).lineHeight),
+						lead: part('lead'),
+						label: part('label'),
+						bar: part('bar'),
+						value: part('value'),
+						detail: part('detail')
+					};
+				});
+			}, id);
+		const same = (what, numbers) => {
+			if (Math.max(...numbers) - Math.min(...numbers) > 0.5) throw new Error(`${what} differ: ${numbers.join(', ')}`);
+		};
+		const inColumns = (id, all) => {
+			same(`#${id} label starts`, all.map((r) => r.label.left));
+			same(`#${id} bar starts`, all.map((r) => r.bar.left));
+			same(`#${id} bar ends`, all.map((r) => r.bar.right));
+			same(`#${id} value ends`, all.map((r) => r.value.right));
+			for (const r of all) {
+				if (r.bar.right - r.bar.left < 39.5) throw new Error(`#${id}: a bar is ${r.bar.right - r.bar.left}px wide`);
+				if (r.bar.height !== 8) throw new Error(`#${id}: a bar is ${r.bar.height}px high`);
+				const last = r.detail ?? r.value;
+				if (last.right > r.width + 0.5) throw new Error(`#${id}: a row ends at ${last.right} of ${r.width}`);
+			}
+		};
+		await c.step('compact rows line up on one line each in a 358px column', async () => {
+			const all = await rows('short-rows');
+			inColumns('short-rows', all);
+			for (const r of all) if (r.height > r.line + 0.5) throw new Error(`a row is ${r.height}px high on ${r.line}px lines`);
+			same('detail ends', [all[0].detail.right, all[1].detail.right, all[0].width]);
+			if (all[2].detail) throw new Error('a row without detail rendered one');
+			if (!all[0].lead || all[0].lead.right > all[0].label.left) throw new Error('the lead is not before the label');
+			c.info(`compact bar in a ${all[0].width}px column: ${Math.round(all[0].bar.right - all[0].bar.left)}px`);
+		});
+		await c.step('a long compact label wraps in its own column', async () => {
+			const all = await rows('long-rows');
+			inColumns('long-rows', all);
+			if (all[1].height <= all[1].line) throw new Error('the long label did not wrap');
+			if (all[1].detail.height > all[1].line) throw new Error('the long label made the detail wrap');
+			if (Math.abs(all[1].bar.middle - all[1].value.middle) > 1) throw new Error('the bar left the first line');
+		});
+		await c.step('columns no row uses take no room, and a compact meter works alone', async () => {
+			const all = await rows('plain-rows');
+			inColumns('plain-rows', all);
+			if (all[0].label.left > 0.5) throw new Error(`an empty lead column takes ${all[0].label.left}px`);
+			if (all[0].width - all[0].value.right > 0.5) throw new Error('an empty detail column takes room');
+			const alone = await page.locator('#alone').evaluate((m) => [m.getBoundingClientRect().height, parseFloat(getComputedStyle(m).lineHeight)]);
+			if (alone[0] > alone[1] + 0.5) throw new Error(`the compact meter alone is ${alone[0]}px high`);
+		});
+		await c.step('a lead sits before the label of a full meter too', async () => {
+			const gap = await page.locator('#full-lead').evaluate((m) => {
+				const box = (name) => m.querySelector(`.hp-meter-${name}`).getBoundingClientRect();
+				const [lead, label, value, bar] = [box('lead'), box('label'), box('value'), box('bar')];
+				return { lead: lead.left - bar.left, label: label.left - lead.right, value: bar.right - value.right, middle: lead.top + lead.height / 2 - (label.top + label.height / 2) };
+			});
+			if (Math.abs(gap.lead) > 0.5 || Math.abs(gap.label - 8) > 0.5 || Math.abs(gap.value) > 0.5 || Math.abs(gap.middle) > 1) throw new Error(JSON.stringify(gap));
+		});
+		await c.step('a compact meter keeps its role, name, value, description and tone', async () => {
+			const group = page.getByRole('group', { name: 'Short rows' });
+			const read = (name) =>
+				group.getByRole('meter', { name, exact: true }).evaluate((m) => ({
+					text: m.getAttribute('aria-valuetext'),
+					now: m.getAttribute('aria-valuenow'),
+					tone: m.getAttribute('data-tone'),
+					detail: document.getElementById(m.getAttribute('aria-describedby'))?.textContent ?? null,
+					leadHidden: m.querySelector('.hp-meter-lead')?.getAttribute('aria-hidden') ?? null
+				}));
+			const seen = JSON.stringify([await read('first'), await read('second'), await read('third')]);
+			const expected = JSON.stringify([
+				{ text: '82%', now: '82', tone: 'warn', detail: 'in use', leadHidden: 'true' },
+				{ text: '38%', now: '38', tone: null, detail: '1d 16h · Fri 7:07 PM', leadHidden: null },
+				{ text: '100%', now: '100', tone: 'danger', detail: null, leadHidden: null }
+			]);
+			if (seen !== expected) throw new Error(`read ${seen}`);
+		});
 	},
 
 	async charts(c) {

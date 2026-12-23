@@ -21,7 +21,7 @@ const IDENTIFIERS = [
   String.raw`(^|[^0-9.])192\.168\.[0-9]{1,3}\.[0-9]{1,3}`,
 ].join('|');
 // Public commits carry GitHub's noreply address, never the mail address in the local git config.
-// Tag a release with the same identity (AGENTS.md, Release).
+// Tag a release with the same identity (step 4 in memory/reference-npm-release.md).
 const IDENTITY = { name: 'MYSTRAVIL', email: '58272034+MYSTRAVIL@users.noreply.github.com' };
 
 const message = process.argv[2];

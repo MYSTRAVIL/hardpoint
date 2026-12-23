@@ -52,6 +52,8 @@
 		/**
 		 * Page controls: filters or the row of page actions. At the right of the
 		 * header row from 1200px; below that, their own row under the header.
+		 * The header row is one control high, so a field here puts its label
+		 * beside its well: `labelBeside`, or `"expanded"` to do so from 900px.
 		 */
 		controls?: Snippet;
 		/**
@@ -155,8 +157,9 @@
 	under it below; the view's content in <main>; and the destinations. Below
 	600px they form a bottom bar, or a drawer from a menu button before the
 	brand; from 600px a rail under the header at the left; from 900px a
-	sidebar there unless the app asks for the rail. Page changes cut: the
-	shell stays and only the title, controls and content change.
+	sidebar there unless the app asks for the rail. On a page change the
+	shell stays still and the title and controls change at once; the app
+	plays the content's entrance with `enter()` (BRIEF, motion rule 1).
 -->
 <div
 	{...rest}

@@ -75,6 +75,12 @@ export const statNeither: StatProps = { label: 'A' };
 export const statValue: StatProps = { label: 'A', value: '1,204', unit: 'jobs', delta: 2 };
 export const statMarkup: StatProps = { label: 'A', children: valueMarkup, unit: 'jobs', delta: 2, variant: 'display' };
 
+// Meter: a lead decorates a visible label, so it needs one.
+export const compactMeter: MeterProps = { value: 1, compact: true, label: 'A', lead: valueMarkup, detail: 'B', marker: 2 };
+export const compactNamed: MeterProps = { value: 1, compact: true, 'aria-label': 'A' };
+// @ts-expect-error a lead without a label
+export const leadWithoutLabel: MeterProps = { value: 1, compact: true, 'aria-label': 'A', lead: valueMarkup };
+
 // A column's live mark answers a boolean for the row.
 import type { Column } from '@mystravil/hardpoint';
 export const liveColumn: Column<FileRow> = { key: 'size', label: 'Size', mark: () => 'ok', markLive: (row) => row.size > 0 };

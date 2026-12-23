@@ -1,8 +1,7 @@
 /* Hardpoint tokens. Framework-free: plain custom properties and media queries,
-   no Svelte selectors, so vanilla apps (omp-remote) can import this file.
+   no Svelte selectors, so an app without Svelte can import this file.
    Dark by default, light through data-theme (see the light palette below).
-   Colours come from omp-remote's apps/web/public/styles.css; --border-control,
-   --surface-band and --surface-selected are new (see docs/BRIEF.md, Tokens).
+   docs/BRIEF.md (Tokens) explains each role.
 
    Breakpoints (custom properties cannot be used in @media, so they live here
    as a comment; components repeat the numbers):
@@ -244,9 +243,7 @@
    <html>: 'light', 'dark' or 'system' (follows the device). Without the
    attribute the theme is dark. Root only: overlays render in a portal on
    <body>, so a theme set on a subtree would not reach them.
-   Values from omp-remote's light palette, except three tokens omp-remote
-   lacks (--surface-selected, --surface-band, --border-control) and --ok,
-   darkened from #1b7f45 so status text passes 4.5:1 on --surface-raised.
+   --ok is dark enough for status text to pass 4.5:1 on --surface-raised.
    On --canvas: --text 15.9:1, --muted 6.0:1, --border 2.5:1 (decoration),
    --border-control 3.4:1 (3.0:1 on --surface-hover). The chevron is a
    mask, so its stroke only matters to apps that paint it as an image.

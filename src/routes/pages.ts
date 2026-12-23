@@ -98,7 +98,7 @@ export const groups: IndexGroup[] = [
 			{ href: '/components/notice', title: 'Notice', desc: 'A persistent message in the page flow: a title, text and up to two actions, with an optional close button; it stays until the app removes it.' },
 			{ href: '/components/status', title: 'Status', desc: 'A square mark and a label in a line of text: a status hue where the value means a status, an untoned mark otherwise; live work pulses slowly and the app can pause it.' },
 			{ href: '/components/progress', title: 'Progress', desc: 'A bar of separate segments that light as real work gets done, with a label and the value in words.' },
-			{ href: '/components/meter', title: 'Meter', desc: 'A measurement inside a known range as separate segments, coloured by thresholds, with an optional reference mark and a detail line.' },
+			{ href: '/components/meter', title: 'Meter', desc: 'A measurement inside a known range as separate segments, coloured by thresholds, with an optional reference mark and a detail line; compact rows of several meters line up in columns.' },
 			{ href: '/components/steps', title: 'Steps', desc: 'Ordered steps as segments: done, current and upcoming; a row from 600px, stacked on phones.' },
 			{ href: '/components/spinner', title: 'Spinner', desc: 'A pixel line that steps through four states beside a label; it appears only after 300ms of waiting.' },
 			{ href: '/components/states', title: 'Loading, empty and error states', desc: 'Static skeleton blocks that mirror the content and a region that swaps them for it, an empty state with one next action, an error that says how to fix it.' },

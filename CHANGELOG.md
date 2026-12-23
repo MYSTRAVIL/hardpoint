@@ -2,6 +2,14 @@
 
 Hardpoint follows semantic versioning. Before 1.0.0, a breaking change raises the minor version.
 
+## 0.15.0 (2026-12-23)
+
+- **Added**:
+  - `docs/components.md` ships in the package: what each part is for, what it does not do, what to use instead and why it is built that way, with a list of rejected ideas. An agent finds it at `node_modules/@mystravil/hardpoint/docs/components.md`, at the version the app runs.
+  - `Meter` `compact`: one line with the label, a thinner bar of 10 segments, the value and `detail`, for several related meters under each other.
+  - `MeterGroup`: lines the compact meters inside it up in columns, whatever the length of their labels and details. `label` names the group. Each meter is a direct child.
+  - `Meter` `lead`: a snippet for a small decoration before the label, such as a dot on the one in use. It is hidden from assistive technology.
+
 ## 0.14.0 (2026-12-23)
 
 The fixes of the 2026-12-23 audit. No prop is renamed or removed. Five changes can reach an app or its tests: text left in a `ChipField` becomes a value when the field loses focus; an open `Dialog` or `Popover` keeps its form when the window crosses 600px; `SettingsLayout` moves while it is stacked; `Table` mounts one form; and a secondary or tertiary `Button` with `aria-pressed="true"` has a look of its own.

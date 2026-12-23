@@ -8,11 +8,11 @@ The package imports nothing from SvelteKit, so plain Svelte apps can use it. The
 
 ## Components
 
-- Actions and forms: `Button`, `TextField` (text, number, date and time types), `TextArea`, `NativeSelect`, `Select`, `Combobox`, `MultiSelect`, `ChipField`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider`.
+- Actions and forms: `Button`, `TextField` (text, search, number, date and time types), `TextArea`, `NativeSelect`, `Select`, `Combobox`, `MultiSelect`, `ChipField`, `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider`.
 - Overlays: `Dialog` (centred, bottom sheet or full screen), `Popover`, `Menu` (opened from its own trigger, or from a control with another job) with `MenuItem` (an action or a link), `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`, `MenuGroup` and `MenuSeparator`, `Tooltip` with `TooltipGroup`, `Toaster` with `toast()`, and `ImageViewer` (one image full screen, with pinch zoom).
-- Navigation and layout: `AppShell` (header, bottom bar or drawer, rail or sidebar), `ListDetail` (a list beside the open item, one pane at a time on narrow screens), `SettingsLayout` (settings in categories, one page per category, with a way back to the list on narrow screens), `Section`, `Tabs`, `TabNav` (route tabs), `Steps`, `Pagination`.
+- Navigation and layout: `AppShell` (header, bottom bar or drawer, rail or sidebar), `ListDetail` (a list beside the open item, one pane at a time on narrow screens), `SettingsLayout` (settings in categories, one page per category, with a way back to the list on narrow screens), `FilterBar`, `Section`, `Tabs`, `TabNav` (route tabs), `Steps`, `Pagination`.
 - Data and display: `Table` (sortable columns, wide scrolling grids, expandable rows), `KeyValueList`, `Stat`, `Tag`, `Chip`, `Status`, `Timeline`, `BarChart`, `Sparkline`, `MediaFrame` with `MediaImage`, `Disclosure`, and `.hp-prose` in `base.css` for rendered markdown, with `CodeBlock` for its listings and diffs. Five category colours (`--category-1` to `--category-5`) mark data categories in charts and legends.
-- Feedback: `Progress`, `Meter`, `Notice`, `Spinner`, `Skeleton`, `LoadRegion`, `EmptyState`, `ErrorState`.
+- Feedback: `Progress`, `Meter`, `MeterGroup`, `Notice`, `Spinner`, `Skeleton`, `LoadRegion`, `EmptyState`, `ErrorState`.
 - Formatting: `formatDateTime()` writes dates and times by an app's format setting (the browser's language, day first, numeric or ISO), with `dateTimePreferences` to build that setting from.
 - Pending data: `Loadable<T>` for data a source has not confirmed yet, `reloading()` to keep a shown value while it loads again, and `delayed()` for an indicator that waits 300 ms before it shows and stays at least 400 ms once shown (`skeletonDelayMs`, `skeletonHoldMs`). Table, Stat and the select fields take `pending`.
 
@@ -45,7 +45,7 @@ The theme is an attribute on `<html>`: `data-theme="light"`, `"dark"` or `"syste
 
 ## Docs
 
-The design docs are in the source repository's `docs/` folder: `BRIEF.md` is the spec, with every decision and its reason; `ux-research.md` holds the UI/UX research and standards behind the app and phone rules; `elements-da3.md` and `measurements-da3.md` measure the reference reel, whose frames stay out of the public repository. `CHANGELOG.md` in the package lists the changes in each version.
+`docs/components.md` ships in the package: what each part is for, what it does not do and what to use instead, for a person or an agent that looks for the right one. The design docs are in the source repository's `docs/` folder: `BRIEF.md` is the spec, with the rules of the look and their reasons; `ux-research.md` holds the UI/UX research and standards behind the app and phone rules; `elements-da3.md` and `measurements-da3.md` measure the reference reel, whose frames stay out of the public repository. `CHANGELOG.md` in the package lists the changes in each version.
 
 ## Develop
 
@@ -55,15 +55,14 @@ npm run dev      # showcase app in src/routes
 npm run check    # svelte-check; no SvelteKit imports, static style attributes or colour literals in src/lib; then npm run test
 npm run test     # unit tests in tests/ on Node's test runner
 npm run build    # showcase build, then svelte-package and publint into dist/
-npm run audit    # targets, overflow, 16px inputs, contrast, focus and axe-core on every route and open overlay at four viewports, dark and light
-npm run shot -- /foundations shots/f.png --serve                       # screenshot with console-error check
-npm run shot -- /foundations shots/f-phone.png --w 390 --h 844 --touch --full --serve
+npm run audit -- --serve # targets, overflow, 16px inputs, contrast, focus and axe-core on every route and open overlay at four viewports, dark and light
+npm run shot -- /foundations shots/f.png --serve # screenshot with console-error check; also --w, --h, --touch, --full
 npm run consumer # pack the package and test it in consumer/, a Vite app without SvelteKit, under style-src 'self'
 ```
 
-`src/lib` is the library. `src/routes` is the showcase. `consumer/` is the consumer test app.
+`src/lib` is the library. `src/routes` is the showcase.
 
-A `v*` tag on GitHub runs the same gates in `.github/workflows/release.yml` and publishes the tested tarball to npm through trusted publishing, with provenance.
+`.github/workflows/release.yml` runs `check`, `audit -- --serve --motion`, `build` and `consumer` on every push to `main` and every `v*` tag. A tag then publishes the tested tarball to npm through trusted publishing, with provenance.
 
 ## Licence
 

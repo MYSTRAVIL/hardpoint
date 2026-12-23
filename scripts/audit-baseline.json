@@ -220,14 +220,14 @@
     "1440x900 fine, light": {"texts":183,"targets":15,"overlays":6,"overlayTexts":26,"overlayTargets":18,"focus":17,"overlayFocus":23}
   },
   "/components/meter": {
-    "320x640 touch, dark": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
-    "390x844 touch, dark": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "768x1024 touch, dark": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
-    "1440x900 fine, dark": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "320x640 touch, light": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "390x844 touch, light": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
-    "768x1024 touch, light": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
-    "1440x900 fine, light": {"texts":195,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0}
+    "320x640 touch, dark": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
+    "390x844 touch, dark": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "768x1024 touch, dark": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
+    "1440x900 fine, dark": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "320x640 touch, light": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "390x844 touch, light": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0},
+    "768x1024 touch, light": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0},
+    "1440x900 fine, light": {"texts":246,"targets":10,"overlays":0,"overlayTexts":0,"overlayTargets":0,"focus":11,"overlayFocus":0}
   },
   "/components/multi-select": {
     "320x640 touch, dark": {"texts":213,"targets":40,"overlays":19,"overlayTexts":292,"overlayTargets":187,"focus":40,"overlayFocus":44},

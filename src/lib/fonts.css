@@ -1,5 +1,5 @@
 /* Hardpoint faces. Import once, before tokens.css. An app that already serves
-   Geist (omp-remote) can skip this file and keep its own @font-face rules. */
+   Geist can skip this file and keep its own @font-face rules. */
 
 /* Geist: UI, reading text and numbers. Latin subset, variable 100–900. */
 @font-face {
